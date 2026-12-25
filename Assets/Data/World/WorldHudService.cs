@@ -128,15 +128,15 @@ namespace Assets.Data.World
         }
 
         /// <summary>
-        /// Big name of the region that the player just entered
+        /// Big name of the region that the player just entered, below the waves
         /// </summary>
         private void CreateTitle()
         {
             _title = PixelUi.AddShadow(PixelUi.CreateText(_bar, "RegionTitle", PixelUi.BigText, TextAnchor.MiddleCenter));
             _title.color = PixelUi.TitleColor;
-            PixelUi.Anchor(_title, new Vector2(.5f, 1), new Vector2(-40, -128), new Vector2(420, 36));
+            PixelUi.Anchor(_title, new Vector2(.5f, 1), new Vector2(0, -134), new Vector2(420, 36));
             _titleDetail = PixelUi.AddShadow(PixelUi.CreateText(_bar, "RegionDetail", alignment: TextAnchor.MiddleCenter));
-            PixelUi.Anchor(_titleDetail, new Vector2(.5f, 1), new Vector2(-40, -164), new Vector2(420, 20));
+            PixelUi.Anchor(_titleDetail, new Vector2(.5f, 1), new Vector2(0, -170), new Vector2(420, 20));
             _title.gameObject.SetActive(false);
             _titleDetail.gameObject.SetActive(false);
         }
@@ -280,16 +280,6 @@ namespace Assets.Data.World
         private void ShowTitle()
         {
             _titleTime -= Time.deltaTime;
-            if (_titleTime > 0)
-            {
-                // Between the materials and the small map, or below them when there is no space
-                var hasSpace = _bar.rect.width >= WideScreen;
-                var x = hasSpace ? 88 : 0;
-                var y = hasSpace ? -56 : -126;
-                _title.rectTransform.anchoredPosition = new Vector2(x, y);
-                _titleDetail.rectTransform.anchoredPosition = new Vector2(x, y - 36);
-            }
-
             _title.gameObject.SetActive(_titleTime > 0);
             _titleDetail.gameObject.SetActive(_titleTime > 0);
         }
