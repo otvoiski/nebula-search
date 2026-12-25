@@ -62,7 +62,7 @@ namespace Assets.Data.World
         private const float WingWidth = 7.4f;
 
         private const float PlanetSize = 4.8f;
-        private const float PlanetDepth = 24;
+        private const float PlanetDepth = 26;
         private const float PlanetSpin = 4;
         private static readonly Vector2 _planetPlace = new Vector2(7.5f, -3.2f);
 
