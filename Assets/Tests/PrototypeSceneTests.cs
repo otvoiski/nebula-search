@@ -375,6 +375,40 @@ namespace Assets.Tests
             Assert.AreEqual(4, PixelArtService.GetPixelSize(1080, 270));
             Assert.AreEqual(3, PixelArtService.GetPixelSize(720, 270));
             Assert.AreEqual(1, PixelArtService.GetPixelSize(100, 270));
+
+            Assert.AreEqual(new Vector2Int(480, 270), PixelArtService.GetImageSize(1920, 1080, 4));
+            Assert.AreEqual(new Vector2Int(569, 267), PixelArtService.GetImageSize(1137, 533, 2));
+        }
+
+        [UnityTest]
+        public IEnumerator WorldIsDrawnWithOnePixelForEachBigPixel()
+        {
+            var camera = Camera.main;
+            var screen = new RenderTexture(1137, 533, 24);
+            camera.targetTexture = screen;
+            yield return null;
+            camera.Render();
+
+            // The player stays on the same place of the screen, or the mouse would miss
+            var image = camera.GetComponent<PixelArtService>().Image;
+            var world = camera.transform.Find("World Camera").GetComponent<Camera>();
+            var player = GameObject.FindGameObjectWithTag("Player").transform.position + new Vector3(2, 0, 1);
+            var onScreen = camera.WorldToViewportPoint(player) - new Vector3(.5f, .5f);
+            var onImage = world.WorldToViewportPoint(player) - new Vector3(.5f, .5f);
+
+            Assert.AreEqual(new Vector2Int(569, 267), new Vector2Int(image.width, image.height));
+            Assert.AreEqual(onScreen.x * 1137, onImage.x * 569 * 2, .1f);
+            Assert.AreEqual(onScreen.y * 533, onImage.y * 267 * 2, .1f);
+
+            RenderTexture.active = screen;
+            var copy = new Texture2D(screen.width, screen.height, TextureFormat.RGB24, false);
+            copy.ReadPixels(new Rect(0, 0, screen.width, screen.height), 0, 0);
+            RenderTexture.active = null;
+            Assert.Greater(copy.GetPixels32().Distinct().Count(), 20, "The world isn't on the screen");
+
+            camera.targetTexture = null;
+            Object.Destroy(copy);
+            screen.Release();
         }
 
         /// <summary>
