@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -12,6 +13,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -171,6 +173,30 @@ namespace Assets.Tests
                         (label.horizontalOverflow == HorizontalWrapMode.Overflow || label.text.Contains(" ") || label.preferredWidth <= label.rectTransform.rect.width + Tolerance);
                     Assert.IsTrue(fits, $"{name}: {GetPath(graphic)} doesn't fit \"{label.text}\"");
                 }
+            }
+
+            CheckClicks(name);
+        }
+
+        /// <summary>
+        /// Something invisible over a button would receive its clicks
+        /// </summary>
+        private void CheckClicks(string name)
+        {
+            foreach (var button in _viewHandler.GetComponentsInChildren<Button>())
+            {
+                var rect = (RectTransform)button.transform;
+                var camera = button.image.canvas.rootCanvas.worldCamera;
+                var position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+
+                // The list scrolls until the button
+                var mask = button.GetComponentInParent<RectMask2D>();
+                if (mask != null && !RectTransformUtility.RectangleContainsScreenPoint(mask.rectTransform, position, camera)) continue;
+
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = position }, hits);
+                Assert.IsNotEmpty(hits, $"{name}: {GetPath(button)} doesn't receive clicks");
+                Assert.IsTrue(hits[0].gameObject.transform.IsChildOf(rect), $"{name}: {GetPath(hits[0].gameObject.transform)} is over {GetPath(button)}");
             }
         }
 
