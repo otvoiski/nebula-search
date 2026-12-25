@@ -119,8 +119,7 @@ namespace Assets.Data.Combat
         private static bool IsMachineUnderMouse()
         {
             var target = Utilities.GetGameObjectFromMousePosition();
-            var machine = target == null ? null : target.GetComponentInParent<MachineService>();
-            return machine != null && (machine.Type.Category == CategoryItemEnum.Generator || machine.Type.Category == CategoryItemEnum.Machine);
+            return target != null && target.GetComponentInParent<MachineService>() != null;
         }
 
         private static Vector3 GetMousePoint()

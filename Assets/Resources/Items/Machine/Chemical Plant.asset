@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Chemical Plant
+  m_EditorClassIdentifier: 
+  MaxBuffer: 300
+  Power: 24
+  MaxProcessTime: 0
+  Title: Chemical Plant
+  Category: 1
+  Order: 14
+  Icon: {fileID: 21300000, guid: 3747e7b2ff8e1e11a3cdad754a3a5be5, type: 3}
+  Prefab: {fileID: 555346892570574696, guid: 36e73e4091615814c460c22e2244f8f4, type: 3}
+  Description: "Makes plastic, explosives and carbon from gases and remains."
+  ResourcesToBuild:
+  - Material: 9
+    Amount: 4
+  - Material: 121
+    Amount: 4
+  - Material: 16
+    Amount: 6
+  - Material: 14
+    Amount: 3
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 8
+    Inputs:
+    - Material: 7
+      Amount: 10
+    - Material: 5
+      Amount: 20
+    Outputs:
+    - Material: 124
+      Amount: 2
+  - Time: 8
+    Inputs:
+    - Material: 102
+      Amount: 1
+    - Material: 8
+      Amount: 2
+    Outputs:
+    - Material: 128
+      Amount: 2
+  - Time: 6
+    Inputs:
+    - Material: 105
+      Amount: 2
+    Outputs:
+    - Material: 7
+      Amount: 20
+    - Material: 1
+      Amount: 5
+  Capacity: 60
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 100
+  IsTarget: 1

@@ -116,65 +116,6 @@ namespace Assets.Data.Util
             #endregion Position Raycast Start
         }
 
-        public static IList<T> GetItemsFromRayCast<T>(Transform transform, float distance = 1) where T : Component
-        {
-            var list = new List<T>();
-
-            foreach (var coord in GetCrossDirection())
-            {
-                Debug.DrawRay(transform.position, coord, Color.white, distance);
-
-                // Items stand on the floor, half unit is the middle of them.
-                // Colliders can be on children, so look for the closest item that isn't the origin itself
-                var hits = Physics.RaycastAll(transform.position + Vector3.up * .5f, coord, distance);
-                foreach (var hit in hits.OrderBy(x => x.distance))
-                {
-                    if (hit.transform.IsChildOf(transform)) continue;
-
-                    var t = hit.collider.GetComponentInParent<T>();
-                    if (t != null)
-                    {
-                        list.Add(t);
-                        break;
-                    }
-                }
-            }
-
-            return list;
-        }
-
-        private static IList<Vector3> GetCrossDirection()
-        {
-            #region Position Raycast Start
-
-            /*
-                  +z
-
-                   x
-            -x   x x x   +x
-                   x
-
-                  -z
-             */
-
-            return new List<Vector3>
-            {
-                // North
-                new Vector3(0, 0, +1),
-
-                // East
-                new Vector3(+1 , 0, 0),
-
-                // South
-                new Vector3(0, 0, -1),
-
-                // West
-                new Vector3(-1, 0, 0),
-            };
-
-            #endregion Position Raycast Start
-        }
-
         /// <summary>
         /// This Reset all children's of transform
         /// </summary>

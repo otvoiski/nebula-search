@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Flame Turret
+  m_EditorClassIdentifier: 
+  MaxBuffer: 100
+  Power: 1
+  MaxProcessTime: 0
+  Title: Flame Turret
+  Category: 6
+  Order: 33
+  Icon: {fileID: 21300000, guid: 175c4330b521548c1ce8870b795ecd7a, type: 3}
+  Prefab: {fileID: 1064708731429553267, guid: 604b956e01cb8549355acb87cf027208, type: 3}
+  Description: "Short range, but it burns everything in front of it. Uses hydrogen."
+  ResourcesToBuild:
+  - Material: 9
+    Amount: 6
+  - Material: 16
+    Amount: 6
+  - Material: 14
+    Amount: 3
+  Inputs:
+  - Material: 5
+    Amount: 1
+  Outputs: []
+  Recipes: []
+  Capacity: 100
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 2
+  Health: 260
+  IsTarget: 1

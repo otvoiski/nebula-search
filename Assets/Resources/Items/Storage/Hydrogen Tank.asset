@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Hydrogen Tank
+  m_EditorClassIdentifier: 
+  MaxBuffer: 0
+  Power: 0
+  MaxProcessTime: 0
+  Title: Hydrogen Tank
+  Category: 5
+  Order: 27
+  Icon: {fileID: 21300000, guid: 96cf81215904c5f1b5e77fe7fd265b58, type: 3}
+  Prefab: {fileID: 828984416204798415, guid: 9f8e684ca5c02580dea36d7d5165347e, type: 3}
+  Description: "Stores up to 1000 of hydrogen. Careful: it explodes."
+  ResourcesToBuild:
+  - Material: 11
+    Amount: 6
+  - Material: 10
+    Amount: 2
+  - Material: 16
+    Amount: 2
+  Inputs:
+  - Material: 5
+    Amount: 1
+  Outputs: []
+  Recipes: []
+  Capacity: 1000
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 4
+  Health: 120
+  IsTarget: 1

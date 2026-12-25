@@ -17,7 +17,20 @@ MonoBehaviour:
   MaxProcessTime: 0
   Title: Gas Pipe
   Category: 3
+  Order: 22
   Icon: {fileID: 21300000, guid: 0ed8ca3d9d383bab3892f2630f796742, type: 3}
   Prefab: {fileID: 1081364468383137165, guid: 06055e47f54071844b19c06d725f50fd, type: 3}
-  Inputs: 
-  Outputs: 
+  Description: "Takes gases and water between machines and tanks."
+  ResourcesToBuild:
+  - Material: 16
+    Amount: 1
+  Inputs: []
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 30
+  IsTarget: 0

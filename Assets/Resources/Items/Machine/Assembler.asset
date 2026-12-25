@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Assembler
+  m_EditorClassIdentifier: 
+  MaxBuffer: 250
+  Power: 16
+  MaxProcessTime: 0
+  Title: Assembler
+  Category: 1
+  Order: 12
+  Icon: {fileID: 21300000, guid: 08c2ae0eceaa042ce1b916e66044e5ba, type: 3}
+  Prefab: {fileID: 289926855847442272, guid: 6674e3195210dc44bac90d2da6735d4c, type: 3}
+  Description: "A robotic arm builds cables, pipes and electronic parts."
+  ResourcesToBuild:
+  - Material: 11
+    Amount: 6
+  - Material: 10
+    Amount: 4
+  - Material: 14
+    Amount: 3
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 4
+    Inputs:
+    - Material: 10
+      Amount: 1
+    Outputs:
+    - Material: 15
+      Amount: 3
+  - Time: 4
+    Inputs:
+    - Material: 11
+      Amount: 1
+    Outputs:
+    - Material: 16
+      Amount: 2
+  - Time: 8
+    Inputs:
+    - Material: 122
+      Amount: 1
+    - Material: 15
+      Amount: 2
+    Outputs:
+    - Material: 14
+      Amount: 2
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 100
+  IsTarget: 1

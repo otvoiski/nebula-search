@@ -17,10 +17,20 @@ MonoBehaviour:
   MaxProcessTime: 0
   Title: Wire
   Category: 2
+  Order: 21
   Icon: {fileID: 21300000, guid: 89e98fdb3d010d91cfb2f3dcbc23df4d, type: 3}
   Prefab: {fileID: 1081364468383137165, guid: 2b822083670fd99478abb544db6e9b10, type: 3}
+  Description: "Takes energy from the generators to the machines."
   ResourcesToBuild:
   - Material: 15
     Amount: 1
-  Inputs: 
-  Outputs: 
+  Inputs: []
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 20
+  IsTarget: 0

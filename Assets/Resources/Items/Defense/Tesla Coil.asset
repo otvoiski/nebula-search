@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Tesla Coil
+  m_EditorClassIdentifier: 
+  MaxBuffer: 500
+  Power: 45
+  MaxProcessTime: 0
+  Title: Tesla Coil
+  Category: 6
+  Order: 32
+  Icon: {fileID: 21300000, guid: 2f5ff8f310bfba05ecd964f8d33e8894, type: 3}
+  Prefab: {fileID: 912994294540081834, guid: a75683af64c37d999000d22208c36a60, type: 3}
+  Description: "The ray jumps between up to 4 enemies. Great against groups."
+  ResourcesToBuild:
+  - Material: 10
+    Amount: 12
+  - Material: 9
+    Amount: 6
+  - Material: 123
+    Amount: 2
+  - Material: 125
+    Amount: 2
+  Inputs: []
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 220
+  IsTarget: 1
