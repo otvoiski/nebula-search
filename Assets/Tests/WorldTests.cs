@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Assets.Data;
 using Assets.Data.Enum;
+using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
 using Assets.Data.World;
@@ -327,10 +328,11 @@ namespace Assets.Tests
         [UnityTest]
         public IEnumerator BuildingCountsForTheObjectives()
         {
+            var wire = Resources.LoadAll<MachineModel>("Items").Single(x => x.Title == "Wire");
             var build = _viewHandler.transform.Find("BuildScreen");
             build.SendMessage("ToggleBuildScreen");
             yield return null;
-            build.Find("Window/List").GetComponentsInChildren<Button>().Single(x => x.GetComponentInChildren<Text>().text == "Wire").onClick.Invoke();
+            build.Find("Window/List").GetComponentsInChildren<Button>().Single(x => x.GetComponentInChildren<Text>().text == wire.Name).onClick.Invoke();
             build.Find("Window/Info/BuildButton").GetComponent<Button>().onClick.Invoke();
             _gameHandler.GetComponentInChildren<MachineService>().transform.position = new Vector3(3, -.5f, 5);
             build.SendMessage("ClickToConstruct");

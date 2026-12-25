@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Mining Drill
+  m_EditorClassIdentifier: 
+  MaxBuffer: 200
+  Power: 12
+  MaxProcessTime: 0
+  Title: Mining Drill
+  Category: 1
+  Order: 6
+  Icon: {fileID: 21300000, guid: 1fc67e1d747877b9e00b924724bc6222, type: 3}
+  Prefab: {fileID: 118327060744881585, guid: de572894d7fc562b91fc77c293554934, type: 3}
+  Description: "Digs the chosen ore anywhere. It makes much more close to a deposit of it."
+  ResourcesToBuild:
+  - Material: 11
+    Amount: 6
+  - Material: 15
+    Amount: 2
+  - Material: 14
+    Amount: 2
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 6
+    Inputs: []
+    Outputs:
+    - Material: 3
+      Amount: 2
+  - Time: 10
+    Inputs: []
+    Outputs:
+    - Material: 8
+      Amount: 1
+  - Time: 10
+    Inputs: []
+    Outputs:
+    - Material: 10
+      Amount: 1
+  - Time: 10
+    Inputs: []
+    Outputs:
+    - Material: 11
+      Amount: 1
+  - Time: 12
+    Inputs: []
+    Outputs:
+    - Material: 102
+      Amount: 1
+  - Time: 30
+    Inputs: []
+    Outputs:
+    - Material: 12
+      Amount: 1
+  - Time: 30
+    Inputs: []
+    Outputs:
+    - Material: 100
+      Amount: 1
+  - Time: 40
+    Inputs: []
+    Outputs:
+    - Material: 101
+      Amount: 1
+  Capacity: 30
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 1
+  ExplosionRadius: 0
+  Health: 140
+  IsTarget: 1

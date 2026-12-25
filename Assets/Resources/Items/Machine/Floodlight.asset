@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Floodlight
+  m_EditorClassIdentifier: 
+  MaxBuffer: 60
+  Power: 2
+  MaxProcessTime: 1
+  Title: Floodlight
+  Category: 1
+  Order: 20
+  Icon: {fileID: 21300000, guid: 2ae6074d69e66a9175634361171ca421, type: 3}
+  Prefab: {fileID: 1017763945075587335, guid: f339716eb1beca8b8184ea04d5300a23, type: 3}
+  Description: "Lights the base at night. It uses little energy."
+  ResourcesToBuild:
+  - Material: 11
+    Amount: 2
+  - Material: 121
+    Amount: 1
+  - Material: 15
+    Amount: 1
+  Inputs: []
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 40
+  IsTarget: 0

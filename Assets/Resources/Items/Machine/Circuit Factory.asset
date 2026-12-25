@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Circuit Factory
+  m_EditorClassIdentifier: 
+  MaxBuffer: 400
+  Power: 32
+  MaxProcessTime: 0
+  Title: Circuit Factory
+  Category: 1
+  Order: 15
+  Icon: {fileID: 21300000, guid: 1176181968741da796ba3802db0919af, type: 3}
+  Prefab: {fileID: 939888402013850108, guid: 8c811ec0e4b6761f2e2f8b6eaee34437, type: 3}
+  Description: "A laser draws circuits and closes battery cells."
+  ResourcesToBuild:
+  - Material: 9
+    Amount: 6
+  - Material: 121
+    Amount: 3
+  - Material: 12
+    Amount: 2
+  - Material: 14
+    Amount: 6
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 12
+    Inputs:
+    - Material: 14
+      Amount: 2
+    - Material: 124
+      Amount: 1
+    - Material: 12
+      Amount: 1
+    Outputs:
+    - Material: 123
+      Amount: 1
+  - Time: 10
+    Inputs:
+    - Material: 10
+      Amount: 2
+    - Material: 102
+      Amount: 1
+    - Material: 124
+      Amount: 1
+    Outputs:
+    - Material: 125
+      Amount: 1
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 100
+  IsTarget: 1

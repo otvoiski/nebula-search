@@ -360,6 +360,32 @@ def gear(draw, dark, color, light):
     draw.ellipse((6, 6, 9, 9), dark)
 
 
+def crate(draw, dark, color, light):
+    draw.rectangle((2, 2, 13, 13), color)
+    draw.line((4, 4, 11, 11), dark, 2)
+    draw.line((11, 4, 4, 11), dark, 2)
+    draw.rectangle((2, 2, 13, 13), None, light)
+    draw.line((2, 13, 13, 13), dark)
+    draw.line((13, 3, 13, 13), dark)
+
+
+def arrows(draw, dark, color, light):
+    draw.rectangle((1, 4, 14, 11), dark)
+    draw.line((1, 4, 14, 4), light)
+    draw.line((1, 11, 14, 11), light)
+    for x in (3, 7, 11):
+        draw.line((x, 6, x + 1, 7), color)
+        draw.line((x + 1, 8, x, 9), color)
+        draw.line((x + 1, 7, x + 1, 8), color)
+
+
+def shield(draw, dark, color, light):
+    draw.polygon([(2, 3), (7, 1), (8, 1), (13, 3), (13, 8), (8, 14), (7, 14), (2, 8)], color)
+    draw.polygon([(8, 2), (12, 4), (12, 8), (8, 13)], dark)
+    draw.line((3, 4, 7, 2), light)
+    draw.line((3, 4, 3, 8), light)
+
+
 def clock(draw, dark, color, light):
     draw.ellipse((1, 1, 14, 14), color)
     draw.ellipse((3, 3, 12, 12), light)
@@ -404,7 +430,9 @@ def icons():
 
     for name, shape, *colors in (
             ('All', squares), ('Generator', bolt, *energy), ('Machine', gear, *grey),
-            ('Wire', coil, *cable), ('Gas', bottle, '#1d4d9c', '#3a83e6', '#a9d2ff')):
+            ('Wire', coil, *cable), ('Gas', bottle, '#1d4d9c', '#3a83e6', '#a9d2ff'),
+            ('Transport', arrows, '#30364d', YELLOW, '#9aa3ba'), ('Storage', crate, '#5c3419', '#96592b', '#d69a5a'),
+            ('Defense', shield, '#8f2320', '#cf3d36', '#ff9c94')):
         icon(f'Categories/{name}', shape, *colors)
 
     icon('Time', clock, '#1c2030', '#4a7dea', WHITE)

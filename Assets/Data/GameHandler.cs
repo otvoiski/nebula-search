@@ -3,7 +3,6 @@ using Assets.Data.Model;
 using Assets.Data.Util;
 using Assets.Data.Util.DeveloperConsole;
 using Assets.Data.World;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -26,7 +25,10 @@ namespace Assets.Data
             new MachineModel.ResourcesToBuildObject { Material = Material.Coal, Amount = 20 },
             new MachineModel.ResourcesToBuildObject { Material = Material.Copper, Amount = 15 },
             new MachineModel.ResourcesToBuildObject { Material = Material.EletronicParts, Amount = 10 },
-            new MachineModel.ResourcesToBuildObject { Material = Material.Cable, Amount = 30 }
+            new MachineModel.ResourcesToBuildObject { Material = Material.Cable, Amount = 30 },
+            new MachineModel.ResourcesToBuildObject { Material = Material.Iron, Amount = 20 },
+            new MachineModel.ResourcesToBuildObject { Material = Material.Pipe, Amount = 10 },
+            new MachineModel.ResourcesToBuildObject { Material = Material.Stone, Amount = 10 }
         };
 
         private void Awake()
@@ -54,43 +56,15 @@ namespace Assets.Data
 
             var items = Resources.LoadAll<MachineModel>("Items");
 
-            var generators = new List<MachineModel>();
-            var machines = new List<MachineModel>();
-            var wires = new List<MachineModel>();
-            var gases = new List<MachineModel>();
-
-            foreach (var machine in items)
+            // The cheap ones come first
+            foreach (CategoryItemEnum category in System.Enum.GetValues(typeof(CategoryItemEnum)))
             {
-                if (machine != null)
-                {
-                    switch (machine.Category)
-                    {
-                        case CategoryItemEnum.Generator:
-                            generators.Add(machine);
-                            break;
-
-                        case CategoryItemEnum.Machine:
-                            machines.Add(machine);
-                            break;
-
-                        case CategoryItemEnum.Wire:
-                            wires.Add(machine);
-                            break;
-
-                        case CategoryItemEnum.Gas:
-                            gases.Add(machine);
-                            break;
-
-                        default:
-                            throw new ArgumentOutOfRangeException();
-                    }
-                }
+                var list = items
+                    .Where(x => x.Category == category)
+                    .OrderBy(x => x.Order)
+                    .ToList();
+                if (list.Count > 0) Items.Add($"{category}", list);
             }
-
-            Items.Add($"{CategoryItemEnum.Generator}", generators);
-            Items.Add($"{CategoryItemEnum.Machine}", machines);
-            Items.Add($"{CategoryItemEnum.Wire}", wires);
-            Items.Add($"{CategoryItemEnum.Gas}", gases);
 
             if (!Items.Any()) ConsoleCommand.PrintOnConsole("Game Items can't loaded!", Color.red);
         }
