@@ -115,10 +115,11 @@ namespace Assets.Data.Combat
         public static void Pool(Vector3 point, float size, string blood)
         {
             var dark = blood == "acid" ? "acid_dark" : "gore";
-            for (var i = 0; i < 7; i++)
+            var amount = Mathf.CeilToInt(6 + size * size * 10);
+            for (var i = 0; i < amount; i++)
             {
                 var side = Random.insideUnitCircle * size;
-                Stain(point + new Vector3(side.x, 0, side.y), size * Random.Range(.25f, .6f), i % 3 == 0 ? dark : blood);
+                Stain(point + new Vector3(side.x, 0, side.y), Mathf.Min(size, .7f) * Random.Range(.25f, .6f), i % 3 == 0 ? dark : blood);
             }
         }
 

@@ -29,6 +29,7 @@ namespace Assets.Data.Combat
         private RectTransform _boss;
         private Text _bossName;
         private PixelBar _bossBar;
+        private Image _announceBack;
         private Text _title;
         private Text _subtitle;
         private Text _combo;
@@ -117,17 +118,17 @@ namespace Assets.Data.Combat
             var top = new Vector2(.5f, 1);
 
             var panel = PixelUi.CreateFrame(_screen, "WavePanel", "Window");
-            PixelUi.Anchor(panel, top, new Vector2(0, -52), new Vector2(236, 66));
+            PixelUi.Anchor(panel, top, new Vector2(0, -64), new Vector2(236, 66));
 
             _waveText = PixelUi.AddShadow(PixelUi.CreateText(_screen, "Wave", PixelUi.BigText, TextAnchor.MiddleCenter));
             _waveText.color = PixelUi.TitleColor;
-            PixelUi.Anchor(_waveText, top, new Vector2(0, -56), new Vector2(260, 34));
+            PixelUi.Anchor(_waveText, top, new Vector2(0, -68), new Vector2(260, 34));
 
             _waveHint = PixelUi.AddShadow(PixelUi.CreateText(_screen, "WaveHint", alignment: TextAnchor.MiddleCenter));
-            PixelUi.Anchor(_waveHint, top, new Vector2(0, -90), new Vector2(220, 20));
+            PixelUi.Anchor(_waveHint, top, new Vector2(0, -102), new Vector2(220, 20));
 
             _boss = PixelUi.Create(_screen, "Boss");
-            PixelUi.Anchor(_boss, top, new Vector2(0, -122), new Vector2(328, 44));
+            PixelUi.Anchor(_boss, top, new Vector2(0, -134), new Vector2(328, 44));
             _bossName = PixelUi.AddShadow(PixelUi.CreateText(_boss, "Name", alignment: TextAnchor.MiddleCenter));
             _bossName.color = PixelUi.BadColor;
             PixelUi.Place(_bossName, 0, 0, 328, 20);
@@ -142,6 +143,11 @@ namespace Assets.Data.Combat
         private void CreateAnnounce()
         {
             var middle = new Vector2(.5f, .5f);
+
+            // Dark, so the letters can be read over the fight
+            _announceBack = PixelUi.CreateIcon(_screen, "TitleBack", null);
+            _announceBack.color = new Color(.03f, .03f, .06f, .72f);
+            PixelUi.Anchor(_announceBack, middle, new Vector2(0, 86), new Vector2(520, 68));
 
             _title = PixelUi.AddShadow(PixelUi.CreateText(_screen, "Title", PixelUi.BigText, TextAnchor.MiddleCenter));
             _title.color = PixelUi.TitleColor;
@@ -276,6 +282,7 @@ namespace Assets.Data.Combat
             }
 
             _announce -= Time.deltaTime;
+            _announceBack.gameObject.SetActive(_announce > 0);
             _title.gameObject.SetActive(_announce > 0);
             _subtitle.gameObject.SetActive(_announce > 0);
 

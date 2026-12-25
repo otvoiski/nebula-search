@@ -20,6 +20,7 @@ namespace Assets.Data.Combat
         private const int MaxAlive = 42;
         private const float SpawnDistance = 11f;
         private const float SpawnTime = .35f;
+        private const int HeavyCost = 10;
 
         public static WaveService Instance { get; private set; }
 
@@ -125,6 +126,10 @@ namespace Assets.Data.Combat
             {
                 var type = types[Random.Range(0, types.Count)];
                 if (type.Cost > budget) type = types[0].Cost <= budget ? types.OrderBy(x => x.Cost).First() : type;
+
+                // Too many big ones would only close the way
+                if (type.Cost >= HeavyCost && enemies.Count(x => EnemyModel.Get(x).Cost >= HeavyCost) >= 1 + wave / 4) continue;
+
                 enemies.Add(type.Id);
                 budget -= type.Cost;
             }
