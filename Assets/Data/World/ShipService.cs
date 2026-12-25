@@ -52,7 +52,7 @@ namespace Assets.Data.World
         private const float RiseHeight = 9;
         private const float BlastRadius = 14;
         private const float BlastDamage = 400;
-        private const float FlightZoom = 1.8f;
+        private const float FlightZoom = 1.65f;
         private const float OrbitZoom = 1.7f;
         private const float FadeTime = .5f;
 
