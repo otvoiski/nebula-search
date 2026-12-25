@@ -241,6 +241,10 @@ NuclearFuel = Nuclear fuel
 Rocket = Rocket
 
 [Combat]
+BaseAttack = Your base is under attack!
+NightWave = The night made them stronger
+NestDestroyed = NEST DESTROYED
+NestReward = The region will be quiet for some time
 Wave = WAVE
 WaveComing = They are coming!
 BossComing = Something huge is coming...
@@ -275,6 +279,7 @@ Wasp = Stinger
 Brute = Brute
 Breeder = Matriarch
 Devourer = Devourer
+Nest = Nest
 
 [Item]
 Coal Generator = Coal Generator

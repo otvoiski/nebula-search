@@ -44,6 +44,7 @@ namespace Assets.Data.Combat
         private static Material _material;
         private static Material _flash;
         private static Material _burnt;
+        private static Material _elite;
 
         private static ArtModel Art => _art ??= JsonUtility.FromJson<ArtModel>(Resources.Load<TextAsset>($"{Folder}Combat").text);
 
@@ -74,6 +75,20 @@ namespace Assets.Data.Combat
             {
                 if (_burnt == null) _burnt = CreatePlain(new Color(.15f, .11f, .12f), Color.black);
                 return _burnt;
+            }
+        }
+
+        /// <summary>
+        /// Same colors, but red and with stronger lights
+        /// </summary>
+        public static Material Elite
+        {
+            get
+            {
+                if (_elite != null) return _elite;
+                _elite = new Material(Material) { color = new Color(1, .42f, .38f) };
+                _elite.SetColor("_EmissionColor", new Color(2.2f, 1.1f, 1.1f));
+                return _elite;
             }
         }
 

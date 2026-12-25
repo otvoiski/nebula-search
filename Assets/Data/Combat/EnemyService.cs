@@ -24,6 +24,12 @@ namespace Assets.Data.Combat
         private const float ArmorProtection = .55f;
         private const int MaxLarvas = 14;
 
+        // The ones of the map only see until here, and give up far from their place
+        private const float Sight = 8.5f;
+        private const float AngrySight = 18f;
+        private const float AngryTime = 8f;
+        private const float DenDistance = 2.5f;
+
         private static readonly List<EnemyService> _all = new List<EnemyService>();
 
         public static IReadOnlyList<EnemyService> All => _all;
@@ -53,10 +59,16 @@ namespace Assets.Data.Combat
         private float _burnTimer;
         private float _lost;
         private int _turn;
+        private float _angry;
 
         public EnemyModel Type { get; private set; }
         public HealthService Health { get; private set; }
         public EnemyBody Body { get; private set; }
+        /// <summary>
+        /// Place that it guards. Without one, it goes to the player and the base from anywhere
+        /// </summary>
+        public Vector3? Den { get; set; }
+
         public bool IsBurning => _burning > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -67,11 +79,12 @@ namespace Assets.Data.Combat
         }
 
         /// <summary>
-        /// Put an enemy on the map. The strength multiplies its health
+        /// Put an enemy on the map. The strength multiplies its health, and the elite ones are bigger and red
         /// </summary>
-        public static EnemyService Create(string id, Vector3 position, float strength = 1f)
+        public static EnemyService Create(string id, Vector3 position, float strength = 1f, bool isElite = false)
         {
             var type = EnemyModel.Get(id);
+            if (isElite) type = type.CreateElite();
             position.y = CombatService.FloorHeight;
 
             var item = new GameObject(id);
@@ -80,7 +93,7 @@ namespace Assets.Data.Combat
 
             var enemy = item.AddComponent<EnemyService>();
             enemy.Type = type;
-            enemy.Body = EnemyBody.Create(item.transform, id, type.Scale);
+            enemy.Body = EnemyBody.Create(item.transform, id, type.Scale, isElite);
             enemy.Body.transform.localPosition = Vector3.up * type.Flight;
             enemy._cooldown = Random.Range(.2f, 1f);
 
@@ -116,6 +129,7 @@ namespace Assets.Data.Combat
             Burn(delta);
             if (Health.IsDead) return;
 
+            _angry -= delta;
             FindTarget(delta);
             _cooldown -= delta;
             _push = Vector3.MoveTowards(_push, Vector3.zero, delta * 16);
@@ -137,7 +151,8 @@ namespace Assets.Data.Combat
             if (_targetTimer > 0 && _target != null && !_target.IsDead) return;
             _targetTimer = TargetTime * Random.Range(.8f, 1.2f);
 
-            _target = CombatService.FindClosestHostile(TeamEnum.Enemy, transform.position, float.MaxValue, x => x.IsTarget);
+            var sight = Den == null ? float.MaxValue : _angry > 0 ? AngrySight : Sight;
+            _target = CombatService.FindClosestHostile(TeamEnum.Enemy, transform.position, sight, x => x.IsTarget);
 
             // The player tastes better than the machines
             var player = PlayerCombatService.Instance;
@@ -174,7 +189,7 @@ namespace Assets.Data.Combat
         /// </summary>
         private Vector3 GetDirection()
         {
-            if (_target == null) return Vector3.zero;
+            if (_target == null) return Den == null ? Vector3.zero : Guard(Den.Value);
 
             // On fire there is no plan
             if (_burning > 0 && !Type.IsBoss) return Quaternion.Euler(0, Mathf.Sin(Time.time * 3 + _side * 7) * 80, 0) * GetAim();
@@ -195,6 +210,19 @@ namespace Assets.Data.Combat
                 default:
                     return distance < Type.Radius * .3f ? Vector3.zero : aim;
             }
+        }
+
+        /// <summary>
+        /// Walk slowly around the place
+        /// </summary>
+        private Vector3 Guard(Vector3 den)
+        {
+            var offset = den - transform.position;
+            offset.y = 0;
+            if (offset.magnitude > DenDistance) return offset.normalized * .7f;
+
+            var turn = Time.time * .25f + _side * 3 + Type.Radius * 40 + den.x;
+            return Mathf.Sin(turn * 2.3f) > 0 ? new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * .3f : Vector3.zero;
         }
 
         private Vector3 GetAim()
@@ -410,7 +438,8 @@ namespace Assets.Data.Combat
                     break;
 
                 case EnemyAttackEnum.Birth:
-                    GiveBirth(Type.IsBoss ? "Crawler" : "Larva", Type.IsBoss ? 4 : 3);
+                    if (Type.IsNest) GiveBirth("Crawler", 2);
+                    else GiveBirth(Type.IsBoss ? "Crawler" : "Larva", Type.IsBoss ? 4 : 3);
                     break;
             }
         }
@@ -437,7 +466,7 @@ namespace Assets.Data.Combat
             for (var i = 0; i < amount; i++)
             {
                 var side = Random.insideUnitCircle * .5f;
-                Create(id, origin + new Vector3(side.x, 0, side.y));
+                Create(id, origin + new Vector3(side.x, 0, side.y)).Den = Den;
             }
             GoreService.Spray(origin + Vector3.up * .4f, -transform.forward, 26, 3);
             GoreService.Pool(origin, .5f, "blood");
@@ -515,6 +544,9 @@ namespace Assets.Data.Combat
                 GoreService.Spray(damage.Point, damage.Direction, Mathf.Clamp(Mathf.RoundToInt(damage.Amount * .35f), 2, 16), 2 + damage.Force, Type.Blood);
                 CombatSound.Play("hit", transform.position, .4f);
             }
+
+            _angry = AngryTime;
+            _targetTimer = Mathf.Min(_targetTimer, .1f);
 
             _lost += damage.Amount;
             if (Health.IsDead) return;

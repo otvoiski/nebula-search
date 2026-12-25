@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Assets.Data.Enum;
+using Assets.Data.World;
 using UnityEngine;
 
 namespace Assets.Data.Combat
@@ -9,7 +10,7 @@ namespace Assets.Data.Combat
     /// Life of the player, of an enemy or of something of the base.
     /// Who adds it decides what happens on the death: this component doesn't destroy the object
     /// </summary>
-    public class HealthService : MonoBehaviour
+    public class HealthService : MonoBehaviour, ISaveable
     {
         private static readonly List<HealthService> _all = new List<HealthService>();
 
@@ -142,6 +143,22 @@ namespace Assets.Data.Combat
             Current = Mathf.Clamp(_max * part, 1, _max);
             Changed?.Invoke();
         }
+
+        #region Save
+
+        [Serializable]
+        private class Saved
+        {
+            public float Part;
+        }
+
+        public string SaveKey => "health";
+
+        public string Save() => JsonUtility.ToJson(new Saved { Part = Current / _max });
+
+        public void Load(string json) => Restore(JsonUtility.FromJson<Saved>(json).Part);
+
+        #endregion Save
 
         /// <summary>
         /// The player and the base are on the same side

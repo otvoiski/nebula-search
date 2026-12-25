@@ -6,6 +6,7 @@ using Assets.Data;
 using Assets.Data.Combat;
 using Assets.Data.Enum;
 using Assets.Data.Util;
+using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -42,6 +43,7 @@ namespace Assets.Tests
             _player = PlayerCombatService.Instance;
             _waves = WaveService.Instance;
             _waves.IsPaused = true;
+            RoamService.Instance.IsPaused = true;
 
             // The real mouse would turn the player
             _player.GetComponent<PlayerHandler>().enabled = false;
@@ -291,14 +293,132 @@ namespace Assets.Tests
                 Assert.IsNotNull(CombatArt.GetMesh(mesh), mesh);
         }
 
+        [UnityTest]
+        public IEnumerator PlacesOfTheMapHaveEnemies()
+        {
+            CreateScreen();
+            _player.Health.DamageTaken = 0;
+
+            // The camera only follows with it
+            _player.GetComponent<PlayerHandler>().enabled = true;
+            var nest = WorldService.Instance.EnemySpawns.First(x => x.Kind == EnemySpawnKind.Nest);
+            WorldService.Instance.MovePlayer(nest.Position + Vector3.right * 14);
+            RoamService.Instance.IsPaused = false;
+            yield return Wait(1);
+
+            Assert.IsTrue(EnemyService.All.Any(x => x.Type.IsNest && x.Den == nest.Position));
+            WorldService.Instance.MovePlayer(nest.Position + new Vector3(1.5f, 0, -1.2f));
+            yield return Wait(1.5f);
+            Save("7 nest");
+
+            // Far from there nobody is left
+            WorldService.Instance.MovePlayer(nest.Position + Vector3.right * -60);
+            yield return Wait(1);
+            Assert.IsFalse(EnemyService.All.Any(x => x.Den == nest.Position));
+
+            // A clean place stays empty
+            WorldService.Instance.MovePlayer(nest.Position + Vector3.right * 14);
+            yield return Wait(1);
+            for (var i = 0; i < 10; i++)
+            {
+                foreach (var enemy in EnemyService.All.Where(x => x.Den == nest.Position).ToList()) enemy.Health.Hit(Kill(enemy));
+                yield return Wait(.2f);
+            }
+            yield return Wait(1);
+            Assert.IsFalse(EnemyService.All.Any(x => x.Den == nest.Position));
+            Assert.AreEqual(1, RoamService.Instance.Save().Count(x => WorldService.Instance.EnemySpawns[x.Index] == nest));
+        }
+
+        [Test]
+        public void DangerousPlacesHaveMoreEnemies()
+        {
+            foreach (EnemySpawnKind kind in System.Enum.GetValues(typeof(EnemySpawnKind)))
+            {
+                var weak = RoamService.GetEnemies(kind, 1, false);
+                var strong = RoamService.GetEnemies(kind, 5, false);
+                Assert.AreEqual(kind == EnemySpawnKind.Nest, weak[0] == "Nest");
+                Assert.IsTrue(weak.Skip(kind == EnemySpawnKind.Nest ? 1 : 0).All(x => EnemyModel.Get(x).FirstWave <= 2));
+                Assert.Greater(strong.Sum(x => EnemyModel.Get(x).Cost), weak.Sum(x => EnemyModel.Get(x).Cost));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyWithADenOnlySeesWhoIsClose()
+        {
+            var enemy = EnemyService.Create("Crawler", Ahead(14));
+            enemy.Den = enemy.transform.position;
+            yield return Wait(3);
+            Assert.Less(Vector3.Distance(enemy.transform.position, enemy.Den.Value), 4);
+
+            enemy.Health.Hit(new Damage(2, DamageType.Bullet, TeamEnum.Player, enemy.Health.Center, Vector3.forward));
+            yield return Wait(3);
+            Assert.Greater(Vector3.Distance(enemy.transform.position, enemy.Den.Value), 5);
+        }
+
+        [Test]
+        public void EliteIsStrongerAndGivesMore()
+        {
+            var xp = GameHandler.Progress.Xp;
+            var kills = GameHandler.Progress.GetTotal("kill");
+            var normal = EnemyService.Create("Leaper", Ahead(4));
+            var elite = EnemyService.Create("Leaper", Ahead(6), 1, true);
+
+            Assert.Greater(elite.Health.Max, normal.Health.Max * 2);
+            Assert.Greater(elite.Type.Cost, normal.Type.Cost);
+            Assert.IsFalse(EnemyModel.Get("Leaper").IsElite);
+
+            elite.Health.Hit(Kill(elite));
+            Assert.AreEqual(kills + 1, GameHandler.Progress.GetTotal("kill"));
+            Assert.Greater(GameHandler.Progress.Xp, xp);
+        }
+
+        [UnityTest]
+        public IEnumerator WaveAttacksTheBaseWhenThePlayerIsFar()
+        {
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position = new Vector3(8, 0, 8);
+            HealthService.Add(wall, 500, TeamEnum.Base);
+            WorldService.Instance.MovePlayer(new Vector3(90, 0, 90));
+            _waves.StartWave(1);
+            yield return Wait(1);
+
+            Assert.IsNotEmpty(EnemyService.All);
+            foreach (var enemy in EnemyService.All) Assert.Less(enemy.transform.position.magnitude, 50);
+            Object.Destroy(wall);
+        }
+
+        [Test]
+        public void SavedGameKeepsTheFight()
+        {
+            var progress = Object.FindFirstObjectByType<CombatProgress>();
+            _player.Weapon.Unlock("Boomer");
+            _player.Weapon.SetAmmo("Boomer", 3);
+            _player.Weapon.Select("Boomer");
+            _player.Health.Hit(new Damage(40, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.right));
+            _waves.Restore(7, 33);
+            var json = progress.Save();
+
+            _player.Health.Hit(new Damage(1000, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.right));
+            _player.Weapon.Unlock("Lance");
+            _waves.Restore(0);
+            progress.Load(json);
+
+            Assert.IsFalse(_player.Health.IsDead);
+            Assert.AreEqual(60, _player.Health.Current, .1f);
+            Assert.AreEqual("Boomer", _player.Weapon.Current.Id);
+            Assert.AreEqual(3, _player.Weapon.GetAmmo("Boomer"));
+            Assert.IsFalse(_player.Weapon.Has("Lance"));
+            Assert.AreEqual(7, _waves.Wave);
+            Assert.AreEqual(33, _waves.Timer, .1f);
+        }
+
         /// <summary>
         /// Many enemies at once, with every weapon. Also takes the pictures of the fight
         /// </summary>
         [UnityTest]
         public IEnumerator BigFight()
         {
-            _screen = new RenderTexture(1920, 1080, 24);
-            foreach (var camera in Camera.allCameras) camera.targetTexture = _screen;
+            CreateScreen();
             _player.GetComponent<PlayerHandler>().enabled = true;
             _player.transform.rotation = Quaternion.LookRotation(Vector3.forward);
 
@@ -337,6 +457,8 @@ namespace Assets.Tests
             }
             Save("3 after");
 
+            foreach (var enemy in EnemyService.All.ToList()) Object.Destroy(enemy.gameObject);
+            yield return null;
             _waves.StartWave(10);
             for (var i = 0; i < 5; i++)
             {
@@ -350,6 +472,9 @@ namespace Assets.Tests
 
             foreach (var boss in EnemyService.All.Where(x => x.Type.IsBoss).ToList())
             {
+                // On the middle of the picture
+                boss.transform.position = _player.transform.position + new Vector3(1.6f, 0, 1.6f);
+                yield return null;
                 boss.Health.Hit(Kill(boss));
                 yield return Wait(.12f);
                 Save("5 boss");
@@ -360,6 +485,15 @@ namespace Assets.Tests
             yield return Wait(.4f);
             Save("6 death");
             Assert.LessOrEqual(GoreService.Instance.PieceCount, GoreService.MaxPieces);
+        }
+
+        /// <summary>
+        /// The interface only fits on it some frames later, so it can't be created just before a picture
+        /// </summary>
+        private void CreateScreen()
+        {
+            _screen = new RenderTexture(1920, 1080, 24);
+            foreach (var camera in Camera.allCameras) camera.targetTexture = _screen;
         }
 
         private void Move(Vector3 position)
