@@ -24,6 +24,7 @@ namespace Assets.Data.Combat
 
         private readonly List<Part> _parts = new List<Part>();
         private Transform _upper;
+        private Material _material;
         private float _step;
         private float _flash;
         private float _lastFlash = -1;
@@ -52,10 +53,11 @@ namespace Assets.Data.Combat
         /// </summary>
         public float Legs => _legs == 0 ? 1 : (float)_parts.Count(IsLeg) / _legs;
 
-        public static EnemyBody Create(Transform parent, string name, float scale)
+        public static EnemyBody Create(Transform parent, string name, float scale, bool isElite = false)
         {
             var body = new GameObject("Body").AddComponent<EnemyBody>();
             body.transform.SetParent(parent, false);
+            body._material = isElite ? CombatArt.Elite : CombatArt.Material;
             body.transform.localScale = Vector3.one * scale;
 
             // The upper parts move together, and the legs stay on the floor
@@ -68,6 +70,7 @@ namespace Assets.Data.Combat
                 part.Item = CombatArt.Create(IsLeg(part) ? body.transform : body._upper, model.Name, CombatArt.GetMesh(model.Mesh)).transform;
                 part.Item.localPosition = model.Position;
                 part.Renderer = part.Item.GetComponent<Renderer>();
+                part.Renderer.sharedMaterial = body._material;
                 body._parts.Add(part);
             }
 
@@ -166,7 +169,7 @@ namespace Assets.Data.Combat
             _isFlashing = isFlashing;
 
             foreach (var part in _parts)
-                part.Renderer.sharedMaterial = isFlashing ? CombatArt.Flash : CombatArt.Material;
+                part.Renderer.sharedMaterial = isFlashing ? CombatArt.Flash : _material;
         }
 
         /// <summary>
@@ -197,9 +200,9 @@ namespace Assets.Data.Combat
             return items;
         }
 
-        private static Transform Release(Part part)
+        private Transform Release(Part part)
         {
-            part.Renderer.sharedMaterial = CombatArt.Material;
+            part.Renderer.sharedMaterial = _material;
             part.Item.SetParent(null, true);
             return part.Item;
         }

@@ -35,6 +35,8 @@ namespace Assets.Data.Combat
             var combat = player.AddComponent<PlayerCombatService>();
             CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
             Root.gameObject.AddComponent<WaveService>();
+            Root.gameObject.AddComponent<RoamService>();
+            Root.gameObject.AddComponent<CombatProgress>();
         }
     }
 }

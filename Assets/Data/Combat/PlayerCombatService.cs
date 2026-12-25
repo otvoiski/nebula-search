@@ -2,6 +2,7 @@ using System;
 using Assets.Data.Enum;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.World;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -188,7 +189,14 @@ namespace Assets.Data.Combat
 
         private void ComeBack()
         {
-            transform.position = _home;
+            var world = WorldService.Instance;
+            if (world != null && world.Player != null)
+            {
+                _home = world.SpawnPosition;
+                world.MovePlayer(_home);
+            }
+            else transform.position = _home;
+
             _lastPosition = _home;
             SetAlive(true);
             Health.DamageTaken = 1;
@@ -196,6 +204,18 @@ namespace Assets.Data.Combat
 
             // Nobody waits for the player beside the place of the return
             CombatService.Explode(_home, SafeRespawn, 60, TeamEnum.Player, DamageType.Electric, 7);
+        }
+
+        /// <summary>
+        /// Continue a saved game with this part of the health
+        /// </summary>
+        public void Restore(float health)
+        {
+            SetAlive(true);
+            Health.DamageTaken = 1;
+            Health.Restore(health);
+            _dodgeTimer = 0;
+            _lastPosition = transform.position;
         }
 
         private void SetAlive(bool isAlive)

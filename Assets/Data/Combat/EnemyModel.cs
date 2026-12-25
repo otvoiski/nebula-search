@@ -20,6 +20,9 @@ namespace Assets.Data.Combat
     /// </summary>
     public class EnemyModel
     {
+        // Only on the map
+        private const int NoWave = int.MaxValue;
+
         public string Id;
         public EnemyAttackEnum Attack;
         public float Scale = 1f;
@@ -56,6 +59,11 @@ namespace Assets.Data.Combat
         public int Cost;
 
         public int FirstWave;
+
+        /// <summary>
+        /// Bigger, stronger and red
+        /// </summary>
+        public bool IsElite;
 
         public static readonly IReadOnlyList<EnemyModel> All = new List<EnemyModel>
         {
@@ -103,10 +111,31 @@ namespace Assets.Data.Combat
             {
                 Id = "Devourer", Attack = EnemyAttackEnum.Boss, Scale = 1.3f, Health = 2200, Speed = 2.2f, Damage = 34, Range = 1.7f, Cooldown = 2.6f, Windup = .8f,
                 Radius = 1.05f, Height = 2.2f, Weight = 30, Chunks = 60, Cost = 60, FirstWave = 5
+            },
+            new EnemyModel
+            {
+                Id = "Nest", Attack = EnemyAttackEnum.Birth, Scale = 1.3f, Health = 520, Speed = 0, Damage = 0, Range = 8f, Cooldown = 5.5f, Windup = 1f,
+                Radius = .95f, Height = 1.1f, Weight = 1000, Chunks = 40, Cost = 30, FirstWave = NoWave
             }
         };
 
+        public bool IsNest => Id == "Nest";
         public bool IsBoss => Attack == EnemyAttackEnum.Boss;
+
+        public EnemyModel CreateElite()
+        {
+            var elite = (EnemyModel)MemberwiseClone();
+            elite.IsElite = true;
+            elite.Scale *= 1.35f;
+            elite.Radius *= 1.2f;
+            elite.Height *= 1.35f;
+            elite.Health *= 2.5f;
+            elite.Damage *= 1.4f;
+            elite.Weight *= 2;
+            elite.Chunks *= 2;
+            elite.Cost *= 3;
+            return elite;
+        }
 
         public static EnemyModel Get(string id)
         {
