@@ -31,7 +31,7 @@ namespace Assets.Data.World
             screen.Add(window, "Save", $"{locale["Save"]}  (F5)", 1, () => SaveService.Instance.SaveGame());
             screen.Add(window, "Load", $"{locale["Load"]}  (F9)", 2, () => SaveService.Instance.LoadGame(SaveService.ManualFile));
             screen.Add(window, "LoadAuto", locale["LoadAuto"], 3, () => SaveService.Instance.LoadGame(SaveService.AutoFile));
-            screen.Add(window, "Quit", locale["Quit"], 4, Application.Quit);
+            screen.Add(window, "Quit", locale["Quit"], 4, Quit);
 
             var hint = PixelUi.CreateText(window, "Keys", alignment: TextAnchor.UpperLeft);
             hint.text = locale["Keys"];
@@ -50,6 +50,16 @@ namespace Assets.Data.World
                 Close();
                 action?.Invoke();
             });
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            // The editor ignores Application.Quit
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void Close()
