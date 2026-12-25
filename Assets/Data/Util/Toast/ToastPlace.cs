@@ -1,3 +1,4 @@
+using Assets.Data.Service;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +11,6 @@ namespace Assets.Data.Util.Toast
     public class ToastPlace : MonoBehaviour
     {
         private const float Width = 380;
-        private const float WideScreen = 950;
 
         /// <summary>
         /// Over the keys of the HUD
@@ -20,7 +20,7 @@ namespace Assets.Data.Util.Toast
         /// <summary>
         /// Over what the E key does and what was collected, when they are too close
         /// </summary>
-        private const float PromptHeight = 236;
+        private const float PromptHeight = 332;
 
         private GridLayoutGroup _grid;
         private RectTransform _parent;
@@ -43,7 +43,7 @@ namespace Assets.Data.Util.Toast
         private void LateUpdate()
         {
             var isOpen = ViewHandler.IsOpen;
-            var bottom = isOpen ? 0 : _parent.rect.width >= WideScreen ? KeysHeight : PromptHeight;
+            var bottom = isOpen ? 0 : _parent.rect.width >= HudService.WideScreen ? KeysHeight : PromptHeight;
             var rect = (RectTransform)transform;
             rect.offsetMin = new Vector2(-Width, bottom);
             rect.offsetMax = Vector2.zero;

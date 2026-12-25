@@ -14,11 +14,16 @@ namespace Assets.Data.Service
         private const float Padding = 10f;
         private const float KeyHeight = 26f;
         private const float MaterialWidth = 66f;
-        private const int MaterialsPerLine = 5;
-        private const int MaterialsLimit = 15;
+        private const int MaterialLines = 3;
+
+        /// <summary>
+        /// With less than this, the materials would cover the waves on the middle
+        /// </summary>
+        public const float WideScreen = 950f;
 
         private RectTransform _bar;
         private RectTransform _materials;
+        private int _columns;
 
         private void Start()
         {
@@ -45,6 +50,9 @@ namespace Assets.Data.Service
         {
             if (_bar.gameObject.activeSelf == ViewHandler.IsOpen)
                 _bar.gameObject.SetActive(!ViewHandler.IsOpen);
+
+            // The size of the window can change at any moment
+            if (_columns != GetColumns()) ShowMaterials();
         }
 
         /// <summary>
@@ -70,20 +78,23 @@ namespace Assets.Data.Service
             return right - width - 16;
         }
 
+        private int GetColumns() => _bar.rect.width >= WideScreen ? 5 : 3;
+
         private void ShowMaterials()
         {
+            _columns = GetColumns();
             PixelUi.Clear(_materials);
 
             // The inventory shows all of them, here are only the biggest amounts
             var materials = GameHandler.Inventory.Items
                 .OrderByDescending(x => x.Value)
-                .Take(MaterialsLimit)
+                .Take(_columns * MaterialLines)
                 .OrderBy(x => x.Key)
                 .ToList();
             for (var i = 0; i < materials.Count; i++)
             {
                 var item = PixelUi.Place(PixelUi.Create(_materials, $"{materials[i].Key}"),
-                    Padding + i % MaterialsPerLine * MaterialWidth, 8 + i / MaterialsPerLine * PixelUi.IconSize,
+                    Padding + i % _columns * MaterialWidth, 8 + i / _columns * PixelUi.IconSize,
                     MaterialWidth, PixelUi.IconSize);
 
                 PixelUi.Place(PixelUi.CreateIcon(item, "Image", PixelUi.GetIcon(materials[i].Key)), 0, 0, PixelUi.IconSize, PixelUi.IconSize);
@@ -92,8 +103,8 @@ namespace Assets.Data.Service
                 PixelUi.Place(amount, PixelUi.IconSize + 4, 0, MaterialWidth - PixelUi.IconSize - 4, PixelUi.IconSize);
             }
 
-            var columns = Mathf.Min(materials.Count, MaterialsPerLine);
-            var lines = Mathf.CeilToInt((float)materials.Count / MaterialsPerLine);
+            var columns = Mathf.Min(materials.Count, _columns);
+            var lines = Mathf.CeilToInt((float)materials.Count / _columns);
             PixelUi.Place(_materials, Margin, Margin, columns * MaterialWidth + Padding * 2, lines * PixelUi.IconSize + 20);
             _materials.gameObject.SetActive(materials.Count > 0);
         }
