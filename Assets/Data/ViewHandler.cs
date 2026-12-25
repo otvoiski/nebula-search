@@ -69,6 +69,9 @@ namespace Assets.Data
             // Inventory
             InventoryScreenService = InventoryScreenService.Create(mainScreen);
 
+            // The messages stay over the windows
+            MainScreen.Toast.SetAsLastSibling();
+
             #endregion General
         }
 

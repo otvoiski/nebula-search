@@ -11,7 +11,7 @@ namespace Assets.Data.Service
     public class InventoryScreenService : MonoBehaviour
     {
         private const int Columns = 2;
-        private const int Lines = 9;
+        private const int MinLines = 5;
         private const float SlotWidth = 236f;
         private const float SlotHeight = 40f;
         private const float Space = 4f;
@@ -30,13 +30,10 @@ namespace Assets.Data.Service
             var screen = PixelUi.CreateWindow(mainScreen, "InventoryScreen", out var title, out var subtitle);
             screen.gameObject.SetActive(false);
 
-            var size = new Vector2(Columns * (SlotWidth + Space) - Space, Lines * (SlotHeight + Space) - Space);
-            PixelUi.Anchor(screen, Vector2.one / 2, Vector2.zero, size + new Vector2(Side * 2 + 4, Top + Side + 4));
-
             var service = screen.gameObject.AddComponent<InventoryScreenService>();
             service._title = title;
             service._subtitle = subtitle;
-            service._list = PixelUi.Place(PixelUi.Create(screen, "List"), Side, Top, size.x, size.y);
+            service._list = PixelUi.Create(screen, "List");
 
             return service;
         }
@@ -50,8 +47,13 @@ namespace Assets.Data.Service
             _title.text = locale["Title"].ToUpper();
             _subtitle.text = locale[inventory.Count == 0 ? "Empty" : "Subtitle"];
 
-            // The empty slots are also shown
-            for (var i = 0; i < Columns * Lines; i++)
+            // The window grows with the materials, and the empty slots are also shown
+            var lines = Mathf.Max(MinLines, Mathf.CeilToInt((float)inventory.Count / Columns));
+            var size = new Vector2(Columns * (SlotWidth + Space) - Space, lines * (SlotHeight + Space) - Space);
+            PixelUi.Anchor(this, Vector2.one / 2, Vector2.zero, size + new Vector2(Side * 2 + 4, Top + Side + 4));
+            PixelUi.Place(_list, Side, Top, size.x, size.y);
+
+            for (var i = 0; i < Columns * lines; i++)
             {
                 var slot = PixelUi.CreateFrame(_list, "Slot", "Slot");
                 PixelUi.Place(slot, i % Columns * (SlotWidth + Space), i / Columns * (SlotHeight + Space), SlotWidth, SlotHeight);

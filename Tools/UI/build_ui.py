@@ -32,6 +32,10 @@ def guid(name):
 
 
 def write_meta(path, name, border=0):
+    # Unity completes the file on the first import, so it's only written once
+    if Path(f'{path}.meta').exists():
+        return
+
     text = META.read_text()
     left, bottom, right, top = border if isinstance(border, tuple) else (border,) * 4
     for pattern, value in (
