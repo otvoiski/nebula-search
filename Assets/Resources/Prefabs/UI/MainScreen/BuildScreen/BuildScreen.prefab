@@ -757,7 +757,6 @@ GameObject:
   - component: {fileID: 6989801480678718260}
   - component: {fileID: 5373125562211790769}
   - component: {fileID: 3157185952029181170}
-  - component: {fileID: 816699218523829368}
   m_Layer: 0
   m_Name: BuildScreen
   m_TagString: Untagged
@@ -824,23 +823,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &816699218523829368
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5698129083006187020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d7858d37ed381241b56a168f8a167ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _isReadyToSelect: 0
-  _isReadyToAccept: 0
-  _isReadyToConstruction: 0
-  _isBuilding: 0
-  _isOpen: 0
 --- !u!1 &5817647708205478491
 GameObject:
   m_ObjectHideFlags: 0
