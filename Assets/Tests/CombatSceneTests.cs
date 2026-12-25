@@ -5,6 +5,7 @@ using System.Linq;
 using Assets.Data;
 using Assets.Data.Combat;
 using Assets.Data.Enum;
+using Assets.Data.Service;
 using Assets.Data.Util;
 using Assets.Data.World;
 using NUnit.Framework;
@@ -251,6 +252,34 @@ namespace Assets.Tests
             Assert.IsFalse(marker.gameObject.activeSelf);
             Assert.IsTrue(arrow.gameObject.activeSelf);
             Assert.Less(arrow.anchoredPosition.magnitude, 125);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerKnowsWhichBuildingsWereDestroyed()
+        {
+            Assert.AreEqual("Wire x3, Lamp...", LossService.GetMessage(new[] { "Wire", "Lamp", "Wire", "Wall", "Wire" }));
+
+            var machine = Object.FindObjectsByType<MachineService>(FindObjectsSortMode.None).First(x => x.Health != null);
+            var name = machine.Type.Name;
+            machine.Health.Hit(new Damage(100000, DamageType.Acid, TeamEnum.Enemy, machine.transform.position, Vector3.up));
+            yield return Wait(1.5f);
+
+            var texts = Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None).Select(x => x.text).ToList();
+            CollectionAssert.Contains(texts, Locale.Translate["Combat"]["Destroyed"]);
+            Assert.IsTrue(texts.Any(x => x.Contains(name)), name);
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyCanDieWithoutTheInterface()
+        {
+            var enemy = EnemyService.Create("Devourer", Ahead(6));
+            Object.Destroy(GameObject.Find(ViewHandler.NAME));
+            yield return null;
+
+            // It gives levels, and each one has a message
+            var level = GameHandler.Progress.Level;
+            enemy.Health.Hit(Kill(enemy));
+            Assert.Greater(GameHandler.Progress.Level, level);
         }
 
         [Test]

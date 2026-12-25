@@ -27,13 +27,17 @@ namespace Assets.Data.Combat
             var view = GameObject.Find(ViewHandler.NAME);
             if (player == null || view == null || Camera.main == null) return;
 
+            CombatArt.Preload();
             Root.gameObject.AddComponent<CombatSound>();
             Root.gameObject.AddComponent<GoreService>();
             Root.gameObject.AddComponent<EffectService>();
             Camera.main.gameObject.AddComponent<CombatCamera>();
 
             var combat = player.AddComponent<PlayerCombatService>();
-            CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
+            var hud = CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
+
+            // Lives with the interface, because the messages need it
+            hud.gameObject.AddComponent<LossService>();
             Root.gameObject.AddComponent<WaveService>();
             Root.gameObject.AddComponent<RoamService>();
             Root.gameObject.AddComponent<CombatProgress>();
