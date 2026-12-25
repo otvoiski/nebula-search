@@ -142,6 +142,15 @@ namespace Assets.Data
             }
         }
 
+        public void OpenInterfaceMachine(MachineService machine)
+        {
+            if (IsOpen) return;
+
+            WindowsMachineService.Selected = machine;
+            MainScreen.WindowsMachine.gameObject.SetActive(true);
+            IsOpen = true;
+        }
+
         public void CloseInterfaceMachine()
         {
             if (MainScreen.WindowsMachine.gameObject.activeSelf && IsOpen)
@@ -156,7 +165,7 @@ namespace Assets.Data
         private void FixedUpdate()
         {
             if (string.IsNullOrEmpty(MainScreen.BottomBar.GetComponentInChildren<Text>().text))
-                MainScreen.BottomBar.GetComponentInChildren<Text>().text = VersionIncrementor.version;
+                MainScreen.BottomBar.GetComponentInChildren<Text>().text = Application.version;
         }
 
         public void ToggleInventory()

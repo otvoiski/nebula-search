@@ -17,6 +17,11 @@ namespace Assets.Data.Service
         private const string ProcessItemTimer = "Process Item - Time Process";
         private const string TitleText = "Text";
 
+        /// <summary>
+        /// Machine shown on the window
+        /// </summary>
+        public MachineService Selected { get; set; }
+
         public void Setup(WindowsMachineModel windowsMachine)
         {
             this._windowsMachine = windowsMachine;
@@ -44,6 +49,7 @@ namespace Assets.Data.Service
 
         public void CloseInterfaceMachine()
         {
+            Selected = null;
             _windowsMachineItemModelStatic = null;
 
             ChangeTitleReset();
@@ -154,16 +160,16 @@ namespace Assets.Data.Service
             {
                 var energy = _windowsMachine.Info.Find("Energy");
                 var timer = _windowsMachine.Info.Find("ProcessTime");
-                var consume = _windowsMachine.Info.Find("Power");
+                var consume = _windowsMachine.Info.Find("PowerConsume");
 
                 Change(energy, Locale.Translate["WindowsMachine"]["Energy"], $"{ _windowsMachineItemModelStatic.buffer}/{_windowsMachineItemModelStatic.maxBuffer}");
                 Change(timer, Locale.Translate["WindowsMachine"]["ProcessTime"], $"{ _windowsMachineItemModelStatic.processTime}/{_windowsMachineItemModelStatic.maxProcessTime}");
-                Change(consume, Locale.Translate["WindowsMachine"]["Power"], $"{ _windowsMachineItemModelStatic.Power}");
+                Change(consume, Locale.Translate["WindowsMachine"]["PowerConsume"], $"{ _windowsMachineItemModelStatic.Power}");
 
                 void Change(Transform transform, string title, string value)
                 {
                     transform.Find("Title").GetComponent<Text>().text = title;
-                    transform.Find("Amount").GetComponent<Text>().text = value;
+                    transform.Find("Value").GetComponent<Text>().text = value;
                 }
             }
 
@@ -176,7 +182,7 @@ namespace Assets.Data.Service
             {
                 var energy = _windowsMachine.Info.Find("Energy");
                 var timer = _windowsMachine.Info.Find("ProcessTime");
-                var consume = _windowsMachine.Info.Find("Power");
+                var consume = _windowsMachine.Info.Find("PowerConsume");
 
                 Change(energy);
                 Change(timer);
@@ -185,7 +191,7 @@ namespace Assets.Data.Service
                 void Change(Transform transform)
                 {
                     transform.Find("Title").GetComponent<Text>().text = string.Empty;
-                    transform.Find("Amount").GetComponent<Text>().text = string.Empty;
+                    transform.Find("Value").GetComponent<Text>().text = string.Empty;
                 }
             }
 

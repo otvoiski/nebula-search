@@ -5,7 +5,6 @@ using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Util.DeveloperConsole;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +21,7 @@ namespace Assets.Data.Service
         [SerializeField] private bool _isOpen;
 
         private InputMaster _input;
+        private MachineModel _selectedMachine;
 
         public void Awake()
         {
@@ -146,7 +146,7 @@ namespace Assets.Data.Service
         {
             if (_isReadyToConstruction && BuildScreen.SelectedItem != null)
             {
-                BuildScreen.SelectedItem.transform.position = Utilities.GetMousePositionInGridPosition(1);
+                BuildScreen.SelectedItem.transform.position = Utilities.GetMousePositionToVector3Grid(1, LayerMask.GetMask("Grid"));
             }
         }
 
@@ -168,10 +168,14 @@ namespace Assets.Data.Service
 
                 // TODO: Remove necessary items from inventory of player.
 
-                var item = Instantiate(BuildScreen.SelectedItem, GameObject.Find("Map").transform);
-
+                var item = Instantiate(_selectedMachine.Prefab, GameObject.Find("Map").transform);
+                item.transform.localPosition = BuildScreen.SelectedItem.transform.position;
                 item.SetActive(true);
-                item.name = GUID.Generate().ToString();
+
+                var service = item.GetComponent<MachineService>();
+                if (service == null)
+                    service = item.AddComponent<MachineService>();
+                service.Type = _selectedMachine;
             }
         }
 
@@ -181,17 +185,9 @@ namespace Assets.Data.Service
         /// <returns></returns>
         private bool CanConstruct()
         {
-            var r = true;
-            foreach (var item in Utilities.GetItemsFromRayCast<GameObject>(BuildScreen.SelectedItem.transform, .10f))
-            {
-                if (item != null)
-                {
-                    r = false;
-                    break;
-                }
-            }
-
-            return r;
+            return !Physics
+                .OverlapBox(BuildScreen.SelectedItem.transform.position, Vector3.one * .4f)
+                .Any(x => x.GetComponentInParent<MachineService>() != null);
         }
 
         /// <summary>
@@ -199,8 +195,23 @@ namespace Assets.Data.Service
         /// </summary>
         public void AcceptToBuildMoveTransformSelectedItem()
         {
-            BuildScreen.SelectedItem = Instantiate(BuildScreen.SelectedItem, GameObject.Find("GAME HANDLER").transform);
+            if (_selectedMachine.Prefab == null)
+            {
+                Toast.Message(
+                    ToastType.Warning,
+                    Locale.Translate["BuildMode"]["CantConstructTitle"],
+                    Locale.Translate["BuildMode"]["NotAvailable"]);
+                return;
+            }
+
+            BuildScreen.SelectedItem = Instantiate(_selectedMachine.Prefab, GameObject.Find("GAME HANDLER").transform);
             BuildScreen.SelectedItem.SetActive(true);
+
+            // It's only a preview: can't be clicked, collide or work as machine
+            foreach (var itemCollider in BuildScreen.SelectedItem.GetComponentsInChildren<Collider>())
+                itemCollider.enabled = false;
+            foreach (var service in BuildScreen.SelectedItem.GetComponentsInChildren<MachineService>())
+                service.enabled = false;
 
             BuildScreen.BuildMenu.gameObject.SetActive(false);
             BuildScreen.BuildList.gameObject.SetActive(false);
@@ -218,6 +229,7 @@ namespace Assets.Data.Service
         public void ItemSelectedToBuild(MachineModel machine)
         {
             _isReadyToAccept = !_isReadyToAccept;
+            _selectedMachine = machine;
             BuildScreen.SelectedItem = machine.Prefab;
 
             BuildScreen.InfoScreen.Find("Info").GetComponentInChildren<Text>()

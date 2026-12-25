@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Assets.Data.Util
@@ -110,21 +111,26 @@ namespace Assets.Data.Util
             #endregion Position Raycast Start
         }
 
-        public static IList<T> GetItemsFromRayCast<T>(Transform transform, float distance = 1)
+        public static IList<T> GetItemsFromRayCast<T>(Transform transform, float distance = 1) where T : Component
         {
             var list = new List<T>();
 
             foreach (var coord in GetCrossDirection())
             {
-                if (Physics.Raycast(new Vector3(transform.position.x, 1, transform.position.z), coord, out RaycastHit hit, distance))
-                {
-                    Debug.DrawRay(transform.position, coord, Color.white, distance);
+                Debug.DrawRay(transform.position, coord, Color.white, distance);
 
-#pragma warning disable UNT0014 // Invalid type for call to GetComponent
-                    var t = hit.transform.GetComponent<T>();
-#pragma warning restore UNT0014 // Invalid type for call to GetComponent
+                // Colliders can be on children, so look for the closest item that isn't the origin itself
+                var hits = Physics.RaycastAll(new Vector3(transform.position.x, 1, transform.position.z), coord, distance);
+                foreach (var hit in hits.OrderBy(x => x.distance))
+                {
+                    if (hit.transform.IsChildOf(transform)) continue;
+
+                    var t = hit.collider.GetComponentInParent<T>();
                     if (t != null)
+                    {
                         list.Add(t);
+                        break;
+                    }
                 }
             }
 

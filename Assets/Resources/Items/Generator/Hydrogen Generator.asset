@@ -32,5 +32,7 @@ MonoBehaviour:
     Amount: 2
   - Material: 10
     Amount: 2
-  Inputs: 05000000
+  Inputs:
+  - Material: 5
+    Amount: 1
   Outputs: 

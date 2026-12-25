@@ -13,3 +13,4 @@ PowerConsume = Uso de energia
 BuildMode = Modo de construção
 CantConstructTitle = Falha ao construir!
 CantConstruct = Você não pode construir aqui!
+NotAvailable = Este item ainda não está disponível.

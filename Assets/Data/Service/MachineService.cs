@@ -39,12 +39,12 @@ namespace Assets.Data.Service
                 .GetComponent<ViewHandler>();
         }
 
-        private void Enable()
+        private void OnEnable()
         {
             _input.MachineScreen.Enable();
         }
 
-        private void Disable()
+        private void OnDisable()
         {
             _input.MachineScreen.Disable();
         }
@@ -61,7 +61,7 @@ namespace Assets.Data.Service
 
         public void Update()
         {
-            if (_viewHandler.MainScreen.WindowsMachine.gameObject.activeSelf)
+            if (_viewHandler.WindowsMachineService.Selected == this)
                 _viewHandler.WindowsMachineService.UpdateInterfaceMachine(new WindowsMachineItemModel
                 {
                     buffer = Buffer,
@@ -84,10 +84,12 @@ namespace Assets.Data.Service
             {
                 case CategoryItemEnum.Generator:
                     GeneratorProcessor();
+                    SpriteColor(Buffer > Type.Power);
                     break;
 
                 case CategoryItemEnum.Machine:
                     MachineProcessor();
+                    SpriteColor(Buffer > Type.Power);
                     break;
 
                 case CategoryItemEnum.Wire:
@@ -99,13 +101,11 @@ namespace Assets.Data.Service
                 default:
                     throw new ArgumentOutOfRangeException();
             }
-
-            SpriteColor();
         }
 
         private void GeneratorProcessor()
         {
-            if (TimerRun.Run(1f, ref ProcessTime))
+            if (TimerRun.Run(1f, ref _oneSecondProcessTimerRunner))
             {
                 Consume();
                 Powered();
@@ -121,12 +121,12 @@ namespace Assets.Data.Service
 
                 if (_isNecessaryEnergy)
                 {
-                    ConnectionToPipe(CategoryItemEnum.Wire);
+                    ConnectionToPipe(CategoryItemEnum.Wire, Material.Energy);
                 }
 
                 if (_isNecessaryOxygen)
                 {
-                    ConnectionToPipe(CategoryItemEnum.Gas);
+                    ConnectionToPipe(CategoryItemEnum.Gas, Material.Oxygen);
                 }
             }
 
@@ -139,19 +139,11 @@ namespace Assets.Data.Service
 
         private void MachineInterface()
         {
+            if (Type.Category != CategoryItemEnum.Generator && Type.Category != CategoryItemEnum.Machine) return;
+
             var ray = Utilities.GetMousePositionInRaycastHit();
-            if (ray.HasValue)
-            {
-                if (ray.GetValueOrDefault().collider.name.Contains(Type.Title))
-                {
-                    Debug.Log($"Machine Name: {ray.GetValueOrDefault().collider.name}");
-                    if (!ViewHandler.IsOpen)
-                    {
-                        _viewHandler.MainScreen.WindowsMachine.gameObject.SetActive(true);
-                        ViewHandler.IsOpen = true;
-                    }
-                }
-            }
+            if (ray.HasValue && ray.Value.collider.GetComponentInParent<MachineService>() == this)
+                _viewHandler.OpenInterfaceMachine(this);
         }
 
         public void SpriteColor(bool active)
@@ -160,71 +152,58 @@ namespace Assets.Data.Service
                 _sprite.color = active ? new Color(0, 1, 0, .200f) : new Color(1, 0, 0, .200f);
         }
 
-        private bool VerifyPathToEnergyGenerator(CategoryItemEnum category, MachineService item,
-            List<string> list)
+        /// <summary>
+        /// Pull the material from every generator reached by the pipes around this machine
+        /// </summary>
+        private void ConnectionToPipe(CategoryItemEnum category, Material material)
         {
-            MachineService next;
-
-            switch (category)
+            var visited = new HashSet<MachineService>();
+            foreach (var pipe in GetItemsAround(this, category))
             {
-                case CategoryItemEnum.Wire:
-                    {
-                        next = item.NextWire(last: list);
-                        break;
-                    }
-                case CategoryItemEnum.Gas:
-                    {
-                        next = item.NextGas(last: list);
-                        break;
-                    }
-                default:
-                    return false;
-            }
+                if (visited.Contains(pipe)) continue;
 
-            if (next != null)
-            {
-                var result = VerifyPathToEnergyGenerator(category, next, list);
-                next.SpriteColor(result);
-                return result;
-            }
+                var network = GetNetwork(pipe, category, visited);
+                var generators = network
+                    .SelectMany(x => GetItemsAround(x, CategoryItemEnum.Generator))
+                    .Where(x => x.Type.Outputs.Any(output => output.Material == material))
+                    .Distinct()
+                    .ToList();
 
-            var generators = Utilities.GetItemsFromRayCast<MachineService>(item.transform, CONNECTION_PIPES)
-                .Where(x => x.Type.Category == CategoryItemEnum.Generator);
-
-            if (generators.Count() != 0)
-            {
-                foreach (var generator in Utilities.GetItemsFromRayCast<MachineService>(item.transform, CONNECTION_PIPES))
+                foreach (var generator in generators)
                 {
-                    foreach (var material in generator.Type.Outputs)
-                    {
-                        if (Type.Inputs.Contains(material) && Buffer < Type.MaxBuffer)
-                            Buffer += generator.GetBufferFromPowerConsume(Type.Power);
-                    }
+                    if (Buffer < Type.MaxBuffer)
+                        Buffer += generator.GetBufferFromPowerConsume(Type.Power);
                 }
 
-                return true;
+                foreach (var item in network)
+                    item.SpriteColor(generators.Count != 0);
             }
-
-            return false;
         }
 
-        private void ConnectionToPipe(CategoryItemEnum category)
+        /// <summary>
+        /// All pipes of same category connected to the first one
+        /// </summary>
+        private static List<MachineService> GetNetwork(MachineService first, CategoryItemEnum category, HashSet<MachineService> visited)
         {
-            var pipes = Utilities.GetItemsFromRayCast<MachineService>(transform, CONNECTION_PIPES)
-                .Where(x => x.Type.Category == category)
-                .ToList();
+            var network = new List<MachineService> { first };
+            visited.Add(first);
 
-            var list = new List<string>();
-            foreach (var wire in pipes)
+            for (var i = 0; i < network.Count; i++)
             {
-                list.Add(wire.name);
-                wire.SpriteColor(VerifyPathToEnergyGenerator(category, wire, list));
+                foreach (var next in GetItemsAround(network[i], category))
+                {
+                    if (visited.Add(next))
+                        network.Add(next);
+                }
             }
+
+            return network;
         }
 
-        private void SpriteColor()
+        private static IEnumerable<MachineService> GetItemsAround(MachineService item, CategoryItemEnum category)
         {
-            _sprite.color = Buffer > Type.Power ? new Color(0, 1, 0, .200f) : new Color(1, 0, 0, .200f);
+            return Utilities.GetItemsFromRayCast<MachineService>(item.transform, CONNECTION_PIPES)
+                .Where(x => x.Type.Category == category);
         }
 
         public int GetBufferFromPowerConsume(int powerConsume)
@@ -256,39 +235,6 @@ namespace Assets.Data.Service
                 Amount--;
                 ProcessTime = 1 * Type.MaxProcessTime;
             }
-        }
-
-        public MachineService NextWire(List<string> last)
-        {
-            var wires = Utilities
-                .GetItemsFromRayCast<MachineService>(transform, 1.5f)
-                .Where(x => x.Type.Category == CategoryItemEnum.Wire);
-
-            return FindMachineService(last, wires);
-        }
-
-        public MachineService NextGas(List<string> last)
-        {
-            var gases = Utilities
-                .GetItemsFromRayCast<MachineService>(transform, 1.5f)
-                .Where(x => x.Type.Category == CategoryItemEnum.Gas);
-
-            return FindMachineService(last, gases);
-        }
-
-        private static MachineService FindMachineService(List<string> lastItemsAround, IEnumerable<MachineService> listPipe)
-        {
-            foreach (var wire in listPipe)
-            {
-                if (lastItemsAround.Contains(wire.name)) continue;
-                else
-                {
-                    lastItemsAround.Add(wire.name);
-                    return wire;
-                }
-            }
-
-            return null;
         }
     }
 }

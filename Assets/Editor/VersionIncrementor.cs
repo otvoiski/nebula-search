@@ -10,8 +10,6 @@ using UnityEditor;
 [InitializeOnLoad]
 public class VersionIncrementor
 {
-    public static string version;
-
     static VersionIncrementor()
     {
         //If you want the scene to be fully loaded before your startup operation,
@@ -52,7 +50,8 @@ public class VersionIncrementor
 
             //Debug.Log("Version Incremented " + versionText);
 
-            version = versionText;
+            //shown on screen through Application.version, also outside of the editor
+            PlayerSettings.bundleVersion = versionText;
 
             //save the file (overwrite the original) with the new version number
             CommonUtils.WriteTextFile(versionTextFileNameAndPath, versionText);
