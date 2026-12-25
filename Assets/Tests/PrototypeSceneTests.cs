@@ -88,7 +88,6 @@ namespace Assets.Tests
         {
             var generator = GetItemAt(GeneratorPosition);
             var lights = generator.GetComponentInChildren<StatusLightService>();
-            Assert.IsFalse(lights.IsOn);
 
             Time.timeScale = GameSpeed;
             yield return new WaitForSeconds(5);

@@ -51,7 +51,7 @@ namespace Assets.Data.Service
             {
                 case CategoryItemEnum.Generator:
                     GeneratorProcessor();
-                    SetLights(ProcessTime > 0 || Buffer >= Type.Power);
+                    SetLights(Amount > 0 || ProcessTime > 0 || Buffer >= Type.Power);
                     break;
 
                 case CategoryItemEnum.Machine:
