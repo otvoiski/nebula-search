@@ -1,4 +1,5 @@
-﻿using Assets.Data.Enum;
+﻿using Assets.Data.Combat;
+using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Util;
 using Assets.Data.Util.DeveloperConsole;
@@ -42,6 +43,7 @@ namespace Assets.Data
             LoadItems();
 
             DontDestroyOnLoad(gameObject);
+            gameObject.AddComponent<CombatHandler>();
         }
 
         private static void LoadItems()

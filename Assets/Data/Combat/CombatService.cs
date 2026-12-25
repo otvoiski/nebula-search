@@ -87,6 +87,23 @@ namespace Assets.Data.Combat
         }
 
         /// <summary>
+        /// Something that blows up and hurts both sides, as an acid body
+        /// </summary>
+        public static void ExplodeAll(Vector3 point, float radius, float damage, DamageType type, float force = 4f)
+        {
+            foreach (var from in new[] { TeamEnum.Player, TeamEnum.Enemy })
+            {
+                foreach (var health in FindHostiles(from, point, radius))
+                {
+                    var power = 1 - .6f * GetDistance(point, health) / radius;
+                    health.Hit(new Damage(damage * power, type, from, health.Center, health.Center - point, force * power));
+                }
+            }
+
+            Exploded?.Invoke(point, radius, new Damage(damage, type, TeamEnum.Enemy, point, Vector3.up, force));
+        }
+
+        /// <summary>
         /// Shot that arrives at once, and stops on the first one hurt or on an obstacle.
         /// Returns where it ended, to draw the trail
         /// </summary>

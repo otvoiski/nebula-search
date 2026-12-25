@@ -84,6 +84,42 @@ Explosive = Explosivo
 NuclearFuel = Combustível nuclear
 Rocket = Foguete
 
+[Combat]
+Wave = ONDA
+WaveComing = Eles estão vindo!
+BossComing = Algo enorme se aproxima...
+WaveOver = ONDA VENCIDA
+WaveOverHint = Aproveite para construir e recarregar
+NextWave = Próxima onda
+Enemies = Inimigos
+NoLimit = Sem limite
+NewWeapon = Arma nova!
+Died = VOCÊ FOI DESPEDAÇADO
+Respawn = Um novo corpo chega em
+Combo1 = CARNIFICINA
+Combo2 = MASSACRE
+Combo3 = CHUVA DE SANGUE
+
+[Weapon]
+Pulsar = Pulsar
+Saw = Serra Carniceira
+Grinder = Trituradora
+Shredder = Retalhadora
+Boomer = Estouro
+Forge = Fornalha
+Lance = Lança Nebular
+
+[Enemy]
+Larva = Larva
+Crawler = Rastejador
+Leaper = Saltador
+Spitter = Cuspidor
+Bloater = Inchado
+Wasp = Ferrão
+Brute = Brutamontes
+Breeder = Matriarca
+Devourer = Devorador
+
 [Item]
 Coal Generator = Gerador a carvão
 Solar Panel = Painel solar
