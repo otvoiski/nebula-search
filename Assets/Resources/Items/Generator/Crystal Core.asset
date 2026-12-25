@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Crystal Core
+  m_EditorClassIdentifier: 
+  MaxBuffer: 2000
+  Power: 140
+  MaxProcessTime: 40
+  Title: Crystal Core
+  Category: 0
+  Order: 4
+  Icon: {fileID: 21300000, guid: 2b46844d15159eaab4cc36d965f46ad8, type: 3}
+  Prefab: {fileID: 382112654183409351, guid: 5448aac24126bb7d57ccf55045747998, type: 3}
+  Description: "Takes energy from the nebula crystals. One crystal lasts long."
+  ResourcesToBuild:
+  - Material: 100
+    Amount: 6
+  - Material: 123
+    Amount: 4
+  - Material: 121
+    Amount: 6
+  - Material: 12
+    Amount: 4
+  Inputs:
+  - Material: 103
+    Amount: 1
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 3
+  Health: 250
+  IsTarget: 1

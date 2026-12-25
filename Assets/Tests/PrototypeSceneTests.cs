@@ -389,7 +389,7 @@ namespace Assets.Tests
             yield return null;
 
             _buildScreen.Find("Window/List").GetComponentsInChildren<Button>()
-                .Single(x => x.GetComponentInChildren<Text>().text == title)
+                .Single(x => x.name == title)
                 .onClick.Invoke();
             yield return null;
         }

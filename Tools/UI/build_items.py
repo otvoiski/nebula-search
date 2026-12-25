@@ -2,7 +2,7 @@
 Draws the icon of each item from its 3D model.
 
 pip install bpy pillow
-python Tools/UI/build_items.py
+python Tools/UI/build_items.py [name of the items, or all]
 """
 import math
 import sys
@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector
 from PIL import Image
 
 sys.path += [str(Path(__file__).resolve().parents[1] / 'Models'), str(Path(__file__).resolve().parent)]
+import build_machines
 import build_models
 import build_ui
 
@@ -28,9 +29,17 @@ ITEMS = (
     ('GasPipe', 'Gas', (('GasNode', 0), ('GasArm', 90), ('GasArm', -90)), .1, 1.1),
 )
 
+# The size of the picture for the machines that aren't as tall as the others
+SIZES = {'Item Tube': (.1, 1.1), 'Land Mine': (.05, .9), 'Floodlight': (.55, 1.6), 'Concrete Wall': (.35, 1.7), 'Steel Wall': (.35, 1.7)}
 
-def main():
-    models = build_models.build()
+
+def get_machines():
+    for title in build_machines.MODELS:
+        parts = (('TubeNode', 0), ('TubeArm', 90), ('TubeArm', -90)) if title == 'Item Tube' else (('', 0),)
+        yield (title.replace(' ', ''), title, parts, *SIZES.get(title, (.48, 1.65)))
+
+
+def draw(models, items):
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 32
@@ -54,20 +63,21 @@ def main():
     scene.collection.objects.link(camera)
     scene.camera = camera
 
-    parts = {title: [(part.name, item) for part in found for item in part.objects] for title, found in models.items()}
+    parts = {title: [(part, item) for part in found for item in part.objects] for title, found in models.items()}
     bpy.context.view_layer.update()
     for _, item in sum(parts.values(), []):
         item.hide_render = True
 
-    for name, title, turns, height, size in ITEMS:
+    for name, title, turns, height, size in items:
         copies = []
         for prefix, turn in turns:
             for part, item in parts[title]:
-                if not part.startswith(prefix):
+                if not part.name.startswith(prefix):
                     continue
                 copy = item.copy()
                 copy.hide_render = False
-                copy.matrix_world = Matrix.Rotation(math.radians(turn), 4, 'Z') @ item.matrix_world
+                copy.matrix_world = (Matrix.Rotation(math.radians(turn), 4, 'Z')
+                                     @ Matrix.Translation(build_models.vector(*getattr(part, 'pivot', (0, 0, 0)))) @ item.matrix_world)
                 scene.collection.objects.link(copy)
                 copies.append(copy)
 
@@ -91,4 +101,10 @@ def main():
             bpy.data.objects.remove(copy)
 
 
-main()
+if __name__ == '__main__':
+    chosen = sys.argv[1:]
+    for build, items in ((build_models.build, ITEMS), (build_machines.build, tuple(get_machines()))):
+        items = [item for item in items if not chosen or item[0] in chosen]
+        if items:
+            draw(build(), items)
+
