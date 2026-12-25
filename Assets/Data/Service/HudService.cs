@@ -24,6 +24,8 @@ namespace Assets.Data.Service
             var keys = Utilities.CreateText(_bar.transform, 14);
             keys.name = "Keys";
             keys.text = $"B: {locale["Build"]}     Tab: {locale["Inventory"]}";
+            keys.alignment = TextAnchor.MiddleLeft;
+            keys.rectTransform.offsetMin = new Vector2(20, 0);
             keys.rectTransform.anchorMax = new Vector2(0, 1);
             keys.rectTransform.offsetMax = new Vector2(KeysWidth, 0);
 
