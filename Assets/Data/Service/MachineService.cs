@@ -20,7 +20,7 @@ namespace Assets.Data.Service
         public int Buffer;
         public int Amount;
 
-        private SpriteRenderer _sprite;
+        private StatusLightService[] _lights;
 
         private bool _isNecessaryEnergy;
         private bool _isNecessaryOxygen;
@@ -28,10 +28,14 @@ namespace Assets.Data.Service
         private float _oneSecondProcessTimerRunner;
         private float _maxProcessTimeRunner;
 
+        // Other machines can change the lights before the Start of this one
+        private void Awake()
+        {
+            _lights = GetComponentsInChildren<StatusLightService>(true);
+        }
+
         public void Start()
         {
-            _sprite = GetComponentInChildren<SpriteRenderer>();
-
             name = Type.Title;
             Buffer = 0;
             _isNecessaryEnergy = Type.Inputs.Any(x => x.Material == Material.Energy);
@@ -47,12 +51,12 @@ namespace Assets.Data.Service
             {
                 case CategoryItemEnum.Generator:
                     GeneratorProcessor();
-                    SpriteColor(Buffer > Type.Power);
+                    SetLights(Buffer > Type.Power);
                     break;
 
                 case CategoryItemEnum.Machine:
                     MachineProcessor();
-                    SpriteColor(Buffer > Type.Power);
+                    SetLights(Buffer > Type.Power);
                     break;
 
                 case CategoryItemEnum.Wire:
@@ -100,10 +104,10 @@ namespace Assets.Data.Service
             }
         }
 
-        public void SpriteColor(bool active)
+        public void SetLights(bool isOn)
         {
-            if (_sprite != null)
-                _sprite.color = active ? new Color(0, 1, 0, .200f) : new Color(1, 0, 0, .200f);
+            foreach (var item in _lights)
+                item.SetOn(isOn);
         }
 
         /// <summary>
@@ -130,7 +134,7 @@ namespace Assets.Data.Service
                 }
 
                 foreach (var item in network)
-                    item.SpriteColor(generators.Count != 0);
+                    item.SetLights(generators.Count != 0);
             }
         }
 

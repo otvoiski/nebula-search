@@ -18,6 +18,6 @@ MonoBehaviour:
   Title: Gas Pipe
   Category: 3
   Icon: {fileID: 21300000, guid: 71828dc4b7a8e6a41aab43cfbfc6dc10, type: 3}
-  Prefab: {fileID: 0}
+  Prefab: {fileID: 1081364468383137165, guid: 06055e47f54071844b19c06d725f50fd, type: 3}
   Inputs: 
   Outputs: 

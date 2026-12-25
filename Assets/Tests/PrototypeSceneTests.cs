@@ -69,6 +69,54 @@ namespace Assets.Tests
         }
 
         [UnityTest]
+        public IEnumerator WiresTurnGreenWithEnergy()
+        {
+            var lights = GetItems(CategoryItemEnum.Wire)
+                .SelectMany(x => x.GetComponentsInChildren<StatusLightService>(true))
+                .ToArray();
+            CollectionAssert.IsNotEmpty(lights);
+            Assert.IsFalse(lights.Any(x => x.IsOn));
+
+            Time.timeScale = GameSpeed;
+            yield return new WaitForSeconds(5);
+
+            Assert.IsTrue(lights.All(x => x.IsOn));
+        }
+
+        [UnityTest]
+        public IEnumerator WiresReachOnlyTheirNeighbors()
+        {
+            yield return new WaitForSeconds(1);
+
+            // Generator on the west, wires on the east and on the south
+            CollectionAssert.AreEquivalent(new[] { "West", "East", "South" }, GetArms(FirstWirePosition));
+            CollectionAssert.AreEquivalent(new[] { "West", "East" }, GetArms(new Vector3(4, -.5f, 0)));
+            // Electrolyte on the south
+            CollectionAssert.AreEquivalent(new[] { "North", "South" }, GetArms(new Vector3(2, -.5f, -2)));
+
+            Object.Destroy(GetItemAt(GeneratorPosition).gameObject);
+            yield return new WaitForSeconds(1);
+
+            CollectionAssert.AreEquivalent(new[] { "East", "South" }, GetArms(FirstWirePosition));
+        }
+
+        [UnityTest]
+        public IEnumerator AllItemsHaveModels()
+        {
+            yield return null;
+
+            foreach (var item in GameHandler.Items.SelectMany(x => x.Value))
+            {
+                Assert.IsNotNull(item.Prefab, $"{item.Title} has no prefab");
+                foreach (var mesh in item.Prefab.GetComponentsInChildren<MeshFilter>(true))
+                    Assert.IsNotNull(mesh.sharedMesh, $"{item.Title}/{mesh.name} has no mesh");
+            }
+
+            var player = GameObject.FindGameObjectWithTag("Player");
+            Assert.IsNotNull(player.GetComponentInChildren<MeshFilter>().sharedMesh);
+        }
+
+        [UnityTest]
         public IEnumerator EnergyNeedsTheWires()
         {
             Object.Destroy(GetItemAt(FirstWirePosition).gameObject);
@@ -268,6 +316,17 @@ namespace Assets.Tests
         {
             return GetMap().GetComponentsInChildren<MachineService>()
                 .SingleOrDefault(x => Vector3.Distance(x.transform.position, position) < .1f);
+        }
+
+        /// <summary>
+        /// Names of the visible arms of the wire
+        /// </summary>
+        private static string[] GetArms(Vector3 position)
+        {
+            return GetItemAt(position).transform.Cast<Transform>()
+                .Where(x => x.gameObject.activeSelf && x.name != "Node" && x.name != "Light")
+                .Select(x => x.name)
+                .ToArray();
         }
 
         // There is another Map inside of the interface
