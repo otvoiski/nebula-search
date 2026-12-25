@@ -1,6 +1,6 @@
 # Combate
 
-Ondas de monstros atacam o jogador e a base. A primeira chega 90 segundos depois do início, e as outras 150 segundos depois do fim da anterior. A cada 5 ondas vem um chefe.
+Hordas de monstros atacam o jogador e a nave. Elas não têm hora marcada: vêm quando a barra de alerta enche, e o radar sempre avisa antes. Veja [A nave](../Nave/README.md). A força da horda é 1, mais uma para cada decolagem e mais uma para cada horda já vencida no mesmo lugar. A cada 5 pontos de força vem um chefe.
 
 ![Os inimigos](1-enemies.png)
 
@@ -19,7 +19,7 @@ No mapa também há ninhos, naves destruídas com um líder alfa e grupos soltos
 | 1 a 7, ou a roda do mouse | Troca de arma |
 | Espaço | Esquiva: durante ela, nada machuca |
 | R | Troca 1 munição do inventário por 25% dos tiros da arma |
-| N | Chama a próxima onda agora |
+| N | Chama a próxima horda agora |
 
 ## Armas
 

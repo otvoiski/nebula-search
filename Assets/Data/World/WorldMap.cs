@@ -411,7 +411,7 @@ namespace Assets.Data.World
 
         private const float LandingDistance = 98;
         private const float DustLanding = 42;
-        private const float LandingStep = 4;
+        private const float LandingStep = 2;
         private const float LandingSpace = 3;
 
         /// <summary>
@@ -426,8 +426,8 @@ namespace Assets.Data.World
             middle = new Vector3(Mathf.Round(middle.x), FloorHeight, Mathf.Round(middle.z));
 
             var places = new List<Vector3>();
-            for (var x = -12; x <= 12; x++)
-            for (var z = -12; z <= 12; z++)
+            for (var x = -24; x <= 24; x++)
+            for (var z = -24; z <= 24; z++)
                 places.Add(middle + new Vector3(x, 0, z) * LandingStep);
 
             foreach (var place in places.OrderBy(x => (x - middle).sqrMagnitude))
@@ -439,7 +439,7 @@ namespace Assets.Data.World
         {
             if (Mathf.Max(-area.xMin, area.xMax, Mathf.Max(-area.yMin, area.yMax)) > Size - LandingSpace) return false;
             if (Points.Any(x => GetDistance(area, x.Position) < x.Radius + LandingSpace)) return false;
-            if (EnemySpawns.Any(x => GetDistance(area, x.Position) < LandingSpace * 2)) return false;
+            if (EnemySpawns.Any(x => x.Kind != EnemySpawnKind.Ambient && GetDistance(area, x.Position) < LandingSpace * 2)) return false;
 
             for (var x = area.xMin; x <= area.xMax; x += 1.4f)
             for (var z = area.yMin; z <= area.yMax; z += 1.4f)

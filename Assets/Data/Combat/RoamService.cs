@@ -91,9 +91,18 @@ namespace Assets.Data.Combat
                 var distance = offset.magnitude;
 
                 if (place.Alive != null) Check(place, distance);
-                else if (distance < ShowDistance && distance > MinDistance && Today >= place.Day && EnemyService.All.Count < MaxAlive)
+                else if (distance < ShowDistance && distance > MinDistance && Today >= place.Day && EnemyService.All.Count < MaxAlive && !IsUnderShip(place.Point.Position))
                     Show(place);
             }
+        }
+
+        /// <summary>
+        /// Nobody is born on the deck
+        /// </summary>
+        private static bool IsUnderShip(Vector3 position)
+        {
+            var ship = WorldService.Instance.Map.Ship;
+            return ship != null && ship.Value.Contains(new Vector2(position.x, position.z));
         }
 
         private void Check(Place place, float distance)
