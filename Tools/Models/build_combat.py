@@ -403,7 +403,8 @@ def nest():
     for i in range(7):
         a = i * math.pi * 2 / 7 + .3
         x, z = math.cos(a), math.sin(a)
-        main.limb("guts", (x * .45, .22, z * .45), (x * .98, .03, z * .98), .10, .05, 8)
+        main.limb("meat", (x * .45, .20, z * .45), (x * .92, .06, z * .92), .11, .07, 8)
+        main.spike("meat", (x * .90, .06, z * .90), (math.cos(a + .25) * 1.2, .02, math.sin(a + .25) * 1.2), .075)
     for i in range(6):
         a = i * math.pi / 3
         x, z = math.cos(a), math.sin(a)
@@ -414,8 +415,9 @@ def nest():
         a = i * math.pi * 2 / 5 + .5
         x, z = math.cos(a), math.sin(a)
         sac = body.part(f"Sac{i}", (x * .42, .46, z * .42), "Sac", i * .4, wound=.10)
-        sac.ball("acid" if i % 2 else "guts", (x * .52, .54, z * .52), .17, sides=12)
-        sac.ball("acid_dark" if i % 2 else "meat", (x * .60, .64, z * .60), .06, sides=8)
+        sac.ball("acid", (x * .50, .52, z * .50), .16, (1, 1.2, 1), 12)
+        for turn, up in ((.35, .62), (-.35, .50), (.1, .42)):
+            sac.ball("acid_dark", (math.cos(a + turn) * .60, up, math.sin(a + turn) * .60), .045, sides=6)
 
 
 def astronaut():
