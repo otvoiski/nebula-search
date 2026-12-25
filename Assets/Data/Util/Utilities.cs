@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using IniParser.Model;
+using IniParser.Parser;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,6 +10,8 @@ namespace Assets.Data.Util
 {
     public class Utilities : MonoBehaviour
     {
+        public const string GRID_LAYER = "Grid";
+
         public static Vector3 GetMousePositionToVector3(LayerMask mask, bool debug = false)
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -120,8 +125,9 @@ namespace Assets.Data.Util
             {
                 Debug.DrawRay(transform.position, coord, Color.white, distance);
 
+                // Items stand on the floor, half unit is the middle of them.
                 // Colliders can be on children, so look for the closest item that isn't the origin itself
-                var hits = Physics.RaycastAll(new Vector3(transform.position.x, 1, transform.position.z), coord, distance);
+                var hits = Physics.RaycastAll(transform.position + Vector3.up * .5f, coord, distance);
                 foreach (var hit in hits.OrderBy(x => x.distance))
                 {
                     if (hit.transform.IsChildOf(transform)) continue;
@@ -201,6 +207,34 @@ namespace Assets.Data.Util
             {
                 if (child != null)
                     Destroy(child.gameObject);
+            }
+        }
+
+        public static GameObject GetGameObjectFromMousePosition()
+        {
+            var hit = GetMousePositionInRaycastHit();
+            return hit.HasValue ? hit.Value.collider.gameObject : null;
+        }
+
+        /// <summary>
+        /// Load an ini from Resources, that only includes known extensions (.txt) in the build
+        /// </summary>
+        public static IniData LoadIni(string path)
+        {
+            var file = Resources.Load<TextAsset>(path);
+            return new IniDataParser().Parse(file.text.TrimStart('\uFEFF'));
+        }
+
+        public static IniData LoadConfiguration()
+        {
+            try
+            {
+                return LoadIni("Configuration");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                throw;
             }
         }
     }

@@ -27,27 +27,6 @@ namespace Assets.Data.Service
 
         private float _oneSecondProcessTimerRunner;
         private float _maxProcessTimeRunner;
-        private ViewHandler _viewHandler;
-        private InputMaster _input;
-
-        private void Awake()
-        {
-            _input = new InputMaster();
-            _input.MachineScreen.ClickMachine.performed += _ => MachineInterface();
-
-            _viewHandler = GameObject.Find("VIEW HANDLER")
-                .GetComponent<ViewHandler>();
-        }
-
-        private void OnEnable()
-        {
-            _input.MachineScreen.Enable();
-        }
-
-        private void OnDisable()
-        {
-            _input.MachineScreen.Disable();
-        }
 
         public void Start()
         {
@@ -57,20 +36,6 @@ namespace Assets.Data.Service
             Buffer = 0;
             _isNecessaryEnergy = Type.Inputs.Any(x => x.Material == Material.Energy);
             _isNecessaryOxygen = Type.Inputs.Any(x => x.Material == Material.Oxygen);
-        }
-
-        public void Update()
-        {
-            if (_viewHandler.WindowsMachineService.Selected == this)
-                _viewHandler.WindowsMachineService.UpdateInterfaceMachine(new WindowsMachineItemModel
-                {
-                    buffer = Buffer,
-                    maxBuffer = Type.MaxBuffer,
-                    Power = Type.Power,
-                    processTime = (int)ProcessTime,
-                    maxProcessTime = Type.MaxProcessTime,
-                    title = name
-                });
         }
 
         private void FixedUpdate()
@@ -133,15 +98,6 @@ namespace Assets.Data.Service
                 Buffer -= Type.Power;
                 ProcessTime = 0;
             }
-        }
-
-        private void MachineInterface()
-        {
-            if (Type.Category != CategoryItemEnum.Generator && Type.Category != CategoryItemEnum.Machine) return;
-
-            var ray = Utilities.GetMousePositionInRaycastHit();
-            if (ray.HasValue && ray.Value.collider.GetComponentInParent<MachineService>() == this)
-                _viewHandler.OpenInterfaceMachine(this);
         }
 
         public void SpriteColor(bool active)

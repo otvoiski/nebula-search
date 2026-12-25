@@ -10,7 +10,6 @@ namespace Assets.Data.Service
     /// </summary>
     public class InventoryScreenService : MonoBehaviour
     {
-        private const string PathItem = "Prefabs/UI/MainScreen/BuildScreen/InfoScreen/Top/Resources/Item";
         private const float TitleHeight = 50f;
 
         private Transform _list;
@@ -57,13 +56,11 @@ namespace Assets.Data.Service
             var inventory = GameHandler.Inventory.Items.ToList();
             _title.text = Locale.Translate["Inventory"][inventory.Count == 0 ? "Empty" : "Title"];
 
-            var resource = Resources.Load<GameObject>(PathItem);
             foreach (var material in inventory)
             {
-                var item = Instantiate(resource, _list);
+                var item = Utilities.CreateText(_list, 18);
                 item.name = $"{material.Key}";
-                item.transform.Find("Material").GetComponent<Text>().text = $"{material.Key}";
-                item.transform.Find("Amount").GetComponent<Text>().text = $"{material.Value}";
+                item.text = $"{material.Key}: {material.Value}";
             }
 
             gameObject.SetActive(true);

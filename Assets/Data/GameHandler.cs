@@ -1,12 +1,10 @@
 ﻿using Assets.Data.Enum;
-using Assets.Data.Service;
+using Assets.Data.Model;
 using Assets.Data.Util;
+using Assets.Data.Util.DeveloperConsole;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Assets.Data.Model;
-using Assets.Data.Util.DeveloperConsole;
 using UnityEngine;
 using Material = Assets.Data.Enum.Material;
 
@@ -23,10 +21,9 @@ namespace Assets.Data
         private List<MachineModel.ResourcesToBuildObject> _startingItems = new List<MachineModel.ResourcesToBuildObject>
         {
             new MachineModel.ResourcesToBuildObject { Material = Material.Coal, Amount = 20 },
-            new MachineModel.ResourcesToBuildObject { Material = Material.Steel, Amount = 20 },
-            new MachineModel.ResourcesToBuildObject { Material = Material.Copper, Amount = 10 },
+            new MachineModel.ResourcesToBuildObject { Material = Material.Copper, Amount = 15 },
             new MachineModel.ResourcesToBuildObject { Material = Material.EletronicParts, Amount = 10 },
-            new MachineModel.ResourcesToBuildObject { Material = Material.Cable, Amount = 20 }
+            new MachineModel.ResourcesToBuildObject { Material = Material.Cable, Amount = 30 }
         };
 
         private void Awake()

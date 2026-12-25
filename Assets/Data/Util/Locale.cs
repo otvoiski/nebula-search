@@ -1,5 +1,4 @@
 ﻿using IniParser.Model;
-using IniParser.Parser;
 using System;
 using Assets.Data.Enum;
 using UnityEngine;
@@ -42,9 +41,7 @@ namespace Assets.Data.Util
 
         private static IniData ReadIni(string path)
         {
-            // Resources only includes text files with known extensions (.txt) in the build
-            var file = Resources.Load<TextAsset>($"{LocalePath}{path}");
-            return new IniDataParser().Parse(file.text.TrimStart('\uFEFF'));
+            return Utilities.LoadIni($"{LocalePath}{path}");
         }
     }
 }

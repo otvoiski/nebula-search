@@ -1,6 +1,7 @@
 ﻿using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
+using Assets.Data.Util;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.InputSystem.InputAction;
@@ -12,8 +13,6 @@ namespace Assets.Data
         public const string NAME = "VIEW HANDLER";
 
         public static int LimitTextConsoleItem;
-        public WindowsMachineService WindowsMachineService { get; private set; }
-        public BuilderScreenService BuilderScreenService { get; private set; }
         public InventoryScreenService InventoryScreenService { get; private set; }
         public MainScreenModel MainScreen { get; private set; }
 
@@ -45,31 +44,21 @@ namespace Assets.Data
             // Main Screen
             MainScreen = mainScreen.gameObject
                 .AddComponent<MainScreenModel>();
-            MainScreen.BottomBar = mainScreen.GetChild((int)MainScreenEnum.BottomBar);
-            MainScreen.Toast = mainScreen.GetChild((int)MainScreenEnum.Toast);
-
-            // Windows Machines
-            MainScreen.WindowsMachine = mainScreen.GetChild((int)MainScreenEnum.WindowsMachine).gameObject
-                .AddComponent<WindowsMachineModel>();
-            MainScreen.WindowsMachine.Title = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.Title);
-            MainScreen.WindowsMachine.Inventory = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.Inventory);
-            MainScreen.WindowsMachine.IO = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.IO);
-            MainScreen.WindowsMachine.Button = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.Button);
-            MainScreen.WindowsMachine.ProcessMenu = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.ProcessMenu);
-            MainScreen.WindowsMachine.Info = MainScreen.WindowsMachine.transform.GetChild((int)WindowsMachineEnum.Info);
+            MainScreen.BottomBar = mainScreen.Find($"{MainScreenEnum.BottomBar}");
+            MainScreen.Toast = mainScreen.Find($"{MainScreenEnum.Toast}");
 
             // Build Screen
-            MainScreen.BuildScreen = mainScreen.GetChild((int)MainScreenEnum.BuildScreen).gameObject
+            MainScreen.BuildScreen = mainScreen.Find($"{MainScreenEnum.BuildScreen}").gameObject
                 .AddComponent<BuildScreenModel>();
-            MainScreen.BuildScreen.BuildMenu = MainScreen.BuildScreen.transform.GetChild((int)BuildMenuEnum.BuildMenu);
-            MainScreen.BuildScreen.BuildList = MainScreen.BuildScreen.transform.GetChild((int)BuildMenuEnum.BuildList);
-            MainScreen.BuildScreen.InfoScreen = MainScreen.BuildScreen.transform.GetChild((int)BuildMenuEnum.InfoScreen);
+            MainScreen.BuildScreen.BuildMenu = MainScreen.BuildScreen.transform.Find($"{BuildMenuEnum.BuildMenu}");
+            MainScreen.BuildScreen.BuildList = MainScreen.BuildScreen.transform.Find($"{BuildMenuEnum.BuildList}");
+            MainScreen.BuildScreen.InfoScreen = MainScreen.BuildScreen.transform.Find($"{BuildMenuEnum.InfoScreen}");
 
             // Developer Console
-            MainScreen.DeveloperConsole = mainScreen.GetChild((int)MainScreenEnum.DeveloperConsole).gameObject
+            MainScreen.DeveloperConsole = mainScreen.Find($"{MainScreenEnum.DeveloperConsole}").gameObject
                 .AddComponent<DeveloperConsoleModel>();
-            MainScreen.DeveloperConsole.Input = MainScreen.DeveloperConsole.transform.GetChild((int)DeveloperConsoleEnum.Input);
-            MainScreen.DeveloperConsole.ScrollView = MainScreen.DeveloperConsole.transform.GetChild((int)DeveloperConsoleEnum.ScrollView);
+            MainScreen.DeveloperConsole.Input = MainScreen.DeveloperConsole.transform.Find($"{DeveloperConsoleEnum.Input}");
+            MainScreen.DeveloperConsole.ScrollView = MainScreen.DeveloperConsole.transform.Find($"{DeveloperConsoleEnum.ScrollView}");
 
             // Menu Screen
             MainScreen.MenuScreen = mainScreen.Find($"{MainScreenEnum.MenuScreen}");
@@ -82,16 +71,6 @@ namespace Assets.Data
 
         private void Start()
         {
-            BuilderScreenService = MainScreen.BuildScreen.gameObject
-                .GetComponent<BuilderScreenService>();
-            WindowsMachineService = MainScreen.WindowsMachine.gameObject
-                .AddComponent<WindowsMachineService>();
-            //DeveloperConsoleBehaviour = MainScreen.DeveloperConsole.gameObject
-            //    .GetComponent<DeveloperConsoleBehaviour>();
-
-            BuilderScreenService.Setup(MainScreen.BuildScreen);
-            WindowsMachineService.Setup(MainScreen.WindowsMachine);
-
             IsOpen = false;
 
             DontDestroyOnLoad(gameObject);
@@ -105,6 +84,12 @@ namespace Assets.Data
         private void OnDisable()
         {
             Input.Disable();
+        }
+
+        private void FixedUpdate()
+        {
+            if (string.IsNullOrEmpty(MainScreen.BottomBar.GetComponentInChildren<Text>().text))
+                MainScreen.BottomBar.GetComponentInChildren<Text>().text = Utilities.LoadConfiguration()["Game"]["Version"];
         }
 
         private void ToggleMenuScreen(CallbackContext obj)
@@ -143,32 +128,6 @@ namespace Assets.Data
                     IsOpen = false;
                 }
             }
-        }
-
-        public void OpenInterfaceMachine(MachineService machine)
-        {
-            if (IsOpen) return;
-
-            WindowsMachineService.Selected = machine;
-            MainScreen.WindowsMachine.gameObject.SetActive(true);
-            IsOpen = true;
-        }
-
-        public void CloseInterfaceMachine()
-        {
-            if (MainScreen.WindowsMachine.gameObject.activeSelf && IsOpen)
-            {
-                MainScreen.WindowsMachine.gameObject.SetActive(false);
-                WindowsMachineService.CloseInterfaceMachine();
-
-                IsOpen = false;
-            }
-        }
-
-        private void FixedUpdate()
-        {
-            if (string.IsNullOrEmpty(MainScreen.BottomBar.GetComponentInChildren<Text>().text))
-                MainScreen.BottomBar.GetComponentInChildren<Text>().text = Application.version;
         }
 
         public void ToggleInventory()

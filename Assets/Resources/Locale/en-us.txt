@@ -10,15 +10,10 @@ MachineUse = Energy use
 Buffer = Energy storage
 Timer = Processing time
 
-[WindowsMachine]
-Energy = Energy storage
-ProcessTime = Processing time
-PowerConsume = Energy use
-
-[BuildMode]
+[BuildScreen]
 BuildMode = Build mode
-CantConstructTitle = Construction failed!
-CantConstruct = You can't build here!
+CannotConstructTitle = Construction failed!
+CannotConstruct = You can't build here!
 NotAvailable = This item isn't available yet.
 MissingResources = Missing resources in the inventory.
 

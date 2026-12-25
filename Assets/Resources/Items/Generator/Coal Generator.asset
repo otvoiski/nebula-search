@@ -22,8 +22,10 @@ MonoBehaviour:
   Description: "O gerador de carv\xE3o \xE9 bem simples porem gera muito CO\xB2 mas
     at\xE9 que da conta da energia... at\xE9 um certo momento."
   ResourcesToBuild:
-  - Material: 9
-    Amount: 5
+  - Material: 10
+    Amount: 3
+  - Material: 15
+    Amount: 3
   - Material: 14
     Amount: 2
   Inputs:
