@@ -269,6 +269,19 @@ namespace Assets.Tests
             Assert.IsTrue(texts.Any(x => x.Contains(name)), name);
         }
 
+        [UnityTest]
+        public IEnumerator EnemyCanDieWithoutTheInterface()
+        {
+            var enemy = EnemyService.Create("Devourer", Ahead(6));
+            Object.Destroy(GameObject.Find(ViewHandler.NAME));
+            yield return null;
+
+            // It gives levels, and each one has a message
+            var level = GameHandler.Progress.Level;
+            enemy.Health.Hit(Kill(enemy));
+            Assert.Greater(GameHandler.Progress.Level, level);
+        }
+
         [Test]
         public void WavesGetStronger()
         {
