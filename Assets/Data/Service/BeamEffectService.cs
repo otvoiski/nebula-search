@@ -48,7 +48,7 @@ namespace Assets.Data.Service
         private void Update()
         {
             _time += Time.deltaTime / _duration;
-            _line.widthMultiplier = _width * (1 - _time);
+            _line.widthMultiplier = _width * Mathf.Clamp01(1 - _time);
             if (_time >= 1) Destroy(gameObject);
         }
     }
