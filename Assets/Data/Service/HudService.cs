@@ -13,8 +13,9 @@ namespace Assets.Data.Service
         private const float Margin = 8f;
         private const float Padding = 10f;
         private const float KeyHeight = 26f;
-        private const float MaterialWidth = 76f;
-        private const int MaterialsPerLine = 9;
+        private const float MaterialWidth = 66f;
+        private const int MaterialsPerLine = 5;
+        private const int MaterialsLimit = 15;
 
         private RectTransform _bar;
         private RectTransform _materials;
@@ -27,7 +28,9 @@ namespace Assets.Data.Service
             var locale = Locale.Translate["Hud"];
             var x = -Margin;
             x = AddKey("Tab", locale["Inventory"], x);
-            AddKey("B", locale["Build"], x);
+            x = AddKey("B", locale["Build"], x);
+            x = AddKey("M", locale["Map"], x);
+            AddKey("J", locale["Objectives"], x);
 
             GameHandler.Inventory.Changed += ShowMaterials;
             ShowMaterials();
@@ -71,7 +74,12 @@ namespace Assets.Data.Service
         {
             PixelUi.Clear(_materials);
 
-            var materials = GameHandler.Inventory.Items.ToList();
+            // The inventory shows all of them, here are only the biggest amounts
+            var materials = GameHandler.Inventory.Items
+                .OrderByDescending(x => x.Value)
+                .Take(MaterialsLimit)
+                .OrderBy(x => x.Key)
+                .ToList();
             for (var i = 0; i < materials.Count; i++)
             {
                 var item = PixelUi.Place(PixelUi.Create(_materials, $"{materials[i].Key}"),

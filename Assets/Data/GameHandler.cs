@@ -2,6 +2,7 @@
 using Assets.Data.Model;
 using Assets.Data.Util;
 using Assets.Data.Util.DeveloperConsole;
+using Assets.Data.World;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +17,9 @@ namespace Assets.Data
 
         public static InventoryModel Inventory { get; private set; }
 
-        // There is no way to collect materials yet, so the player starts with some of them
+        public static ProgressModel Progress { get; private set; }
+
+        // Enough to build something before exploring the map
         [SerializeField]
         private List<MachineModel.ResourcesToBuildObject> _startingItems = new List<MachineModel.ResourcesToBuildObject>
         {
@@ -33,6 +36,9 @@ namespace Assets.Data
             Inventory = new InventoryModel();
             foreach (var item in _startingItems)
                 Inventory.Add(item.Material, item.Amount);
+
+            Progress = new ProgressModel();
+            WorldService.Create(gameObject.scene);
         }
 
         private void Start()

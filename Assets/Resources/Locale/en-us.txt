@@ -37,6 +37,162 @@ MissingFuel = Missing fuel in the inventory.
 [Hud]
 Build = Build
 Inventory = Inventory
+Map = Map
+Objectives = Missions
+
+[World]
+CannotUse = Can't use it
+Needs = Missing:
+NeedsLevel = Level {0} for {1}
+NeedsBeacons = Turn on {0} more beacons to wake the monolith.
+BeaconTitle = Beacon online!
+BeaconOn = The region is on the map now. Travel with the M key.
+LevelUp = Level {0}!
+Level = Level {0}
+Unlock3 = You can collect gold and titanium now.
+Unlock5 = You can collect uranium and diamond now.
+Unlock6 = You can collect nebula crystal now.
+UnlockAmount = You collect one more unit each time.
+UnlockSpeed = You collect faster.
+Collect = Collect {0}
+UseCrate = Open crate
+UseCrateText = It may have something useful
+UseLog = Read black box
+UseLogText = It still has power
+UseBeacon = Turn on beacon
+UseBeaconText = 8 copper, 4 cables, 2 parts
+UseMonolith = Send the signal
+UseMonolithText = 20 crystals, 20 titanium, 10 uranium
+Safe = Safe place
+Danger = Danger {0} of 5
+Day = Day {0}
+
+[Region]
+Crater = Aurora Crater
+Dust = Sea of Dust
+Frost = Frozen Fields
+Spore = Spore Forest
+Graveyard = Ship Graveyard
+Ash = Ash Lands
+Toxic = Acid Swamp
+Crystal = Crystal Garden
+Hive = The Hive
+Edge = End of the map
+
+[Event]
+MeteorShower = Meteor shower
+MeteorShowerText = Stay away from the marks on the ground!
+SolarStorm = Solar storm
+SolarStormText = Solar panels make twice the energy.
+Eclipse = Eclipse
+EclipseText = It got dark in the middle of the day...
+Aurora = Aurora
+AuroraText = Double experience while it lasts.
+SupplyDrop = Supplies
+SupplyDropText = A crate is falling. Check the map.
+
+[Save]
+Title = Saved game
+Saved = Your progress is safe.
+Loaded = Game loaded.
+CanLoad = Press F9 to continue from where you stopped.
+Missing = There is no saved game yet.
+Old = This file is from another version of the map.
+Pause = Pause
+PauseText = The game is stopped
+Continue = Continue
+Save = Save
+Load = Load
+LoadAuto = Load the automatic one
+Quit = Quit game
+Keys = E collects and uses   |   M map   |   J missions
+
+[Map]
+Title = Map
+Subtitle = The north is up
+Beacons = Travel to
+Seen = {0}% explored
+Travel = Choose a beacon that is on to travel.
+TravelFar = To travel, go to the base or to a beacon that is on.
+Arrived = You arrived
+
+[Objective]
+Title = Missions
+Subtitle = The way to send the signal
+Completed = Mission complete!
+Story = Story: {0} of {1}
+Contracts = Station contracts
+End = You sent the signal! The contracts go on forever.
+Totals = Collected: {0}   Crates: {1}   Enemies: {2}   Black boxes: {3}/{4}
+Contract-collect = Deliver: {0}
+Contract-kill = Kill enemies
+Contract-open = Open crates
+Stone = Collect stone
+StoneText = Get close to a rock and hold E. There are many just outside of the crater.
+Copper = Collect copper
+CopperText = The orange rocks of the Sea of Dust have copper.
+Build = Build something
+BuildText = Press B, choose an item and click on the ground.
+Iron = Collect iron
+IronText = The reddish rocks of the Sea of Dust have iron.
+Crates = Open 2 crates
+CratesText = Camps and crashed ships keep crates. Press E close to them.
+Kill = Kill 5 enemies
+KillText = They come at night and close to the nests.
+Frost = Reach the Frozen Fields
+FrostText = They are on the north, at the top of the map. Press M to see it.
+Beacon = Turn on a beacon
+BeaconText = Each far region has a beacon, marked on the map.
+Night = Survive one night
+NightText = Go back to the base before dark and wait for the sunrise.
+Logs = Read 3 black boxes
+LogsText = Someone was here before you. Look on ruins and camps.
+Titanium = Collect titanium
+TitaniumText = Needs level 3. There is titanium on the ice and on meteor craters.
+Regions = Visit 6 regions
+RegionsText = There are eight regions around the crater, each one with its resources.
+Beacons = Turn on 4 beacons
+BeaconsText = The beacons are also a fast way to travel.
+Hunter = Kill 60 enemies
+HunterText = Prepare turrets and ammo before looking for the nests.
+Uranium = Collect uranium
+UraniumText = Needs level 5. It glows on the Acid Swamp and on the Hive.
+Crystal = Collect nebula crystal
+CrystalText = Needs level 6. It grows on the Crystal Garden.
+AllBeacons = Turn on all 7 beacons
+AllBeaconsText = When all of them are on, the monolith will wake up.
+Signal = Send the signal
+SignalText = Take crystal, titanium and uranium to the monolith, at the end of the Crystal Garden.
+
+[Log]
+Number = Black box {0} of {1}
+Title1 = Landing
+Text1 = Day 1. The Aurora opened this crater when it fell. We are forty-one. The ground is firm, there is coal nearby and the radio only hisses. The commander said that the rescue comes in a month.
+Title2 = First light
+Text2 = Day 9. The generator works! We took the wires to the infirmary and everybody clapped. At night something else was clapping, on the other side of the wall.
+Title3 = Footprints
+Text3 = Day 16. The footprints go around the camp and stop in front of each lamp. They don't like the light. Or they like it too much.
+Title4 = The forest
+Text4 = Day 23. The mushrooms grow fast where we bury the trash. Dina swore that one of them was breathing. Today her tent is covered in spores, and she is nowhere.
+Title5 = Wrong count
+Text5 = Day 31. I counted the ships of the graveyard. Nineteen, from different times. All of them fell turning to the same side, as if someone had pulled.
+Title6 = Seven beacons
+Text6 = Day 38. We didn't make the beacons. We only changed the wires. When the first one lit up, the ground shook and a new point appeared on the map.
+Title7 = Hunger
+Text7 = Day 47. They come in waves. The small ones waste the ammo, the big ones break the wall. Shoot the legs first. If it swells, run: it explodes.
+Title8 = Inside the ice
+Text8 = Day 55. We cut a block of ice to drink. Inside there was a helmet like mine, with my number. The date on it is from three hundred years ago.
+Title9 = Acid
+Text9 = Day 62. The swamp eats the boots in seconds. The uranium there glows so much that you can read at night. Don't read for long.
+Title10 = The queen
+Text10 = Day 70. The hive isn't a den, it's a body. All the eggs beat at the same pace. When I screamed the pace changed, and they answered.
+Title11 = The monolith
+Text11 = Day 78. The monolith sings on the frequency of our radio. It wasn't noise, it was a question. It wants crystal, titanium and uranium to send the answer.
+Title12 = Last one
+Text12 = Day 84. Only I am left. If you are reading this, turn on the seven beacons and send the signal. Don't ask for a rescue, that's what brought us. Tell them not to come.
+EndTitle = Signal sent
+EndSubtitle = The sky answered
+EndText = The seven beacons light up together, and the monolith sings louder than the wind. For the first time the radio is silent. Up there, nineteen lights change their way and leave. Nobody else will fall here. Now this planet is yours: keep building, exploring and surviving.
 
 [Material]
 Energy = Energy

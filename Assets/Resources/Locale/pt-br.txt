@@ -37,6 +37,162 @@ MissingFuel = Falta combustível no inventário.
 [Hud]
 Build = Construir
 Inventory = Inventário
+Map = Mapa
+Objectives = Missões
+
+[World]
+CannotUse = Não dá para usar
+Needs = Falta:
+NeedsLevel = Nível {0} para {1}
+NeedsBeacons = Ligue mais {0} antenas para o monolito acordar.
+BeaconTitle = Antena ligada!
+BeaconOn = A região apareceu no mapa. Viaje pela tecla M.
+LevelUp = Nível {0}!
+Level = Nível {0}
+Unlock3 = Já dá para coletar ouro e titânio.
+Unlock5 = Já dá para coletar urânio e diamante.
+Unlock6 = Já dá para coletar cristal da nebulosa.
+UnlockAmount = Você coleta mais uma unidade por vez.
+UnlockSpeed = Você coleta mais rápido.
+Collect = Coletar {0}
+UseCrate = Abrir caixa
+UseCrateText = Pode ter algo útil
+UseLog = Ler caixa-preta
+UseLogText = Ainda tem energia
+UseBeacon = Ligar antena
+UseBeaconText = 8 cobres, 4 cabos, 2 peças
+UseMonolith = Enviar o sinal
+UseMonolithText = 20 cristais, 20 titânios, 10 urânios
+Safe = Lugar seguro
+Danger = Perigo {0} de 5
+Day = Dia {0}
+
+[Region]
+Crater = Cratera Aurora
+Dust = Mar de Poeira
+Frost = Campos Gelados
+Spore = Floresta de Esporos
+Graveyard = Cemitério de Naves
+Ash = Terras de Cinza
+Toxic = Pântano Ácido
+Crystal = Jardim de Cristal
+Hive = A Colmeia
+Edge = Fim do mapa
+
+[Event]
+MeteorShower = Chuva de meteoros
+MeteorShowerText = Saia de baixo das marcas no chão!
+SolarStorm = Tempestade solar
+SolarStormText = Painéis solares rendem o dobro.
+Eclipse = Eclipse
+EclipseText = Ficou escuro no meio do dia...
+Aurora = Aurora
+AuroraText = Experiência em dobro enquanto durar.
+SupplyDrop = Suprimentos
+SupplyDropText = Uma caixa está caindo. Veja no mapa.
+
+[Save]
+Title = Jogo salvo
+Saved = Seu progresso foi guardado.
+Loaded = Jogo carregado.
+CanLoad = Aperte F9 para continuar de onde parou.
+Missing = Ainda não há um jogo salvo.
+Old = Este arquivo é de outra versão do mapa.
+Pause = Pausa
+PauseText = O jogo está parado
+Continue = Continuar
+Save = Salvar
+Load = Carregar
+LoadAuto = Carregar o automático
+Quit = Sair do jogo
+Keys = E coleta e usa   |   M mapa   |   J missões
+
+[Map]
+Title = Mapa
+Subtitle = O norte fica em cima
+Beacons = Viajar para
+Seen = {0}% explorado
+Travel = Escolha uma antena ligada para viajar.
+TravelFar = Para viajar, vá até a base ou a uma antena ligada.
+Arrived = Você chegou
+
+[Objective]
+Title = Missões
+Subtitle = O caminho até enviar o sinal
+Completed = Missão cumprida!
+Story = História: {0} de {1}
+Contracts = Contratos da estação
+End = Você enviou o sinal! Os contratos continuam para sempre.
+Totals = Coletados: {0}   Caixas: {1}   Inimigos: {2}   Caixas-pretas: {3}/{4}
+Contract-collect = Entregar: {0}
+Contract-kill = Eliminar inimigos
+Contract-open = Abrir caixas
+Stone = Colete pedra
+StoneText = Chegue perto de uma rocha e segure E. Há várias logo fora da cratera.
+Copper = Colete cobre
+CopperText = As pedras alaranjadas do Mar de Poeira têm cobre.
+Build = Construa algo
+BuildText = Aperte B, escolha um item e clique no chão.
+Iron = Colete ferro
+IronText = As pedras avermelhadas do Mar de Poeira têm ferro.
+Crates = Abra 2 caixas
+CratesText = Acampamentos e naves caídas guardam caixas. Aperte E perto delas.
+Kill = Elimine 5 inimigos
+KillText = Eles aparecem à noite e perto dos ninhos.
+Frost = Chegue aos Campos Gelados
+FrostText = Ficam ao norte, no alto do mapa. Aperte M para ver.
+Beacon = Ligue uma antena
+BeaconText = Cada região distante tem uma antena, marcada no mapa.
+Night = Sobreviva a uma noite
+NightText = Volte para a base antes de escurecer e espere o sol nascer.
+Logs = Leia 3 caixas-pretas
+LogsText = Alguém esteve aqui antes de você. Procure em ruínas e acampamentos.
+Titanium = Colete titânio
+TitaniumText = Precisa do nível 3. Há titânio no gelo e nas crateras de meteoro.
+Regions = Conheça 6 regiões
+RegionsText = São oito regiões em volta da cratera, cada uma com seus recursos.
+Beacons = Ligue 4 antenas
+BeaconsText = As antenas também servem para viajar depressa pelo mapa.
+Hunter = Elimine 60 inimigos
+HunterText = Prepare torres e munição antes de procurar os ninhos.
+Uranium = Colete urânio
+UraniumText = Precisa do nível 5. Brilha no Pântano Ácido e na Colmeia.
+Crystal = Colete cristal da nebulosa
+CrystalText = Precisa do nível 6. Cresce no Jardim de Cristal.
+AllBeacons = Ligue as 7 antenas
+AllBeaconsText = Quando todas estiverem ligadas, o monolito vai acordar.
+Signal = Envie o sinal
+SignalText = Leve cristal, titânio e urânio ao monolito, no fim do Jardim de Cristal.
+
+[Log]
+Number = Caixa-preta {0} de {1}
+Title1 = Pouso
+Text1 = Dia 1. A nave Aurora abriu esta cratera na queda. Somos quarenta e um. O chão é firme, há carvão por perto e o rádio só chia. O comandante disse que o resgate chega em um mês.
+Title2 = Primeira luz
+Text2 = Dia 9. O gerador funcionou! Ligamos os cabos até a enfermaria e todo mundo bateu palmas. À noite, alguma coisa também bateu, do lado de fora da parede.
+Title3 = Pegadas
+Text3 = Dia 16. As pegadas dão a volta no acampamento e param na frente de cada lâmpada. Eles não gostam da luz. Ou gostam demais.
+Title4 = A floresta
+Text4 = Dia 23. Os cogumelos crescem depressa onde enterramos lixo. Dina jurou que um deles respirava. Hoje a barraca dela está coberta de esporos, e ela não está em lugar nenhum.
+Title5 = Conta errada
+Text5 = Dia 31. Contei as naves do cemitério. São dezenove, de épocas diferentes. Todas caíram virando para o mesmo lado, como se alguém tivesse puxado.
+Title6 = Sete antenas
+Text6 = Dia 38. Não fomos nós que fizemos as antenas. Só trocamos os cabos. Quando a primeira acendeu, o chão tremeu e um ponto novo apareceu no mapa.
+Title7 = Fome
+Text7 = Dia 47. Eles vêm em ondas. Os pequenos cansam a munição, os grandes derrubam a parede. Atire nas pernas primeiro. Se inchar, corra: explode.
+Title8 = O que há no gelo
+Text8 = Dia 55. Cortamos um bloco de gelo para beber. Dentro havia um capacete igual ao meu, com o meu número. A data gravada é de trezentos anos atrás.
+Title9 = Ácido
+Text9 = Dia 62. O pântano come a sola das botas em segundos. O urânio de lá brilha tanto que dá para ler de noite. Não leia por muito tempo.
+Title10 = A rainha
+Text10 = Dia 70. A colmeia não é uma toca, é um corpo. Os ovos batem todos no mesmo ritmo. Quando gritei, o ritmo mudou, e eles responderam.
+Title11 = O monolito
+Text11 = Dia 78. O monolito canta na mesma frequência do nosso rádio. Não era chiado, era uma pergunta. Ele quer cristal, titânio e urânio para mandar a resposta.
+Title12 = Último
+Text12 = Dia 84. Sobrei eu. Se você está lendo, ligue as sete antenas e envie o sinal. Não peça resgate, foi isso que nos trouxe. Diga a eles para não virem.
+EndTitle = Sinal enviado
+EndSubtitle = O céu respondeu
+EndText = As sete antenas acendem juntas, e o monolito canta mais alto que o vento. Pela primeira vez o rádio fica em silêncio. Lá em cima, dezenove luzes mudam de rumo e vão embora. Ninguém mais vai cair aqui. Agora este planeta é seu: continue construindo, explorando e sobrevivendo.
 
 [Material]
 Energy = Energia
