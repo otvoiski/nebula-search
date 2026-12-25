@@ -6,6 +6,8 @@ namespace Assets.Data
 {
     public class PlayerHandler : MonoBehaviour
     {
+        private const float MIN_LOOK_DISTANCE = .1f;
+
         private InputMaster _input;
         private ViewHandler _viewHandler;
         private Vector2 _move;
@@ -42,11 +44,8 @@ namespace Assets.Data
 
         private void Update()
         {
-            // The camera sees the map from the other side, so the axes are inverted
-            var direction = new Vector3(-_move.x, 0, -_move.y);
-
-            PlayerMovement(direction);
-            PlayerRotate(direction);
+            PlayerMovement(_move);
+            PlayerRotate(Input.mousePosition);
             MoveMousePointer();
         }
 
@@ -64,25 +63,33 @@ namespace Assets.Data
         }
 
         /// <summary>
-        /// Turn to where the player walks, and keep the last direction when it stops
+        /// Turn to the point of the floor under the mouse, without tilting
         /// </summary>
-        private void PlayerRotate(Vector3 direction)
+        private void PlayerRotate(Vector3 mousePosition)
         {
-            if (direction != Vector3.zero)
-            {
-                transform.rotation = Quaternion.RotateTowards(
-                    transform.rotation,
-                    Quaternion.LookRotation(direction),
-                    _rotationSpeed * Time.deltaTime);
-            }
+            // A plane has no end, so it also works with the mouse out of the map
+            var feet = GetComponent<CharacterController>().bounds.min;
+            var ray = Camera.main.ScreenPointToRay(mousePosition);
+            if (!new Plane(Vector3.up, feet).Raycast(ray, out var distance)) return;
+
+            var direction = ray.GetPoint(distance) - transform.position;
+            direction.y = 0;
+
+            // Too close there is no direction, and the player would shake
+            if (direction.magnitude < MIN_LOOK_DISTANCE) return;
+
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                Quaternion.LookRotation(direction),
+                _rotationSpeed * Time.deltaTime);
         }
 
-        private void PlayerMovement(Vector3 direction)
+        private void PlayerMovement(Vector2 move)
         {
-            if (direction != Vector3.zero)
+            if (move != Vector2.zero)
             {
                 var controller = GetComponent<CharacterController>();
-                controller.Move((direction + Vector3.down * .5f) * Time.deltaTime * _speed);
+                controller.Move(new Vector3(x: -move.x, y: -0.5f, z: -move.y) * Time.deltaTime * _speed);
             }
         }
 

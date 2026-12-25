@@ -26,6 +26,9 @@ namespace Assets.Tests
             yield return null;
 
             _player = GameObject.FindWithTag("Player").GetComponent<PlayerHandler>();
+
+            // The real mouse would turn the player too, and the camera would move
+            _player.enabled = false;
         }
 
         [UnityTearDown]
@@ -40,29 +43,37 @@ namespace Assets.Tests
         }
 
         [UnityTest]
-        public IEnumerator PlayerFacesWhereItWalks()
+        public IEnumerator PlayerFacesTheMouse()
         {
-            var moves = new[]
+            var directions = new[]
             {
-                Vector2.up, Vector2.right, Vector2.down, Vector2.left,
-                new Vector2(1, 1).normalized, new Vector2(-1, -1).normalized
+                Vector3.forward, Vector3.right, Vector3.back, Vector3.left,
+                new Vector3(1, 0, 1), new Vector3(-1, 0, .3f)
             };
 
-            foreach (var move in moves)
+            foreach (var direction in directions)
             {
-                yield return Walk(move, 20);
+                yield return LookAt(direction * 2, 20);
 
-                AssertFaces(new Vector3(-move.x, 0, -move.y));
+                AssertFaces(direction);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerFacesTheMouseOutOfTheMap()
+        {
+            yield return LookAt(new Vector3(-500, 0, -200), 20);
+
+            AssertFaces(new Vector3(-500, 0, -200));
         }
 
         [UnityTest]
         public IEnumerator PlayerTurnsSmoothly()
         {
-            yield return Walk(Vector2.up, 20);
+            yield return LookAt(Vector3.forward * 2, 20);
             var before = _player.transform.rotation;
 
-            yield return Walk(Vector2.right, 1);
+            yield return LookAt(Vector3.right * 2, 1);
             var angle = Quaternion.Angle(before, _player.transform.rotation);
 
             Assert.Greater(angle, 0);
@@ -70,23 +81,31 @@ namespace Assets.Tests
         }
 
         [UnityTest]
-        public IEnumerator PlayerKeepsTheDirectionWhenItStops()
+        public IEnumerator PlayerKeepsTheDirectionWithTheMouseOverIt()
         {
-            yield return Walk(Vector2.right, 20);
-            yield return Walk(Vector2.zero, 20);
+            yield return LookAt(Vector3.left * 2, 20);
+            yield return LookAt(Vector3.right * .01f, 20);
 
             AssertFaces(Vector3.left);
         }
 
-        private IEnumerator Walk(Vector2 move, int frames)
+        /// <summary>
+        /// Keep the mouse over a point of the floor, relative to the player
+        /// </summary>
+        private IEnumerator LookAt(Vector3 offset, int frames)
         {
-            // The same value that the keyboard changes
-            typeof(PlayerHandler)
-                .GetField("_move", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(_player, move);
+            var target = _player.transform.position + offset;
+            target.y = _player.GetComponent<CharacterController>().bounds.min.y;
+            var mouse = Camera.main.WorldToScreenPoint(target);
+
+            var rotate = typeof(PlayerHandler)
+                .GetMethod("PlayerRotate", BindingFlags.Instance | BindingFlags.NonPublic);
 
             for (var frame = 0; frame < frames; frame++)
+            {
+                rotate.Invoke(_player, new object[] { mouse });
                 yield return null;
+            }
         }
 
         private void AssertFaces(Vector3 direction)
