@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Data.Service;
 using Assets.Data.Util;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,12 +21,17 @@ namespace Assets.Data.World
         private const float MapSize = 148;
         private const float MapRange = 74;
         private const float PanelHeight = 252;
-        private const float WideScreen = 950;
+        private const float PromptBottom = 148;
 
         /// <summary>
         /// Leaves space for the messages on the right
         /// </summary>
         private const float PromptLeft = -52;
+
+        /// <summary>
+        /// Beside the player
+        /// </summary>
+        private const float GainLeft = 170;
         private const float ObjectiveWidth = 232;
         private const float ObjectiveHeight = 74;
         private const float GainTime = 2.2f;
@@ -105,7 +111,7 @@ namespace Assets.Data.World
         private void CreatePrompt()
         {
             _prompt = PixelUi.CreateFrame(_bar, "Prompt", "Window").rectTransform;
-            PixelUi.Anchor(_prompt, new Vector2(.5f, 0), new Vector2(0, 52), new Vector2(300, 62));
+            PixelUi.Anchor(_prompt, new Vector2(.5f, 0), new Vector2(0, PromptBottom), new Vector2(300, 62));
 
             var key = PixelUi.Place(PixelUi.CreateFrame(_prompt, "Key", "Key"), 10, 9, 26, 26);
             var letter = PixelUi.CreateText(key.transform, "Text", alignment: TextAnchor.MiddleCenter);
@@ -119,7 +125,7 @@ namespace Assets.Data.World
             for (var i = 0; i < GainCount; i++)
             {
                 var item = PixelUi.Create(_bar, $"Gain {i}");
-                PixelUi.Anchor(item, new Vector2(.5f, 0), new Vector2(0, 120 + i * 28), new Vector2(220, 32));
+                PixelUi.Anchor(item, new Vector2(.5f, 0), new Vector2(GainLeft, PromptBottom + 68 + i * 28), new Vector2(220, 32));
                 var icon = PixelUi.Place(PixelUi.CreateIcon(item, "Icon", null), 0, 0, 32, 32);
                 var text = PixelUi.AddShadow(AddText(item, "Text", Color.white, 38, 0, 180, 32));
                 item.gameObject.SetActive(false);
@@ -180,9 +186,8 @@ namespace Assets.Data.World
         /// </summary>
         private void PlaceCenter()
         {
-            var x = _bar.rect.width >= WideScreen ? PromptLeft : 0;
+            var x = _bar.rect.width >= HudService.WideScreen ? PromptLeft : 0;
             _prompt.anchoredPosition = new Vector2(x, _prompt.anchoredPosition.y);
-            foreach (var (item, _, _) in _gainItems) item.anchoredPosition = new Vector2(x, item.anchoredPosition.y);
         }
 
         private void ShowLevel()
