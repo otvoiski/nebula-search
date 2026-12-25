@@ -296,15 +296,20 @@ namespace Assets.Tests
         [UnityTest]
         public IEnumerator PlacesOfTheMapHaveEnemies()
         {
+            CreateScreen();
             _player.Health.DamageTaken = 0;
+
+            // The camera only follows with it
+            _player.GetComponent<PlayerHandler>().enabled = true;
             var nest = WorldService.Instance.EnemySpawns.First(x => x.Kind == EnemySpawnKind.Nest);
             WorldService.Instance.MovePlayer(nest.Position + Vector3.right * 14);
             RoamService.Instance.IsPaused = false;
             yield return Wait(1);
 
             Assert.IsTrue(EnemyService.All.Any(x => x.Type.IsNest && x.Den == nest.Position));
-            yield return Wait(1);
-            SaveScene("7 nest");
+            WorldService.Instance.MovePlayer(nest.Position + new Vector3(2.4f, 0, 2.4f));
+            yield return Wait(1.5f);
+            Save("7 nest");
 
             // Far from there nobody is left
             WorldService.Instance.MovePlayer(nest.Position + Vector3.right * -60);
@@ -413,8 +418,7 @@ namespace Assets.Tests
         [UnityTest]
         public IEnumerator BigFight()
         {
-            _screen = new RenderTexture(1920, 1080, 24);
-            foreach (var camera in Camera.allCameras) camera.targetTexture = _screen;
+            CreateScreen();
             _player.GetComponent<PlayerHandler>().enabled = true;
             _player.transform.rotation = Quaternion.LookRotation(Vector3.forward);
 
@@ -483,14 +487,13 @@ namespace Assets.Tests
             Assert.LessOrEqual(GoreService.Instance.PieceCount, GoreService.MaxPieces);
         }
 
-        private void SaveScene(string name)
+        /// <summary>
+        /// The interface only fits on it some frames later, so it can't be created just before a picture
+        /// </summary>
+        private void CreateScreen()
         {
-            if (_screen == null)
-            {
-                _screen = new RenderTexture(1920, 1080, 24);
-                foreach (var camera in Camera.allCameras) camera.targetTexture = _screen;
-            }
-            Save(name);
+            _screen = new RenderTexture(1920, 1080, 24);
+            foreach (var camera in Camera.allCameras) camera.targetTexture = _screen;
         }
 
         private void Move(Vector3 position)

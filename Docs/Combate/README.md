@@ -6,6 +6,8 @@ Ondas de monstros atacam o jogador e a base. A primeira chega 90 segundos depois
 
 Se o jogador estiver longe, a onda ataca a base, e as torres precisam aguentar. À noite as ondas são mais fortes. A partir da onda 4 aparecem inimigos alfa: vermelhos, maiores e com mais recompensa.
 
+![Um ninho](7-nest.png)
+
 No mapa também há ninhos, naves destruídas com um líder alfa e grupos soltos, mais fortes nas regiões mais perigosas. Um lugar limpo fica vazio por 2 dias do jogo. Cada morte dá experiência e conta para as missões, e o jogo salvo guarda vida, armas, munição e onda.
 
 ## Teclas
@@ -48,6 +50,8 @@ No mapa também há ninhos, naves destruídas com um líder alfa e grupos soltos
 | Ninho | Só no mapa: não anda, e solta rastejadores sem parar até ser destruído | |
 | Devorador | Chefe: soco, chuva de ácido, salto e reforços | 5, 10, 15... |
 
+![O fim do chefe](5-boss.png)
+
 Todos perdem partes do corpo enquanto apanham e se despedaçam ao morrer. Fogo e choque deixam os pedaços carbonizados.
 
 ## Para quem programa
@@ -56,4 +60,4 @@ Todos perdem partes do corpo enquanto apanham e se despedaçam ao morrer. Fogo e
 - `EnemyModel.All`, `WeaponModel.All` e `WaveService` guardam os números do jogo.
 - Os modelos saem de `Tools/Models/build_combat.py`, os sons de `Tools/Audio/build_sounds.py` e os ícones de `Tools/UI/build_combat_icons.py`.
 - `RoamService` põe os inimigos nos pontos do mapa, e `CombatProgress` cuida da experiência, das missões e do jogo salvo.
-- As imagens desta página são do teste `CombatSceneTests.BigFight`.
+- As imagens desta página são do teste `CombatSceneTests`.
