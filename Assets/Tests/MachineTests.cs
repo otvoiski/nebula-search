@@ -113,7 +113,7 @@ namespace Assets.Tests
             yield return null;
 
             // It starts with the ore of the closest deposit
-            drill.SetRecipe(drill.Type.GetRecipes().FindIndex(x => x.Outputs[0].Material == Material.Stone));
+            drill.SetRecipe(drill.Type.GetRecipes().ToList().FindIndex(x => x.Outputs[0].Material == Material.Stone));
 
             yield return WaitUntil(() => crusher.GetStored(Material.Sand) > 0, 60);
 
