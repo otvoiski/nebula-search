@@ -269,6 +269,12 @@ namespace Assets.Data.Combat
         {
             if (Instance == null) return;
 
+            if (type == DamageType.Melee)
+            {
+                Dust(point, radius);
+                return;
+            }
+
             var isAcid = type == DamageType.Acid;
             var isPlasma = type == DamageType.Electric;
             var colors = isAcid ? _acid : isPlasma ? _plasma : _fire;
@@ -307,6 +313,31 @@ namespace Assets.Data.Combat
             Light(point + Vector3.up * .5f, isAcid ? new Color(.7f, 1, .2f) : isPlasma ? new Color(.4f, .85f, 1) : new Color(1, .6f, .2f), radius * 3, 5, .3f);
             CombatCamera.Shake(point, radius * .09f);
             CombatSound.Play(isAcid ? "burst" : "explosion", point, Mathf.Clamp(radius * .4f, .4f, 1));
+        }
+
+        /// <summary>
+        /// Something heavy that hits the floor
+        /// </summary>
+        private static void Dust(Vector3 point, float radius)
+        {
+            for (var i = 0; i < 18; i++)
+            {
+                var side = Quaternion.Euler(0, i * 20, 0) * Vector3.forward;
+                Instance._puffs.Add(new GrainCloud.Grain
+                {
+                    Position = point + side * (radius * .4f),
+                    Velocity = side * (radius * 3),
+                    Axis = Random.onUnitSphere,
+                    Size = Random.Range(.15f, .3f),
+                    Growth = -.3f,
+                    Drag = 3,
+                    Life = .5f,
+                    Colors = _smoke
+                });
+            }
+            Sparks(point, Vector3.up, 12);
+            CombatCamera.Shake(point, radius * .1f);
+            CombatSound.Play("slam", point);
         }
 
         private static void OnExploded(Vector3 point, float radius, Damage damage)
