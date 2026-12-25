@@ -388,6 +388,36 @@ def devourer():
     body.insect_legs("purple", "purple_dark", 3, .52, .70, .80, .72, .13, 1.12)
 
 
+def nest():
+    """Ninho: doesn't move, and gives birth to crawlers when someone comes close"""
+    body = Body("Nest")
+    main = body.part("Body", (0, .3, 0), wound=0)
+    main.ball("gore", (0, .10, 0), .82, (1, .45, 1), 20)
+    main.ball("meat", (0, .30, 0), .60, (1, .75, 1), 18)
+    main.ball("hide_dark", (0, .55, -.04), .44, (1, .8, 1), 16)
+    main.cylinder("gore", (0, .90, -.02), .27, .14, UP, sides=16)
+    main.cylinder("acid", (0, .965, -.02), .19, .03, UP, sides=16)
+    for i in range(10):
+        x, z = math.cos(i * math.pi / 5), math.sin(i * math.pi / 5)
+        main.spike("bone", (x * .27, .90, z * .27 - .02), (x * .17, 1.16, z * .17 - .02), .05)
+    for i in range(7):
+        a = i * math.pi * 2 / 7 + .3
+        x, z = math.cos(a), math.sin(a)
+        main.limb("guts", (x * .45, .22, z * .45), (x * .98, .03, z * .98), .10, .05, 8)
+    for i in range(6):
+        a = i * math.pi / 3
+        x, z = math.cos(a), math.sin(a)
+        rib = body.part(f"Rib{i}", (x * .52, .30, z * .52), "Tail", i * .3, wound=.09)
+        rib.limb("bone", (x * .52, .30, z * .52), (x * .84, .62, z * .84), .07, .05, 8)
+        rib.spike("bone", (x * .84, .62, z * .84), (x * .60, 1.10, z * .60), .05)
+    for i in range(5):
+        a = i * math.pi * 2 / 5 + .5
+        x, z = math.cos(a), math.sin(a)
+        sac = body.part(f"Sac{i}", (x * .42, .46, z * .42), "Sac", i * .4, wound=.10)
+        sac.ball("acid" if i % 2 else "guts", (x * .52, .54, z * .52), .17, sides=12)
+        sac.ball("acid_dark" if i % 2 else "meat", (x * .60, .64, z * .60), .06, sides=8)
+
+
 def astronaut():
     """The player, only for when it is torn apart"""
     body = Body("Astronaut")
@@ -598,7 +628,7 @@ def build():
     os.makedirs(OUTPUT, exist_ok=True)
     base.create_palette()
 
-    for create in (larva, crawler, leaper, spitter, bloater, wasp, brute, breeder, devourer, astronaut):
+    for create in (larva, crawler, leaper, spitter, bloater, wasp, brute, breeder, devourer, nest, astronaut):
         create()
     parts = [part for body in BODIES for part, _ in body.parts] + weapons() + pieces()
     total = {part.name: part.export() for part in parts}

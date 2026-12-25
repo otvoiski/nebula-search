@@ -241,6 +241,10 @@ NuclearFuel = Combustível nuclear
 Rocket = Foguete
 
 [Combat]
+BaseAttack = Sua base está sendo atacada!
+NightWave = A noite deixou eles mais fortes
+NestDestroyed = NINHO DESTRUÍDO
+NestReward = A região vai ficar calma por um tempo
 Wave = ONDA
 WaveComing = Eles estão vindo!
 BossComing = Algo enorme se aproxima...
@@ -275,6 +279,7 @@ Wasp = Ferrão
 Brute = Brutamontes
 Breeder = Matriarca
 Devourer = Devorador
+Nest = Ninho
 
 [Item]
 Coal Generator = Gerador a carvão

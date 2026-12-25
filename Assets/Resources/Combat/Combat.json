@@ -993,6 +993,155 @@
    ]
   },
   {
+   "Name": "Nest",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "NestBody",
+     "Position": {
+      "x": 0,
+      "y": 0.3,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Rib0",
+     "Mesh": "NestRib0",
+     "Position": {
+      "x": 0.52,
+      "y": 0.3,
+      "z": 0.0
+     },
+     "Moves": "Tail",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Rib1",
+     "Mesh": "NestRib1",
+     "Position": {
+      "x": 0.26000000000000006,
+      "y": 0.3,
+      "z": 0.4503332099679081
+     },
+     "Moves": "Tail",
+     "Phase": 0.3,
+     "Loose": true
+    },
+    {
+     "Name": "Rib2",
+     "Mesh": "NestRib2",
+     "Position": {
+      "x": -0.2599999999999999,
+      "y": 0.3,
+      "z": 0.45033320996790815
+     },
+     "Moves": "Tail",
+     "Phase": 0.6,
+     "Loose": true
+    },
+    {
+     "Name": "Rib3",
+     "Mesh": "NestRib3",
+     "Position": {
+      "x": -0.52,
+      "y": 0.3,
+      "z": 6.368163355566237e-17
+     },
+     "Moves": "Tail",
+     "Phase": 0.8999999999999999,
+     "Loose": true
+    },
+    {
+     "Name": "Rib4",
+     "Mesh": "NestRib4",
+     "Position": {
+      "x": -0.26000000000000023,
+      "y": 0.3,
+      "z": -0.450333209967908
+     },
+     "Moves": "Tail",
+     "Phase": 1.2,
+     "Loose": true
+    },
+    {
+     "Name": "Rib5",
+     "Mesh": "NestRib5",
+     "Position": {
+      "x": 0.26000000000000006,
+      "y": 0.3,
+      "z": -0.4503332099679081
+     },
+     "Moves": "Tail",
+     "Phase": 1.5,
+     "Loose": true
+    },
+    {
+     "Name": "Sac0",
+     "Mesh": "NestSac0",
+     "Position": {
+      "x": 0.36858467599395656,
+      "y": 0.46,
+      "z": 0.20135872621376524
+     },
+     "Moves": "Sac",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Sac1",
+     "Mesh": "NestSac1",
+     "Position": {
+      "x": -0.07760459993017689,
+      "y": 0.46,
+      "z": 0.4127681262763359
+     },
+     "Moves": "Sac",
+     "Phase": 0.4,
+     "Loose": true
+    },
+    {
+     "Name": "Sac2",
+     "Mesh": "NestSac2",
+     "Position": {
+      "x": -0.4165469564341436,
+      "y": 0.46,
+      "z": 0.053746005297618936
+     },
+     "Moves": "Sac",
+     "Phase": 0.8,
+     "Loose": true
+    },
+    {
+     "Name": "Sac3",
+     "Mesh": "NestSac3",
+     "Position": {
+      "x": -0.17983557705644557,
+      "y": 0.46,
+      "z": -0.3795512682428755
+     },
+     "Moves": "Sac",
+     "Phase": 1.2000000000000002,
+     "Loose": true
+    },
+    {
+     "Name": "Sac4",
+     "Mesh": "NestSac4",
+     "Position": {
+      "x": 0.30540245742680944,
+      "y": 0.46,
+      "z": -0.2883215895448446
+     },
+     "Moves": "Sac",
+     "Phase": 1.6,
+     "Loose": true
+    }
+   ]
+  },
+  {
    "Name": "Astronaut",
    "Parts": [
     {
