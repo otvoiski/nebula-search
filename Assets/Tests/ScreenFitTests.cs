@@ -86,6 +86,21 @@ namespace Assets.Tests
             yield return Check("Build place", size);
         }
 
+        [UnityTest]
+        public IEnumerator InventoryFitsAllMaterials([Values("1137x533", "1920x1080")] string size)
+        {
+            var sides = size.Split('x').Select(int.Parse).ToArray();
+            _screen = new RenderTexture(sides[0], sides[1], 24);
+            foreach (var camera in Camera.allCameras)
+                camera.targetTexture = _screen;
+
+            foreach (Assets.Data.Enum.Material material in System.Enum.GetValues(typeof(Assets.Data.Enum.Material)))
+                GameHandler.Inventory.Add(material, 1000);
+
+            _viewHandler.GetComponent<ViewHandler>().ToggleInventory();
+            yield return Check("Inventory full", size);
+        }
+
         private IEnumerator OpenMachine()
         {
             // The screen finds the machine under the mouse, that a test doesn't control
