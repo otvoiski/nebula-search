@@ -110,6 +110,10 @@ namespace Assets.Tests
             BuildLine("Item Tube", 1, 3, 20);
             var crusher = Build("Crusher", 4, 20);
             GiveEnergy(drill, crusher);
+            yield return null;
+
+            // It starts with the ore of the closest deposit
+            drill.SetRecipe(drill.Type.GetRecipes().FindIndex(x => x.Outputs[0].Material == Material.Stone));
 
             yield return WaitUntil(() => crusher.GetStored(Material.Sand) > 0, 60);
 
