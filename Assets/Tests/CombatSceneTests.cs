@@ -307,7 +307,7 @@ namespace Assets.Tests
             yield return Wait(1);
 
             Assert.IsTrue(EnemyService.All.Any(x => x.Type.IsNest && x.Den == nest.Position));
-            WorldService.Instance.MovePlayer(nest.Position + new Vector3(2.4f, 0, 2.4f));
+            WorldService.Instance.MovePlayer(nest.Position + new Vector3(2.4f, 0, -.6f));
             yield return Wait(1.5f);
             Save("7 nest");
 
