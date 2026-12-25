@@ -84,6 +84,24 @@ namespace Assets.Tests
         }
 
         [UnityTest]
+        public IEnumerator GeneratorLightNeedsCoal()
+        {
+            var generator = GetItemAt(GeneratorPosition);
+            var lights = generator.GetComponentInChildren<StatusLightService>();
+            Assert.IsFalse(lights.IsOn);
+
+            Time.timeScale = GameSpeed;
+            yield return new WaitForSeconds(5);
+            Assert.IsTrue(lights.IsOn);
+
+            generator.Amount = 0;
+            generator.ProcessTime = 0;
+            generator.Buffer = 0;
+            yield return new WaitForSeconds(5);
+            Assert.IsFalse(lights.IsOn);
+        }
+
+        [UnityTest]
         public IEnumerator WiresReachOnlyTheirNeighbors()
         {
             yield return new WaitForSeconds(1);
