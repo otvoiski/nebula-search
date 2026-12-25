@@ -498,13 +498,14 @@ namespace Assets.Tests
         }
 
         [UnityTest]
-        public IEnumerator WindowsShowOneMessageAtATime()
+        public IEnumerator OnlyTheNewestMessagesAreShown()
         {
             var toasts = _viewHandler.GetComponent<ViewHandler>().MainScreen.Toast;
             var map = _viewHandler.GetComponentInChildren<MapScreen>();
             map.Open();
             Toast.ShowToast(ToastType.Info, "First", "");
             Toast.ShowToast(ToastType.Info, "Second", "");
+            Toast.ShowToast(ToastType.Info, "Third", "");
             yield return null;
             Assert.AreEqual(1, toasts.Cast<Transform>().Count(x => x.gameObject.activeSelf));
 
