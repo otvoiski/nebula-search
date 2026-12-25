@@ -1,0 +1,23 @@
+﻿[General]
+Exception = Exception
+
+[Generator]
+Generator = Generator
+
+[Machine]
+Machine = Machine
+MachineUse = Energy use
+Buffer = Energy storage
+Timer = Processing time
+
+[BuildScreen]
+BuildMode = Build mode
+CannotConstructTitle = Construction failed!
+CannotConstruct = You can't build here!
+NotAvailable = This item isn't available yet.
+MissingResources = Missing resources in the inventory.
+
+[Inventory]
+Title = Inventory
+Empty = Inventory is empty
+MissingFuel = Missing fuel in the inventory.

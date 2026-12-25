@@ -13,3 +13,10 @@ PowerConsume = Uso de energia
 BuildMode = Modo de construção
 CannotConstructTitle = Falha ao construir!
 CannotConstruct = Você não pode construir aqui!
+NotAvailable = Este item ainda não está disponível.
+MissingResources = Faltam recursos no inventário.
+
+[Inventory]
+Title = Inventário
+Empty = Inventário vazio
+MissingFuel = Falta combustível no inventário.

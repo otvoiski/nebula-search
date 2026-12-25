@@ -3,6 +3,7 @@ using Assets.Data.Model;
 using Assets.Data.Util;
 using Assets.Data.Util.Toast;
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,6 +22,7 @@ namespace Assets.Data.Service
         private GameObject _listItem;
         private GameObject _resourceItem;
         private GameObject _itemToConstruct;
+        private MachineModel _machineToConstruct;
         private Transform _gameHandler;
         private Transform _map;
 
@@ -75,7 +77,7 @@ namespace Assets.Data.Service
                                 var i = Instantiate(_menuItem, _menu);
                                 i.transform.GetComponent<Button>().onClick.AddListener(delegate { OpenList(item.Key); }); // Item
                                 i.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/{item.Key}"); // Image
-                                i.transform.Find("Text").GetComponent<TMP_Text>().text = item.Key + "s"; // Text
+                                i.transform.Find("Text").GetComponent<TMP_Text>().text = item.Key; // Text
                             }
 
                             break;
@@ -158,7 +160,7 @@ namespace Assets.Data.Service
                     var i = Instantiate(_resourceItem, resources);
 
                     //i.transform.Find("Image") .GetComponent<Image>().sprite; // Get Icon from Material
-                    i.transform.Find("Text").GetComponent<TMP_Text>().text = resource.Amount.ToString();
+                    i.transform.Find("Text").GetComponent<TMP_Text>().text = $"{resource.Material}\n{GameHandler.Inventory.GetAmount(resource.Material)}/{resource.Amount}";
                 }
 
                 // Set the description info menu
@@ -171,14 +173,16 @@ namespace Assets.Data.Service
 
                 // BOT
                 // Info/Bot/Buttons/Build/Button
-                _info
+                var build = _info
                     .Find("Bot")
                     .Find("Buttons")
                     .Find("Build")
                     .Find("Button")
-                    .GetComponent<Button>()
-                    .onClick
-                    .AddListener(delegate { ReadyToConstruct(machine); });
+                    .GetComponent<Button>();
+
+                // Forget the items opened before this one
+                build.onClick.RemoveAllListeners();
+                build.onClick.AddListener(delegate { ReadyToConstruct(machine); });
 
                 // Show screen
                 _info.gameObject.SetActive(true);
@@ -193,6 +197,15 @@ namespace Assets.Data.Service
         {
             try
             {
+                if (machine.Prefab == null)
+                {
+                    Toast.ShowToast(
+                        ToastType.Warning,
+                        Locale.Translate["BuildScreen"]["CannotConstructTitle"],
+                        Locale.Translate["BuildScreen"]["NotAvailable"]);
+                    return;
+                }
+
                 Utilities.ResetChildTransform(_gameHandler);
 
                 // set menu off
@@ -204,9 +217,15 @@ namespace Assets.Data.Service
 
                 // instance item
                 _itemToConstruct = Instantiate(machine.Prefab, _gameHandler);
-                _itemToConstruct
-                    .AddComponent<MachineService>()
-                    .Type = machine;
+                _machineToConstruct = machine;
+
+                var service = _itemToConstruct.GetComponent<MachineService>();
+                if (service == null)
+                    service = _itemToConstruct.AddComponent<MachineService>();
+                service.Type = machine;
+
+                // It's only a preview until the player constructs it
+                SetWorking(_itemToConstruct, false);
             }
             catch (Exception e)
             {
@@ -226,9 +245,19 @@ namespace Assets.Data.Service
                         ToastType.Error,
                         Locale.Translate["BuildScreen"]["CannotConstructTitle"],
                         Locale.Translate["BuildScreen"]["CannotConstruct"]);
+                    return;
                 }
 
-                Debug.Log("Construct");
+                if (!GameHandler.Inventory.TryConsume(_machineToConstruct.ResourcesToBuild))
+                {
+                    Toast.ShowToast(
+                        ToastType.Error,
+                        Locale.Translate["BuildScreen"]["CannotConstructTitle"],
+                        Locale.Translate["BuildScreen"]["MissingResources"]);
+                    return;
+                }
+
+                SetWorking(_itemToConstruct, true);
                 _itemToConstruct.transform.parent = _map;
 
                 _menu.gameObject.SetActive(true);
@@ -246,35 +275,33 @@ namespace Assets.Data.Service
             }
         }
 
-        private static bool CanConstruct()
+        /// <summary>
+        /// Turn on or off the machine and its colliders
+        /// </summary>
+        private static void SetWorking(GameObject item, bool isWorking)
         {
-            try
-            {
-                var mouse = Utilities.GetGameObjectFromMousePosition();
+            item.GetComponent<MachineService>().enabled = isWorking;
+            foreach (var itemCollider in item.GetComponentsInChildren<Collider>())
+                itemCollider.enabled = isWorking;
+        }
 
-                // Check if exist item on position mouse;
-                if (mouse.name.Contains("default"))
-                {
-                    Debug.Log("Can construct");
-                }
-                else
-                {
-                    Debug.Log(mouse.name);
-                    Debug.Log("Can't construct");
-                }
-                return false;
-            }
-            catch (Exception e)
-            {
-                Toast.Exception(e);
-                return false;
-            }
+        /// <summary>
+        /// Check if there is no other item on the same place
+        /// </summary>
+        private bool CanConstruct()
+        {
+            return !Physics
+                .OverlapBox(_itemToConstruct.transform.position + Vector3.up * .5f, Vector3.one * .4f)
+                .Any(x => x.GetComponentInParent<MachineService>() != null);
         }
 
         private void CloseBuildScreen()
         {
             try
             {
+                // Escape is shared with other screens, don't release IsOpen for them
+                if (!_build.gameObject.activeSelf) return;
+
                 _build.gameObject.SetActive(false);
                 _menu.gameObject.SetActive(false);
                 _list.gameObject.SetActive(false);

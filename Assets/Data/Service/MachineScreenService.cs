@@ -1,4 +1,7 @@
-﻿using Assets.Data.Util;
+﻿using Assets.Data.Enum;
+using Assets.Data.Util;
+using Assets.Data.Util.Toast;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +15,8 @@ namespace Assets.Data.Service
         private InputMaster _input;
         private Transform _panel;
         private MachineService _machine;
+        private Button _fuelButton;
+        private Text _fuelText;
 
         private void OnEnable()
         {
@@ -35,6 +40,37 @@ namespace Assets.Data.Service
 
             // Map Button
             _panel.Find("Buttons").Find("Close").GetComponentInChildren<Button>().onClick.AddListener(CloseScreen);
+
+            CreateFuelButton();
+        }
+
+        /// <summary>
+        /// Button to move fuel from the inventory to the generator
+        /// </summary>
+        private void CreateFuelButton()
+        {
+            var fuel = new GameObject("Fuel", typeof(RectTransform), typeof(Image), typeof(Button));
+            fuel.transform.SetParent(_panel, false);
+
+            var rect = fuel.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(280, 50);
+            rect.anchoredPosition = new Vector2(0, -80);
+            fuel.GetComponent<Image>().color = new Color(0, 0, 0, .6f);
+
+            _fuelButton = fuel.GetComponent<Button>();
+            _fuelButton.onClick.AddListener(InsertFuel);
+            _fuelText = Utilities.CreateText(fuel.transform, 18);
+        }
+
+        private void InsertFuel()
+        {
+            if (GameHandler.Inventory.TryConsume(_machine.Type.Inputs))
+                _machine.Amount++;
+            else
+                Toast.ShowToast(
+                    ToastType.Error,
+                    Locale.Translate["Inventory"]["Title"],
+                    Locale.Translate["Inventory"]["MissingFuel"]);
         }
 
         private void Update()
@@ -71,6 +107,12 @@ namespace Assets.Data.Service
             _panel.Find("Information").Find("ProcessTime").GetComponentInChildren<TextMeshProUGUI>()
                 .text = $"{machine.ProcessTime}/{machine.Type.MaxProcessTime}";
 
+            // Fuel
+            var isGenerator = machine.Type.Category == CategoryItemEnum.Generator && machine.Type.Inputs.Any();
+            _fuelButton.gameObject.SetActive(isGenerator);
+            if (isGenerator)
+                _fuelText.text = $"{machine.Type.Inputs[0].Material}: {machine.Amount}   [+1]";
+
             // Process Sliders
             var energy = _panel.Find("Process").Find("Energy").GetComponentInChildren<Slider>();
             energy.maxValue = machine.Type.MaxBuffer;
@@ -84,8 +126,11 @@ namespace Assets.Data.Service
         private void OpenScreen()
         {
             // Get Component in parent, because the collider is in the child.
-            var machine = Utilities.GetGameObjectFromMousePosition()
-                .GetComponentInParent<MachineService>();
+            var target = Utilities.GetGameObjectFromMousePosition();
+            var machine = target == null ? null : target.GetComponentInParent<MachineService>();
+
+            // Pipes don't have a screen
+            if (machine != null && machine.Type.Category != CategoryItemEnum.Generator && machine.Type.Category != CategoryItemEnum.Machine) return;
 
             if (!_panel.gameObject.activeSelf && !ViewHandler.IsOpen && machine != null)
             {
