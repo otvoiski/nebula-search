@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Assets.Data.Util;
+using Assets.Data.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,6 +37,7 @@ namespace Assets.Data.Combat
         private Text _ammoText;
         private Text _waveText;
         private Text _waveHint;
+        private PixelBar _alertBar;
         private RectTransform _boss;
         private Text _bossName;
         private PixelBar _bossBar;
@@ -138,6 +140,8 @@ namespace Assets.Data.Combat
             _waveHint = PixelUi.AddShadow(PixelUi.CreateText(_screen, "WaveHint", alignment: TextAnchor.MiddleCenter));
             PixelUi.Anchor(_waveHint, top, new Vector2(0, -102), new Vector2(220, 20));
 
+            _alertBar = PixelUi.Anchor(PixelBar.Create(_screen, "AlertBar", "BarRed"), top, new Vector2(0, -102), new Vector2(208, PixelBar.Height));
+
             _boss = PixelUi.Create(_screen, "Boss");
             PixelUi.Anchor(_boss, top, new Vector2(0, -134), new Vector2(328, 44));
             _bossName = PixelUi.AddShadow(PixelUi.CreateText(_boss, "Name", alignment: TextAnchor.MiddleCenter));
@@ -235,9 +239,32 @@ namespace Assets.Data.Combat
         private void ShowWave()
         {
             var waves = WaveService.Instance;
-            if (waves == null) return;
+            var alert = AlertService.Instance;
+            var ship = ShipService.Instance;
+            if (waves == null || alert == null) return;
 
             var locale = Locale.Translate["Combat"];
+            var texts = Locale.Translate["Alert"];
+            var isQuiet = ship.State == ShipState.Landed && !waves.IsFighting && !alert.IsComing;
+            _alertBar.gameObject.SetActive(isQuiet);
+            _waveHint.gameObject.SetActive(!isQuiet);
+            _waveText.color = isQuiet || ship.IsInOrbit ? PixelUi.TitleColor : PixelUi.BadColor;
+
+            // The engines matter more than the horde
+            if (ship.State == ShipState.Launching)
+            {
+                _waveText.text = ship.IsWaiting ? texts["Ready"] : $"{texts["Engines"]} {Mathf.CeilToInt((1 - ship.Engine) * ShipService.WarmTime)}";
+                _waveHint.text = ship.IsWaiting ? texts["GoBack"] : waves.IsFighting ? $"{locale["Enemies"]}: {waves.Left}" : texts["HoldOn"];
+                return;
+            }
+
+            if (!ship.IsOnGround)
+            {
+                _waveText.text = texts[ship.IsInOrbit ? "Orbit" : "Flying"];
+                _waveHint.text = ship.IsInOrbit ? texts["OrbitHint"] : "";
+                return;
+            }
+
             if (waves.IsFighting)
             {
                 _waveText.text = $"{locale["Wave"]} {waves.Wave}";
@@ -245,9 +272,16 @@ namespace Assets.Data.Combat
                 return;
             }
 
-            var seconds = Mathf.CeilToInt(waves.Timer);
-            _waveText.text = $"{seconds / 60}:{seconds % 60:00}";
-            _waveHint.text = $"{locale["NextWave"]}   (N)";
+            if (alert.IsComing)
+            {
+                var seconds = Mathf.CeilToInt(alert.Timer);
+                _waveText.text = $"{seconds / 60}:{seconds % 60:00}";
+                _waveHint.text = string.Format(texts["From"], texts[$"Side{alert.Compass}"]);
+                return;
+            }
+
+            _waveText.text = $"{texts["Title"]} {Mathf.FloorToInt(alert.Level * 100)}%";
+            _alertBar.Show(alert.Level, 1);
         }
 
         private void ShowBoss()
@@ -290,6 +324,15 @@ namespace Assets.Data.Combat
         private bool GetArrowTarget(out Vector2 side)
         {
             side = Vector2.zero;
+
+            // Before they arrive only the radar sees them
+            var alert = AlertService.Instance;
+            if (alert != null && alert.IsComing && Camera.main != null)
+            {
+                var from = Camera.main.WorldToViewportPoint(_player.transform.position + alert.Side * 20);
+                side = new Vector2((from.x - .5f) * _screen.rect.width, (from.y - .5f) * _screen.rect.height).normalized;
+                return true;
+            }
 
             // The ones that live on the map aren't coming
             var coming = EnemyService.All.Where(x => x.Den == null).ToList();

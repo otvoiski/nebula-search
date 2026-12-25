@@ -12,7 +12,8 @@ namespace Assets.Data.World
         Crate,
         Beacon,
         Log,
-        Monolith
+        Monolith,
+        ShipConsole
     }
 
     public enum PointKind

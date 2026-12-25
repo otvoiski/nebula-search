@@ -51,7 +51,7 @@ namespace Assets.Data.Combat
             _white = GetColors("flash");
 
             _sparks = new GrainCloud(transform, "Sparks", CombatArt.GetCube("flash"), 500);
-            _puffs = new GrainCloud(transform, "Puffs", CreateBall(), 260);
+            _puffs = new GrainCloud(transform, "Puffs", CreateBall(), 420);
 
             CombatService.Exploded += OnExploded;
         }

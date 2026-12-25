@@ -19,6 +19,8 @@ Health = Vida
 PowerAttack = Energia por ataque
 
 [BuildScreen]
+OnlyOnDeck = Só dá para construir no convés da nave. Fora dela: brocas, cabos, tubos e minas.
+TurretLimit = A nave só tem espaço para 4 torres.
 Subtitle = Escolha o que construir
 BuildMode = Modo de construção
 CannotConstructTitle = Falha ao construir!
@@ -51,6 +53,8 @@ Map = Mapa
 Objectives = Missões
 
 [World]
+UseShipConsole = Comandar a nave
+UseShipConsoleText = Combustível, casco e decolagem
 CannotUse = Não dá para usar
 Needs = Falta:
 NeedsLevel = Nível {0} para {1}
@@ -76,6 +80,57 @@ UseMonolithText = 20 cristais, 20 titânios, 10 urânios
 Safe = Lugar seguro
 Danger = Perigo {0} de 5
 Day = Dia {0}
+
+[Alert]
+Title = ALERTA
+Detected = HORDA NO RADAR
+DetectedText = Ela vem do {0}. Prepare-se ou decole!
+From = Horda vindo do {0}
+Side0 = norte
+Side1 = nordeste
+Side2 = leste
+Side3 = sudeste
+Side4 = sul
+Side5 = sudoeste
+Side6 = oeste
+Side7 = noroeste
+Engines = MOTORES
+HoldOn = Aguente até decolar
+Ready = PRONTA!
+GoBack = Volte para a nave!
+Orbit = EM ÓRBITA
+OrbitHint = Escolha no painel onde pousar
+Flying = VOANDO
+
+[Ship]
+Title = Nave
+Subtitle = Painel de controle
+ChooseSite = Escolha onde pousar
+OrbitName = Em órbita
+Hull = Casco
+Repair = Reparar: {0}
+Fuel = Combustível
+Refuel = Abastecer
+Fuels = Queima carvão, madeira, gelo, sucata, biomassa, enxofre, cristal ou urânio
+Alert = Alerta
+Turrets = Torres no convés: {0} de {1}
+Danger = Perigo {0}
+Land = Pousar
+Launch = Ligar motores
+StopEngines = Desligar motores
+LaunchTitle = Decolagem
+LaunchHelp = Gasta 40 de combustível. Os motores levam 40 segundos para aquecer, e o barulho chama uma horda. Fique no convés: a nave só sai com você. O que foi construído fora dela volta para o inventário.
+NeedsFuel = Falta combustível: são 40 para decolar.
+NeedsRepair = O reator quebrou. Repare a nave primeiro.
+Launching = MOTORES LIGADOS
+LaunchingText = Eles ouviram! Defenda a nave até decolar
+TakeOff = DECOLANDO!
+TakeOffText = Segure-se
+Orbit = EM ÓRBITA
+OrbitText = Aqui ninguém ataca. Construa e escolha onde pousar
+Broken = REATOR QUEBRADO
+BrokenText = Repare a nave no painel para poder decolar
+Collected = Itens de fora da nave recolhidos: {0}
 
 [Region]
 Crater = Cratera Aurora
@@ -123,7 +178,7 @@ Subtitle = O norte fica em cima
 Beacons = Viajar para
 Seen = {0}% explorado
 Travel = Escolha uma antena ligada para viajar.
-TravelFar = Para viajar, vá até a base ou a uma antena ligada.
+TravelFar = Para viajar, vá até a nave ou a uma antena ligada.
 Arrived = Você chegou
 
 [Objective]

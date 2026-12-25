@@ -17,6 +17,7 @@ namespace Assets.Data.World
         private const float ListLeft = Side + MapSize + 14;
         private const float ListWidth = 226;
         private const float TravelDistance = 7;
+        private const float ShipDistance = 14;
 
         private readonly List<(Button Button, Text Text, WorldObject Beacon)> _buttons = new List<(Button, Text, WorldObject)>();
         private MapView _map;
@@ -38,7 +39,7 @@ namespace Assets.Data.World
 
             AddText(Window, "Beacons", locale["Beacons"], PixelUi.SubtitleColor, ListLeft, Top, ListWidth, 20);
 
-            // The base is always there
+            // The ship is always there
             AddDestination(null, 0);
             var beacons = WorldService.Instance.Map.Beacons.ToList();
             for (var i = 0; i < beacons.Count; i++) AddDestination(beacons[i], i + 1);
@@ -50,7 +51,7 @@ namespace Assets.Data.World
         private void AddDestination(WorldObject beacon, int index)
         {
             var region = beacon == null ? Region.Crater : WorldService.Instance.GetRegion(beacon.Position);
-            var button = AddButton(Window, $"Travel {region}", Locale.Translate["Region"][$"{region}"], ListLeft, Top + 26 + index * 36, ListWidth, 32);
+            var button = AddButton(Window, $"Travel {region}", beacon == null ? Locale.Translate["Ship"]["Title"] : Locale.Translate["Region"][$"{region}"], ListLeft, Top + 26 + index * 36, ListWidth, 32);
             button.onClick.AddListener(() => Travel(beacon));
             _buttons.Add((button, button.GetComponentInChildren<Text>(), beacon));
         }
@@ -72,13 +73,14 @@ namespace Assets.Data.World
         }
 
         /// <summary>
-        /// The travel starts on the base or close to a beacon that is on
+        /// The travel starts on the ship or close to a beacon that is on
         /// </summary>
         public static bool CanTravel()
         {
             var world = WorldService.Instance;
             if (world.Player == null) return false;
-            return world.Region == Region.Crater ||
+            if (!ShipService.Instance.IsOnGround) return false;
+            return Vector3.Distance(ShipService.Instance.Center, world.Player.position) < ShipDistance ||
                 world.Map.Beacons.Any(x => x.IsUsed && Vector3.Distance(x.Position, world.Player.position) < TravelDistance);
         }
 

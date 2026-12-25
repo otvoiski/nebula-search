@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Data.Combat;
 using Assets.Data.Util;
 using UnityEngine;
 using UnityEngine.UI;
@@ -63,6 +64,13 @@ namespace Assets.Data.World
 
             var supply = WorldEventService.Instance.Supply;
             if (supply != null && !supply.IsUsed) AddMark("MapSupply", supply.Position, center);
+
+            var ship = ShipService.Instance;
+            if (!ship.IsInOrbit) AddMark("MapShip", ship.Center, center);
+
+            // On the border, because the radar only knows the side
+            var alert = AlertService.Instance;
+            if (alert != null && alert.IsComing) AddMark("MapHorde", center + alert.Side * (_range * .42f), center);
 
             for (var i = _used; i < _marks.Count; i++) _marks[i].gameObject.SetActive(false);
 

@@ -26,7 +26,8 @@ namespace Assets.Data.World
             ["OreBiomass"] = .45f, ["OreScrap"] = .55f, ["OreSteel"] = .5f, ["OreEletronicParts"] = .4f,
             ["Crate"] = .4f, ["Beacon"] = .6f, ["Monolith"] = 1f, ["BlackBox"] = .25f,
             ["ShipNose"] = 1.3f, ["ShipBody"] = 1.4f, ["ShipTail"] = 1.4f, ["ShipWing"] = .9f, ["DropPod"] = .8f,
-            ["RuinWall"] = .55f, ["RuinPillar"] = .3f, ["Tent"] = .8f, ["Meteor"] = .9f, ["Skull"] = 1f, ["Rib"] = .3f, ["Nest"] = 1.2f
+            ["RuinWall"] = .55f, ["RuinPillar"] = .3f, ["Tent"] = .8f, ["Meteor"] = .9f, ["Skull"] = 1f, ["Rib"] = .3f, ["Nest"] = 1.2f,
+            ["ShipConsole"] = .5f
         };
 
         private static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();

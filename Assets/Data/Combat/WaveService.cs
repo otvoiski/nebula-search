@@ -10,12 +10,10 @@ using Random = UnityEngine.Random;
 namespace Assets.Data.Combat
 {
     /// <summary>
-    /// Attacks to the base, each one stronger. Between them there is time to build
+    /// Hordes that attack the player and the ship. The AlertService decides when they come
     /// </summary>
     public class WaveService : MonoBehaviour
     {
-        public const float FirstDelay = 90f;
-        public const float Delay = 150f;
         public const int BossWave = 5;
 
         private const int MaxAlive = 42;
@@ -42,17 +40,12 @@ namespace Assets.Data.Combat
         /// </summary>
         public int Wave { get; private set; }
 
-        /// <summary>
-        /// Seconds until the next one
-        /// </summary>
-        public float Timer { get; private set; } = FirstDelay;
-
         public bool IsFighting { get; private set; }
 
         public int Left => _waiting.Count + _alive.Count;
 
         /// <summary>
-        /// Stops the clock of the next wave
+        /// The alert doesn't grow, so no wave comes alone
         /// </summary>
         public bool IsPaused { get; set; }
 
@@ -74,34 +67,33 @@ namespace Assets.Data.Combat
 
         private void Update()
         {
-            if (IsFighting)
-            {
-                Spawn();
-                return;
-            }
-
-            if (!ViewHandler.IsOpen && Input.GetKeyDown(KeyCode.N)) StartWave(Wave + 1);
-            else if (!IsPaused)
-            {
-                Timer -= Time.deltaTime;
-                if (Timer <= 0) StartWave(Wave + 1);
-            }
+            if (IsFighting) Spawn();
         }
 
         /// <summary>
         /// Continue a saved game: the next one is after this wave
         /// </summary>
-        public void Restore(int wave, float timer = Delay)
+        public void Restore(int wave)
         {
             Wave = wave;
-            Timer = timer;
+            Stop();
+        }
+
+        /// <summary>
+        /// The player left, so nobody else comes
+        /// </summary>
+        public void Stop()
+        {
             IsFighting = false;
             CombatCamera.IsFighting = false;
             _waiting.Clear();
             _alive.Clear();
         }
 
-        public void StartWave(int wave)
+        /// <summary>
+        /// The first side is where the radar saw them
+        /// </summary>
+        public void StartWave(int wave, float? side = null)
         {
             Wave = wave;
             IsFighting = true;
@@ -111,6 +103,7 @@ namespace Assets.Data.Combat
 
             // They come from one side at the start, and later from everywhere
             _sides = Enumerable.Range(0, Mathf.Clamp(1 + wave / 3, 1, 4)).Select(_ => Random.value * 360).ToArray();
+            if (side != null) _sides[0] = side.Value;
 
             _attacked = FindFarBase();
             CombatCamera.IsFighting = _attacked == null;
@@ -211,7 +204,6 @@ namespace Assets.Data.Combat
         private void Finish()
         {
             IsFighting = false;
-            Timer = Delay;
             CombatCamera.IsFighting = false;
 
             GiveReward();

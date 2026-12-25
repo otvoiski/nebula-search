@@ -6,6 +6,7 @@ Shader "Nebula Search/Pixel Art"
         [HideInInspector] _MainTex ("Image", 2D) = "white" {}
         _Outline ("Outline", Color) = (0.04, 0.035, 0.07, 1)
         _OutlineDepth ("Outline depth", Float) = 0.07
+        _OutlineFar ("Outline far", Float) = 24
         _EdgeNormal ("Edge normal", Range(0, 1)) = 0.55
         _EdgeShade ("Edge shade", Range(0, 1)) = 0.55
         _Tones ("Tones", Float) = 10
@@ -35,7 +36,7 @@ Shader "Nebula Search/Pixel Art"
             float4 _DepthRange; // near, far, 1 when the camera is orthographic
 
             fixed4 _Outline;
-            float _OutlineDepth, _EdgeNormal, _EdgeShade, _Tones, _DarkLimit, _Saturation, _Vignette;
+            float _OutlineDepth, _OutlineFar, _EdgeNormal, _EdgeShade, _Tones, _DarkLimit, _Saturation, _Vignette;
 
             // Position on the image of one point inside of the big pixel
             float2 cell_uv(float2 cell)
@@ -75,7 +76,8 @@ Shader "Nebula Search/Pixel Art"
                 float depth = get_depth(uv);
                 float3 normal = get_normal(uv);
 
-                // Something closer beside this pixel is an outline, a corner of the same object is only darker
+                // Something closer beside this pixel is an outline, a corner of the same object is only darker.
+                // What is very far, as the planet below the ship, has no outline
                 float outline = 0;
                 float edge = 0;
                 const float2 sides[4] = { float2(0, 1), float2(0, -1), float2(1, 0), float2(-1, 0) };
@@ -83,7 +85,7 @@ Shader "Nebula Search/Pixel Art"
                 {
                     float2 other = cell_uv(cell + sides[side]);
                     float other_depth = get_depth(other);
-                    outline = max(outline, step(_OutlineDepth, depth - other_depth));
+                    outline = max(outline, step(_OutlineDepth, depth - other_depth) * step(other_depth, _OutlineFar));
                     edge = max(edge, step(dot(normal, get_normal(other)), _EdgeNormal) * step(other_depth, depth));
                 }
 

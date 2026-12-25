@@ -29,6 +29,9 @@ namespace Assets.Data.Combat
             public List<SavedWeapon> Weapons;
             public int Wave;
             public float Timer;
+            public float Alert;
+            public int Hordes;
+            public bool HasAlert;
             public List<RoamService.SavedPlace> Places;
         }
 
@@ -56,6 +59,7 @@ namespace Assets.Data.Combat
         {
             var player = PlayerCombatService.Instance;
             var waves = WaveService.Instance;
+            var alert = AlertService.Instance;
             return JsonUtility.ToJson(new Saved
             {
                 Health = player.Health.IsDead ? 1 : player.Health.Current / player.Health.Max,
@@ -64,7 +68,10 @@ namespace Assets.Data.Combat
 
                 // A wave that wasn't over starts again
                 Wave = waves.IsFighting ? waves.Wave - 1 : waves.Wave,
-                Timer = waves.IsFighting ? WaveService.FirstDelay : waves.Timer,
+                Timer = waves.IsFighting ? AlertService.FirstWarning : alert.IsComing ? alert.Timer : 0,
+                Alert = alert.Level,
+                Hordes = alert.Hordes,
+                HasAlert = true,
                 Places = RoamService.Instance.Save()
             });
         }
@@ -76,7 +83,11 @@ namespace Assets.Data.Combat
 
             foreach (var enemy in EnemyService.All.ToList()) Object.Destroy(enemy.gameObject);
             RoamService.Instance.Load(saved.Places);
-            WaveService.Instance.Restore(saved.Wave, saved.Timer);
+            WaveService.Instance.Restore(saved.Wave);
+
+            // Before the ship, the timer was the clock of the waves
+            if (saved.HasAlert) AlertService.Instance.Restore(saved.Alert, saved.Hordes, saved.Timer);
+            else AlertService.Instance.Reset();
 
             player.Restore(saved.Health);
             player.Weapon.Clear();

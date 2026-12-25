@@ -735,6 +735,106 @@ def drop_pod():
     return item
 
 
+# Ship of the player. The center of the deck is the origin, the nose goes to -x, and the floor is y = 0
+
+DECK_X, DECK_Z = 6.5, 4.5
+
+
+@model
+def deck():
+    """One plate for each cell where the player can build"""
+    item = Model("Deck")
+    item.box("metal", (0, -.03, 0), (DECK_X * 2 + .7, .07, DECK_Z * 2 + .7), 0)
+
+    # Only seen when it flies
+    item.box("hull_dark", (0, -.45, 0), (DECK_X * 2 + .3, .8, DECK_Z * 2 + .3), 0)
+    item.box("metal", (0, -1.05, 0), (DECK_X * 2 - 2, .5, DECK_Z * 2 - 2), 0)
+    for x in range(-6, 7):
+        for z in range(-4, 5):
+            item.box("rock_dark" if (x + z) % 2 else "cliff_top", (x, .012, z), (.95, .03, .95), 0)
+
+    # The border is low, and open on the ramps
+    for side in (-1, 1):
+        z = side * (DECK_Z + .2)
+        for x, size in ((-5.35, 2.7), (0, 4), (5.35, 2.7)):
+            item.box("hull", (x, .06, z), (size, .2, .3), 0)
+            item.box("stripe", (x, .17, z), (size - .4, .03, .12), 0)
+        for x in (-3, 3):
+            item.box("yellow", (x, .015, z), (1.9, .04, .4), 0)
+            for i in (-.6, 0, .6):
+                item.box("black", (x + i, .02, z), (.22, .045, .42), 0)
+            item.box("metal", (x, -.02, side * (DECK_Z + .7)), (1.9, .08, 1.1), 0, (side * 3, 0, 0))
+        for x in (-6.6, -2, 2, 6.6):
+            item.box("metal", (x, .12, z), (.34, .32, .36), 0)
+            item.box("green_light" if side > 0 else "red_light", (x, .31, z), (.18, .1, .18), 0)
+    return item
+
+
+@model
+def cockpit():
+    item = Model("Cockpit")
+    for x, width, height in ((-6.95, 9.6, .5), (-7.75, 8.2, .62), (-8.55, 6.4, .62), (-9.3, 4.4, .5), (-9.95, 2.4, .34)):
+        item.box("hull", (x, height / 2 - .1, 0), (.86, height, width), 0)
+        item.box("hull_dark", (x, -.5, 0), (.84, .9, width - .3), 0)
+        for side in (-1, 1):
+            item.box("stripe", (x, height - .08, side * (width / 2 - .35)), (.87, .06, .3), 0)
+    item.box("metal", (-7.9, .62, 0), (2.0, .3, 3.0), 0)
+    item.box("window", (-8.1, .74, 0), (1.5, .34, 2.4), 0)
+    item.box("window", (-9.0, .56, 0), (.7, .22, 1.9), 0, (0, 0, 18))
+    for z in (-.8, 0, .8):
+        item.box("hull", (-8.1, .78, z), (1.56, .32, .1), 0)
+    for side in (-1, 1):
+        item.cylinder("metal", (-7.4, .75, side * 3.1), .3, .5, sides=8)
+        item.box("orange", (-7.4, 1.0, side * 3.1), (.24, .1, .24), 0)
+        item.box("green_light" if side > 0 else "red_light", (-9.3, .46, side * 1.9), (.2, .1, .2), 0)
+    return item
+
+
+@model
+def thrusters():
+    item = Model("Thrusters")
+    item.box("hull_dark", (7.2, -.1, 0), (1.1, 1.0, 9.6), 0)
+    item.box("metal", (7.2, .42, 0), (.7, .08, 9.0), 0)
+    for side in (-1, 1):
+        z = side * 3.05
+        item.cylinder("hull", (7.9, .35, z), .85, 1.9, SIDE, sides=10)
+        item.cylinder("stripe", (7.7, .35, z), .88, .3, SIDE, sides=10)
+        item.cylinder("metal", (9.05, .35, z), .8, .6, SIDE, sides=10)
+        item.cylinder("black", (9.37, .35, z), .66, .04, SIDE, sides=10)
+        item.cylinder("orange", (9.4, .35, z), .42, .04, SIDE, sides=8)
+
+        # Fins
+        item.box("hull", (6.1, -.02, side * 5.8), (2.6, .14, 2.6), 0, (0, side * -14, 0))
+        item.box("stripe", (6.4, .07, side * 6.4), (.5, .05, 1.9), 0, (0, side * -14, 0))
+        item.box("metal", (6.7, .1, side * 7.05), (2.2, .3, .3), 0)
+        item.box("red_light", (7.7, .2, side * 7.05), (.16, .16, .16), 0)
+    return item
+
+
+@model
+def reactor():
+    """Heart of the ship, that the enemies want"""
+    item = Model("Reactor")
+    item.box("metal", (0, .15, 0), (2.0, .5, 2.4), 0)
+    item.cylinder("hull", (0, .5, 0), .85, .4, sides=10)
+    item.cylinder("window", (0, .74, 0), .62, .2, sides=10)
+    item.cylinder("nebula_light", (0, .86, 0), .3, .1, sides=8)
+    for x, z in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        item.box("orange", (x * .72, .55, z * .82), (.24, .5, .24), 0)
+    return item
+
+
+@model
+def ship_console():
+    item = Model("ShipConsole")
+    item.box("metal", (0, .2, 0), (.4, .4, .9), 0)
+    item.box("hull", (-.02, .48, 0), (.5, .2, 1.1), 0, (0, 0, -20))
+    item.box("window", (.02, .58, 0), (.4, .06, .8), 0, (0, 0, -20))
+    item.box("yellow", (.1, .6, .3), (.12, .08, .12), 0, (0, 0, -20))
+    item.box("red_light", (.1, .6, -.3), (.12, .08, .12), 0, (0, 0, -20))
+    return item
+
+
 @model
 def ruin_wall():
     item = Model("RuinWall")
@@ -839,7 +939,7 @@ CHIPS = {
     "Uranium": "uranium", "Sulfur": "sulfur", "Sand": "sand", "Diamond": "diamond", "NebulaCrystal": "nebula", "Biomass": "leaf", "Scrap": "rust", "Steel": "steel",
     "EletronicParts": "circuit",
 }
-AIR = {"Mote": ("rock_light", .035), "Snow": ("snow", .06), "Spore": ("spore", .055), "Ember": ("fire", .055), "Bubble": ("acid", .07), "Spark": ("nebula_light", .05)}
+AIR = {"Mote": ("rock_light", .035), "Snow": ("snow", .06), "Spore": ("spore", .055), "Ember": ("fire", .055), "Bubble": ("acid", .07), "Star": ("snow", .05), "Spark": ("nebula_light", .05)}
 
 
 def pieces():
@@ -851,6 +951,26 @@ def pieces():
         item = Model(name)
         item.box(color, (0, 0, 0), (size, size, size), 0)
         yield item
+
+
+@model
+def planet():
+    """World seen from the orbit, with a radius of 1"""
+    item = Model("Planet")
+    item.sphere("dust", (0, 0, 0), 1, sides=28)
+    random_ = dice("Planet")
+    for i in range(30):
+        height = random_.uniform(-.8, .8)
+        angle = random_.uniform(0, math.tau)
+        side = math.sqrt(1 - height * height)
+        radius = random_.uniform(.5, .85)
+        distance = 1.02 - radius
+        # Only the top of each sphere is out, as a flat stain
+        item.sphere(("dust_dark", "dust_light", "nebula_dark", "ash_light", "leaf_dark")[i % 5],
+                    (math.sin(angle) * side * distance, height * distance, math.cos(angle) * side * distance), radius, sides=24)
+    for side in (-1, 1):
+        item.sphere("snow", (0, side * .24, 0), .78, sides=24)
+    return item
 
 
 # Files

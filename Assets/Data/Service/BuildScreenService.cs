@@ -399,12 +399,15 @@ namespace Assets.Data.Service
             {
                 if (!ViewHandler.IsOpen || !_itemToConstruct) return;
 
-                if (!CanConstruct())
+                var reason = CanConstruct()
+                    ? ShipService.Instance.GetReasonToNotBuild(_machineToConstruct, _itemToConstruct.transform.position)
+                    : "CannotConstruct";
+                if (reason != null)
                 {
                     Toast.ShowToast(
                         ToastType.Error,
                         Locale.Translate["BuildScreen"]["CannotConstructTitle"],
-                        Locale.Translate["BuildScreen"]["CannotConstruct"]);
+                        Locale.Translate["BuildScreen"][reason]);
                     return;
                 }
 

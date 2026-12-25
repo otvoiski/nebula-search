@@ -73,6 +73,14 @@ namespace Assets.Data.Combat
             _stains.Upload();
         }
 
+        /// <summary>
+        /// The blood and the pieces stay on the ground when the ship goes up
+        /// </summary>
+        public static void SetDepth(float depth)
+        {
+            if (Instance != null) Instance.transform.localPosition = Vector3.down * depth;
+        }
+
         #region Blood
 
         /// <summary>
@@ -258,7 +266,7 @@ namespace Assets.Data.Combat
                 if (Random.value < delta * 26) Spray(position, piece.Velocity, 1, 1f, piece.Blood);
             }
 
-            var floor = CombatService.FloorHeight + piece.Radius;
+            var floor = CombatService.FloorHeight + transform.localPosition.y + piece.Radius;
             if (position.y < floor && piece.Velocity.y < 0)
             {
                 position.y = floor;

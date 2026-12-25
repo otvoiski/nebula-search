@@ -19,6 +19,8 @@ Health = Health
 PowerAttack = Energy for each attack
 
 [BuildScreen]
+OnlyOnDeck = You can only build on the deck of the ship. Outside: drills, wires, pipes and mines.
+TurretLimit = The ship only has space for 4 turrets.
 Subtitle = Choose what to build
 BuildMode = Build mode
 CannotConstructTitle = Construction failed!
@@ -51,6 +53,8 @@ Map = Map
 Objectives = Missions
 
 [World]
+UseShipConsole = Control the ship
+UseShipConsoleText = Fuel, hull and take off
 CannotUse = Can't use it
 Needs = Missing:
 NeedsLevel = Level {0} for {1}
@@ -76,6 +80,57 @@ UseMonolithText = 20 crystals, 20 titanium, 10 uranium
 Safe = Safe place
 Danger = Danger {0} of 5
 Day = Day {0}
+
+[Alert]
+Title = ALERT
+Detected = HORDE ON THE RADAR
+DetectedText = It comes from the {0}. Get ready or take off!
+From = Horde from the {0}
+Side0 = north
+Side1 = northeast
+Side2 = east
+Side3 = southeast
+Side4 = south
+Side5 = southwest
+Side6 = west
+Side7 = northwest
+Engines = ENGINES
+HoldOn = Hold on until take off
+Ready = READY!
+GoBack = Go back to the ship!
+Orbit = IN ORBIT
+OrbitHint = Choose on the console where to land
+Flying = FLYING
+
+[Ship]
+Title = Ship
+Subtitle = Control panel
+ChooseSite = Choose where to land
+OrbitName = In orbit
+Hull = Hull
+Repair = Repair: {0}
+Fuel = Fuel
+Refuel = Refuel
+Fuels = Burns coal, wood, ice, scrap, biomass, sulfur, crystal or uranium
+Alert = Alert
+Turrets = Turrets on the deck: {0} of {1}
+Danger = Danger {0}
+Land = Land
+Launch = Start engines
+StopEngines = Stop engines
+LaunchTitle = Take off
+LaunchHelp = It takes 40 of fuel. The engines need 40 seconds to warm up, and the noise calls a horde. Stay on the deck: the ship only leaves with you. What was built outside goes back to the inventory.
+NeedsFuel = Not enough fuel: it takes 40 to take off.
+NeedsRepair = The reactor is broken. Repair the ship first.
+Launching = ENGINES ON
+LaunchingText = They heard it! Defend the ship until take off
+TakeOff = TAKING OFF!
+TakeOffText = Hold tight
+Orbit = IN ORBIT
+OrbitText = Nobody attacks here. Build and choose where to land
+Broken = REACTOR BROKEN
+BrokenText = Repair the ship on the console to take off
+Collected = Items collected from outside: {0}
 
 [Region]
 Crater = Aurora Crater
@@ -123,7 +178,7 @@ Subtitle = The north is up
 Beacons = Travel to
 Seen = {0}% explored
 Travel = Choose a beacon that is on to travel.
-TravelFar = To travel, go to the base or to a beacon that is on.
+TravelFar = To travel, go to the ship or to a beacon that is on.
 Arrived = You arrived
 
 [Objective]
