@@ -55,17 +55,18 @@ namespace Assets.Data.World
         private void Close()
         {
             gameObject.SetActive(false);
-            ViewHandler.IsOpen = false;
         }
 
         private void OnEnable()
         {
+            ViewHandler.IsOpen = true;
             _timeScale = Time.timeScale;
             Time.timeScale = 0;
         }
 
         private void OnDisable()
         {
+            ViewHandler.IsOpen = false;
             Time.timeScale = _timeScale;
         }
     }

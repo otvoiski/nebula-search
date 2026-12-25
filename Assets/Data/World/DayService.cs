@@ -16,7 +16,8 @@ namespace Assets.Data.World
         private const float Sunrise = .2f;
         private const float Sunset = .8f;
         private const float Twilight = .06f;
-        private const float NightLight = .22f;
+        private const float NightLight = .5f;
+        private const float NightAmbient = .8f;
 
         private static readonly Color _nightColor = new Color(.55f, .65f, 1f);
         private static readonly Color _twilightColor = new Color(1f, .62f, .42f);
@@ -138,13 +139,14 @@ namespace Assets.Data.World
 
             var light = Mathf.Clamp01(SunLight);
             var level = Mathf.Lerp(NightLight, 1, light) * (SunPower > 1 ? 1.25f : 1);
-            var ambient = Color.Lerp(_nightColor, Color.white, light) * _regionLight * Mathf.Lerp(.42f, 1, light);
+            var twilight = 1 - Mathf.Abs(light * 2 - 1);
+            var tone = Color.Lerp(Color.Lerp(_nightColor, Color.white, light), _twilightColor, twilight * .6f);
+            var ambient = tone * _regionLight * Mathf.Lerp(NightAmbient, 1, light);
             RenderSettings.ambientSkyColor = _sky * ambient;
             RenderSettings.ambientEquatorColor = _equator * ambient;
             RenderSettings.ambientGroundColor = _ground * ambient;
 
             if (_sun == null) return;
-            var twilight = 1 - Mathf.Abs(light * 2 - 1);
             var sun = Color.Lerp(Color.Lerp(_nightColor, _sunColor, light), _twilightColor, twilight * .7f);
             _sun.intensity = _sunIntensity * level;
             _sun.color = SunPower > 1 ? Color.Lerp(sun, _twilightColor, .6f) : sun;

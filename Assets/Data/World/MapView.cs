@@ -11,7 +11,7 @@ namespace Assets.Data.World
     public class MapView : MonoBehaviour
     {
         private const float MarkSize = 18;
-        private const float PlayerSize = 20;
+        private const float WholeMap = WorldMap.Size * 2;
 
         private readonly List<Image> _marks = new List<Image>();
         private RawImage _image;
@@ -19,6 +19,7 @@ namespace Assets.Data.World
         private Image _player;
         private float _size;
         private float _range;
+        private float _playerSize;
         private int _used;
 
         /// <summary>
@@ -29,6 +30,9 @@ namespace Assets.Data.World
             var view = PixelUi.Create(parent, name).gameObject.AddComponent<MapView>();
             view._size = size;
             view._range = range;
+
+            // Both are multiples of the icon. The whole map has much more around the player
+            view._playerSize = range < WholeMap ? 20 : 30;
             view._image = PixelUi.Create(view.transform, "Image").gameObject.AddComponent<RawImage>();
             view._image.raycastTarget = false;
             view._content = PixelUi.Create(view.transform, "Marks");
@@ -63,7 +67,7 @@ namespace Assets.Data.World
             for (var i = _used; i < _marks.Count; i++) _marks[i].gameObject.SetActive(false);
 
             var player = world.Player;
-            _player.gameObject.SetActive(player != null && Place(_player.rectTransform, player.position, center, PlayerSize));
+            _player.gameObject.SetActive(player != null && Place(_player.rectTransform, player.position, center, _playerSize, true));
             if (player != null)
                 _player.rectTransform.localRotation = Quaternion.Euler(0, 0, 180 - player.eulerAngles.y);
         }
@@ -95,15 +99,20 @@ namespace Assets.Data.World
         }
 
         /// <summary>
-        /// False when it's out of the image
+        /// False when it's out of the image, unless it needs to stay on the border
         /// </summary>
-        private bool Place(RectTransform item, Vector3 position, Vector3 center, float size)
+        private bool Place(RectTransform item, Vector3 position, Vector3 center, float size, bool isAlwaysShown = false)
         {
             // Whole numbers keep the pixels sharp
             var x = Mathf.Round((center.x - position.x) / _range * _size);
             var y = Mathf.Round((center.z - position.z) / _range * _size);
             var limit = (_size - size) / 2;
-            if (Mathf.Abs(x) > limit || Mathf.Abs(y) > limit) return false;
+            if (isAlwaysShown)
+            {
+                x = Mathf.Clamp(x, -limit, limit);
+                y = Mathf.Clamp(y, -limit, limit);
+            }
+            else if (Mathf.Abs(x) > limit || Mathf.Abs(y) > limit) return false;
 
             item.anchorMin = item.anchorMax = item.pivot = new Vector2(.5f, .5f);
             item.anchoredPosition = new Vector2(x, y);

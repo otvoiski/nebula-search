@@ -2,6 +2,7 @@
 using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.Util.Toast;
 using Assets.Data.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -91,9 +92,9 @@ namespace Assets.Data
             PixelUi.Create(mainScreen, "ObjectiveScreen").gameObject.AddComponent<ObjectiveScreen>();
             PixelUi.Create(mainScreen, "LogScreen").gameObject.AddComponent<LogScreen>();
 
-            // The messages stay over the windows, and beside the small map
+            // The messages stay over the windows
             MainScreen.Toast.SetAsLastSibling();
-            ((RectTransform)MainScreen.Toast).anchoredPosition += Vector2.left * WorldHudService.PanelWidth;
+            MainScreen.Toast.gameObject.AddComponent<ToastPlace>();
 
             #endregion General
         }

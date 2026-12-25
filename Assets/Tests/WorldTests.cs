@@ -495,6 +495,16 @@ namespace Assets.Tests
         }
 
         [UnityTest]
+        public IEnumerator PlayerIsOnTheMapEvenOnTheBorder()
+        {
+            _world.MovePlayer(new Vector3(WorldMap.Size - 2, 0, 0));
+            var map = _viewHandler.GetComponentInChildren<MapScreen>();
+            map.Open();
+            yield return null;
+            Assert.IsTrue(map.transform.Find("Window/Slot/MapView/Player").gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
         public IEnumerator BeaconsAreUsedToTravel()
         {
             var beacon = _world.Map.Beacons.First();
