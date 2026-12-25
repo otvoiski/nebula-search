@@ -147,11 +147,11 @@ namespace Assets.Data.World
         }
 
         /// <summary>
-        /// The closest one that still has something, or null
+        /// The closest one that still has something, of the material or of any, or null
         /// </summary>
-        public static ResourceNode FindNearest(Vector3 position, float radius)
+        public static ResourceNode FindNearest(Vector3 position, float radius, Material? material = null)
         {
-            return WorldService.Instance == null ? null : WorldService.Instance.Map.FindNearest(position, radius);
+            return WorldService.Instance == null ? null : WorldService.Instance.Map.FindNearest(position, radius, material);
         }
     }
 }

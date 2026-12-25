@@ -79,6 +79,7 @@ namespace Assets.Data.World
         private void OnDestroy()
         {
             GameHandler.Progress.Changed -= ShowLevel;
+            if (ObjectiveService.Instance != null) ObjectiveService.Instance.Changed -= ShowObjective;
             Map?.Destroy();
             Map = null;
         }

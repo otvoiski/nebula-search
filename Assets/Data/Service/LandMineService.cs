@@ -27,7 +27,6 @@ namespace Assets.Data.Service
             // Not twice, because it's only destroyed at the end of the frame
             enabled = false;
             CombatService.Explode(transform.position, _radius, _damage, TeamEnum.Base);
-            PuffEffectService.Burst(transform.position, _radius);
             Destroy(gameObject);
         }
     }

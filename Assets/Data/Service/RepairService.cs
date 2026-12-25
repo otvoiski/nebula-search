@@ -11,8 +11,6 @@ namespace Assets.Data.Service
     /// </summary>
     public class RepairService : MonoBehaviour
     {
-        private static readonly Color _color = new Color(.4f, 1f, .5f);
-
         [SerializeField] private float _range = 7f;
         [SerializeField, Tooltip("Health for each second")] private float _heal = 10f;
         [SerializeField] private Vector3 _origin = new Vector3(0, .8f, 0);
@@ -40,7 +38,7 @@ namespace Assets.Data.Service
             if (!_machine.IsWorking) return;
 
             target.Heal(_heal);
-            BeamEffectService.Line(transform.position + _origin, target.Center, _color, .08f, .4f);
+            EffectService.Tracer(transform.position + _origin, target.Center, "light", .08f, .4f);
         }
     }
 }

@@ -6,6 +6,7 @@ using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -109,6 +110,10 @@ namespace Assets.Tests
             BuildLine("Item Tube", 1, 3, 20);
             var crusher = Build("Crusher", 4, 20);
             GiveEnergy(drill, crusher);
+            yield return null;
+
+            // It starts with the ore of the closest deposit
+            drill.SetRecipe(drill.Type.GetRecipes().ToList().FindIndex(x => x.Outputs[0].Material == Material.Stone));
 
             yield return WaitUntil(() => crusher.GetStored(Material.Sand) > 0, 60);
 
@@ -217,6 +222,39 @@ namespace Assets.Tests
             Assert.IsNull(MachineGrid.Get(new Vector2Int(0, 20)));
             Assert.AreEqual(iron + 8, GameHandler.Inventory.GetAmount(Material.Iron));
             Assert.AreEqual(7, GameHandler.Inventory.GetAmount(Material.Gold));
+        }
+
+        [UnityTest]
+        public IEnumerator SavedMachineKeepsItsState()
+        {
+            var furnace = Build("Furnace", 0, 20);
+            var other = Build("Furnace", 2, 20);
+            yield return null;
+            furnace.SetRecipe(2);
+            furnace.SetStored(Material.Sand, 6);
+            furnace.Health.Hit(new Damage(50, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.up));
+
+            other.Load(furnace.Save());
+
+            Assert.AreEqual(2, other.RecipeIndex);
+            Assert.AreEqual(6, other.GetStored(Material.Sand));
+            Assert.AreEqual(furnace.Health.Current, other.Health.Current, .1f);
+        }
+
+        [UnityTest]
+        public IEnumerator DrillIsFasterOnADeposit()
+        {
+            var node = WorldService.Instance.Map.AddResource(-77, Material.Gold, new Vector3(1, -.5f, 21), 10).Node;
+            var drill = Build("Mining Drill", 0, 20);
+            GiveEnergy(drill);
+            yield return null;
+            var before = node.Amount;
+            Assert.AreEqual(Material.Gold, drill.Recipe.Outputs[0].Material);
+
+            yield return WaitUntil(() => drill.GetStored(Material.Gold) > 0, 12);
+
+            Assert.Greater(drill.GetStored(Material.Gold), 0);
+            Assert.Less(node.Amount, before);
         }
 
         [UnityTest]
@@ -354,6 +392,65 @@ namespace Assets.Tests
             }
 
             camera.targetTexture = null;
+            screen.Release();
+        }
+
+        /// <summary>
+        /// A small base that fights, from the camera of the player, by day and by night
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DrawBaseUnderAttack()
+        {
+            var folder = System.Environment.GetEnvironmentVariable("NEBULA_SCREENSHOTS");
+            if (string.IsNullOrEmpty(folder)) Assert.Ignore("There is no folder for the pictures");
+
+            Time.timeScale = 1;
+            Random.InitState(7);
+            WaveService.Instance.IsPaused = true;
+
+            var player = GameObject.FindGameObjectWithTag("Player");
+            player.GetComponent<PlayerHandler>().enabled = false;
+            WorldService.Instance.MovePlayer(new Vector3(0, -.2f, 12));
+
+            var defenses = new[]
+            {
+                Build("Coal Generator", -3, 10), Build("Solar Panel", -1, 10), Build("Hydrogen Tank", 1, 10), Build("Repair Station", 3, 10),
+                Build("Gun Turret", -4, 14), Build("Tesla Coil", -2, 14), Build("Laser Turret", 0, 15), Build("Flame Turret", 2, 14), Build("Rocket Turret", 4, 13)
+            };
+            for (var x = -5; x <= 5; x++)
+                Build(x % 2 == 0 ? "Concrete Wall" : "Steel Wall", x, 17);
+
+            var screen = new RenderTexture(1920, 1080, 24);
+            foreach (var camera in Camera.allCameras) camera.targetTexture = screen;
+            System.IO.Directory.CreateDirectory(folder);
+
+            var enemies = new[] { "Larva", "Crawler", "Leaper", "Spitter", "Bloater", "Wasp", "Brute" };
+            foreach (var light in new[] { "day", "night" })
+            {
+                DayService.Instance.Set(1, light == "day" ? .4f : .95f);
+                for (var shot = 0; shot < 3; shot++)
+                {
+                    for (var i = 0; i < 9; i++)
+                        EnemyService.Create(enemies[(i + shot) % enemies.Length], new Vector3(i * 1.4f - 5.6f, 0, 19 + i % 3), 2);
+                    foreach (var machine in defenses)
+                    {
+                        machine.Buffer = machine.Type.MaxBuffer;
+                        foreach (var input in machine.Recipe.Inputs)
+                            machine.SetStored(input.Material, machine.GetCapacity(input.Material));
+                    }
+
+                    yield return new WaitForSeconds(1.6f);
+                    foreach (var camera in Camera.allCameras.OrderBy(x => x.depth)) camera.Render();
+                    RenderTexture.active = screen;
+                    var image = new Texture2D(screen.width, screen.height, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, screen.width, screen.height), 0, 0);
+                    RenderTexture.active = null;
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, $"Base {light} {shot}.png"), image.EncodeToPNG());
+                    Object.Destroy(image);
+                }
+            }
+
+            foreach (var camera in Camera.allCameras) camera.targetTexture = null;
             screen.Release();
         }
 
