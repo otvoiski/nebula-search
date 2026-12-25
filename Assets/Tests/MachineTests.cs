@@ -391,6 +391,65 @@ namespace Assets.Tests
             screen.Release();
         }
 
+        /// <summary>
+        /// A small base that fights, from the camera of the player, by day and by night
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DrawBaseUnderAttack()
+        {
+            var folder = System.Environment.GetEnvironmentVariable("NEBULA_SCREENSHOTS");
+            if (string.IsNullOrEmpty(folder)) Assert.Ignore("There is no folder for the pictures");
+
+            Time.timeScale = 1;
+            Random.InitState(7);
+            WaveService.Instance.IsPaused = true;
+
+            var player = GameObject.FindGameObjectWithTag("Player");
+            player.GetComponent<PlayerHandler>().enabled = false;
+            WorldService.Instance.MovePlayer(new Vector3(0, -.2f, 12));
+
+            var defenses = new[]
+            {
+                Build("Coal Generator", -3, 10), Build("Solar Panel", -1, 10), Build("Hydrogen Tank", 1, 10), Build("Repair Station", 3, 10),
+                Build("Gun Turret", -4, 14), Build("Tesla Coil", -2, 14), Build("Laser Turret", 0, 15), Build("Flame Turret", 2, 14), Build("Rocket Turret", 4, 13)
+            };
+            for (var x = -5; x <= 5; x++)
+                Build(x % 2 == 0 ? "Concrete Wall" : "Steel Wall", x, 17);
+
+            var screen = new RenderTexture(1920, 1080, 24);
+            foreach (var camera in Camera.allCameras) camera.targetTexture = screen;
+            System.IO.Directory.CreateDirectory(folder);
+
+            var enemies = new[] { "Larva", "Crawler", "Leaper", "Spitter", "Bloater", "Wasp", "Brute" };
+            foreach (var light in new[] { "day", "night" })
+            {
+                DayService.Instance.Set(1, light == "day" ? .4f : .95f);
+                for (var shot = 0; shot < 3; shot++)
+                {
+                    for (var i = 0; i < 9; i++)
+                        EnemyService.Create(enemies[(i + shot) % enemies.Length], new Vector3(i * 1.4f - 5.6f, 0, 19 + i % 3), 2);
+                    foreach (var machine in defenses)
+                    {
+                        machine.Buffer = machine.Type.MaxBuffer;
+                        foreach (var input in machine.Recipe.Inputs)
+                            machine.SetStored(input.Material, machine.GetCapacity(input.Material));
+                    }
+
+                    yield return new WaitForSeconds(1.6f);
+                    foreach (var camera in Camera.allCameras.OrderBy(x => x.depth)) camera.Render();
+                    RenderTexture.active = screen;
+                    var image = new Texture2D(screen.width, screen.height, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, screen.width, screen.height), 0, 0);
+                    RenderTexture.active = null;
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, $"Base {light} {shot}.png"), image.EncodeToPNG());
+                    Object.Destroy(image);
+                }
+            }
+
+            foreach (var camera in Camera.allCameras) camera.targetTexture = null;
+            screen.Release();
+        }
+
         private static MachineService Build(string title, int x, int z)
         {
             var type = GameHandler.Items.SelectMany(y => y.Value).Single(y => y.Title == title);
