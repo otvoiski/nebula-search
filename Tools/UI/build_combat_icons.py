@@ -83,6 +83,13 @@ def arrow(draw, dark, color, light):
     draw.line((4, 2, 11, 7), light)
 
 
+def marker(draw, dark, color, light):
+    """Over the player, when there are many enemies around"""
+    draw.polygon([(2, 4), (13, 4), (8, 12), (7, 12)], color)
+    draw.line((13, 5, 8, 12), dark)
+    draw.line((2, 4, 13, 4), light)
+
+
 def main():
     build_ui.write_folder(build_ui.OUTPUT / 'Weapons')
     red = '#8c1420', '#e03a3a', '#ff9c94'
@@ -94,6 +101,7 @@ def main():
 
     build_ui.icon('Weapons/Health', heart, *red)
     build_ui.icon('Weapons/Arrow', arrow, *red)
+    build_ui.icon('Weapons/Marker', marker, '#1c6fa8', '#54d6ff', '#dcfaff')
     palette = Image.open(MODELS / 'Palette.png').convert('RGB')
     for name in WEAPONS:
         weapon(name, palette)

@@ -19,6 +19,14 @@ namespace Assets.Data.Combat
         private const float ComboTime = 2.2f;
         private const int FirstCombo = 4;
 
+        // Around the player, where there isn't any panel
+        private const float ArrowDistance = 118f;
+
+        // With this many enemies this close, the player needs a mark to be found
+        private const int CrowdSize = 3;
+        private const float CrowdDistance = 1.7f;
+        private const float MarkerHeight = 1.05f;
+
         private static CombatHudService _instance;
 
         private RectTransform _screen;
@@ -37,6 +45,7 @@ namespace Assets.Data.Combat
         private Text _combo;
         private Image _hurt;
         private RectTransform _arrow;
+        private RectTransform _marker;
         private readonly List<Image> _slots = new List<Image>();
 
         private float _announce;
@@ -140,6 +149,10 @@ namespace Assets.Data.Combat
             // Points to the closest enemy that is out of the screen
             var arrow = PixelUi.CreateIcon(_screen, "Arrow", PixelUi.GetSprite("Weapons/Arrow"));
             _arrow = PixelUi.Anchor(arrow, new Vector2(.5f, .5f), Vector2.zero, new Vector2(32, 32)).rectTransform;
+
+            var marker = PixelUi.CreateIcon(_screen, "Marker", PixelUi.GetSprite("Weapons/Marker"));
+            _marker = PixelUi.Anchor(marker, new Vector2(.5f, .5f), Vector2.zero, new Vector2(32, 32)).rectTransform;
+            _marker.gameObject.SetActive(false);
         }
 
         private void CreateAnnounce()
@@ -215,6 +228,7 @@ namespace Assets.Data.Combat
             ShowWave();
             ShowBoss();
             ShowArrow();
+            ShowMarker();
             ShowAnnounce();
         }
 
@@ -252,20 +266,36 @@ namespace Assets.Data.Combat
             _arrow.gameObject.SetActive(target);
             if (!target) return;
 
-            var border = _screen.rect.size / 2 - Vector2.one * 28;
-            var scale = Mathf.Min(border.x / Mathf.Max(Mathf.Abs(side.x), .001f), border.y / Mathf.Max(Mathf.Abs(side.y), .001f));
-            _arrow.anchoredPosition = side * scale;
+            _arrow.anchoredPosition = side * ArrowDistance;
 
             // Only quarters of a turn keep the pixels sharp
             _arrow.localRotation = Quaternion.Euler(0, 0, Mathf.Round(Vector2.SignedAngle(Vector2.right, side) / 90) * 90);
         }
 
+        private void ShowMarker()
+        {
+            var player = _player.transform.position;
+            var camera = Camera.main;
+            var isHidden = camera != null && !_player.Health.IsDead &&
+                EnemyService.All.Count(x => (x.transform.position - player).magnitude - x.Type.Radius < CrowdDistance) >= CrowdSize;
+            _marker.gameObject.SetActive(isHidden);
+            if (!isHidden) return;
+
+            var view = camera.WorldToViewportPoint(player + Vector3.up * MarkerHeight);
+            var position = new Vector2((view.x - .5f) * _screen.rect.width, (view.y - .5f) * _screen.rect.height);
+            position.y += 16 + Mathf.PingPong(Time.time * 14, 6);
+            _marker.anchoredPosition = new Vector2(Mathf.Round(position.x), Mathf.Round(position.y));
+        }
+
         private bool GetArrowTarget(out Vector2 side)
         {
             side = Vector2.zero;
-            if (EnemyService.All.Count == 0 || Camera.main == null) return false;
 
-            var closest = EnemyService.All.OrderBy(x => (x.transform.position - _player.transform.position).sqrMagnitude).First();
+            // The ones that live on the map aren't coming
+            var coming = EnemyService.All.Where(x => x.Den == null).ToList();
+            if (coming.Count == 0 || Camera.main == null) return false;
+
+            var closest = coming.OrderBy(x => (x.transform.position - _player.transform.position).sqrMagnitude).First();
             var view = Camera.main.WorldToViewportPoint(closest.transform.position);
             if (view.x > 0 && view.x < 1 && view.y > 0 && view.y < 1) return false;
 
