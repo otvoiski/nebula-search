@@ -1,0 +1,22 @@
+﻿[General]
+Exception = Exceção
+
+[Generator]
+Generator = Gerador
+
+[WindowsMachine]
+Energy = Armazenamento de energia
+ProcessTime = Tempo processamento
+PowerConsume = Uso de energia
+
+[BuildScreen]
+BuildMode = Modo de construção
+CannotConstructTitle = Falha ao construir!
+CannotConstruct = Você não pode construir aqui!
+NotAvailable = Este item ainda não está disponível.
+MissingResources = Faltam recursos no inventário.
+
+[Inventory]
+Title = Inventário
+Empty = Inventário vazio
+MissingFuel = Falta combustível no inventário.

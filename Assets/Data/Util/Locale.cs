@@ -1,5 +1,4 @@
-﻿using IniParser;
-using IniParser.Model;
+﻿using IniParser.Model;
 using System;
 using Assets.Data.Enum;
 using UnityEngine;
@@ -9,7 +8,7 @@ namespace Assets.Data.Util
     public class Locale : MonoBehaviour
     {
         public static IniData Translate { get; private set; }
-        private const string LocalePath = @".\Assets\Resources\Locale\";
+        private const string LocalePath = "Locale/";
 
         public static void LoadLocate(Language language)
         {
@@ -19,15 +18,15 @@ namespace Assets.Data.Util
                 switch (language)
                 {
                     case Language.BR:
-                        path = @"pt-BR";
+                        path = @"pt-br";
                         break;
 
                     case Language.EN:
-                        path = @"en-US";
+                        path = @"en-us";
                         break;
 
                     default:
-                        path = @"pt-BR";
+                        path = @"pt-br";
                         break;
                 }
 
@@ -42,8 +41,7 @@ namespace Assets.Data.Util
 
         private static IniData ReadIni(string path)
         {
-            var parser = new FileIniDataParser();
-            return parser.ReadFile($"{LocalePath}{path}.ini");
+            return Utilities.LoadIni($"{LocalePath}{path}");
         }
     }
 }

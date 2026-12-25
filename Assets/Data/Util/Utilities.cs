@@ -1,10 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using IniParser.Model;
+using IniParser.Parser;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Assets.Data.Util
 {
     public class Utilities : MonoBehaviour
     {
+        public const string GRID_LAYER = "Grid";
+
         public static Vector3 GetMousePositionToVector3(LayerMask mask, bool debug = false)
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -110,21 +117,27 @@ namespace Assets.Data.Util
             #endregion Position Raycast Start
         }
 
-        public static IList<T> GetItemsFromRayCast<T>(Transform transform, float distance = 1)
+        public static IList<T> GetItemsFromRayCast<T>(Transform transform, float distance = 1) where T : Component
         {
             var list = new List<T>();
 
             foreach (var coord in GetCrossDirection())
             {
-                if (Physics.Raycast(new Vector3(transform.position.x, 1, transform.position.z), coord, out RaycastHit hit, distance))
-                {
-                    Debug.DrawRay(transform.position, coord, Color.white, distance);
+                Debug.DrawRay(transform.position, coord, Color.white, distance);
 
-#pragma warning disable UNT0014 // Invalid type for call to GetComponent
-                    var t = hit.transform.GetComponent<T>();
-#pragma warning restore UNT0014 // Invalid type for call to GetComponent
+                // Items stand on the floor, half unit is the middle of them.
+                // Colliders can be on children, so look for the closest item that isn't the origin itself
+                var hits = Physics.RaycastAll(transform.position + Vector3.up * .5f, coord, distance);
+                foreach (var hit in hits.OrderBy(x => x.distance))
+                {
+                    if (hit.transform.IsChildOf(transform)) continue;
+
+                    var t = hit.collider.GetComponentInParent<T>();
                     if (t != null)
+                    {
                         list.Add(t);
+                        break;
+                    }
                 }
             }
 
@@ -164,6 +177,27 @@ namespace Assets.Data.Util
         }
 
         /// <summary>
+        /// Create a centered text that fills the parent and doesn't block clicks
+        /// </summary>
+        public static Text CreateText(Transform parent, int fontSize)
+        {
+            var text = new GameObject("Text", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            text.transform.SetParent(parent, false);
+            text.rectTransform.anchorMin = Vector2.zero;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.offsetMin = Vector2.zero;
+            text.rectTransform.offsetMax = Vector2.zero;
+
+            text.font = Resources.Load<Font>("Font/Orbitron-Regular");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+
+            return text;
+        }
+
+        /// <summary>
         /// This Reset all children's of transform
         /// </summary>
         public static void ResetChildTransform(Transform transform)
@@ -173,6 +207,34 @@ namespace Assets.Data.Util
             {
                 if (child != null)
                     Destroy(child.gameObject);
+            }
+        }
+
+        public static GameObject GetGameObjectFromMousePosition()
+        {
+            var hit = GetMousePositionInRaycastHit();
+            return hit.HasValue ? hit.Value.collider.gameObject : null;
+        }
+
+        /// <summary>
+        /// Load an ini from Resources, that only includes known extensions (.txt) in the build
+        /// </summary>
+        public static IniData LoadIni(string path)
+        {
+            var file = Resources.Load<TextAsset>(path);
+            return new IniDataParser().Parse(file.text.TrimStart('\uFEFF'));
+        }
+
+        public static IniData LoadConfiguration()
+        {
+            try
+            {
+                return LoadIni("Configuration");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                throw;
             }
         }
     }
