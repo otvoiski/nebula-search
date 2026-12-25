@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Assets.Data.Util
 {
@@ -174,27 +173,6 @@ namespace Assets.Data.Util
             };
 
             #endregion Position Raycast Start
-        }
-
-        /// <summary>
-        /// Create a centered text that fills the parent and doesn't block clicks
-        /// </summary>
-        public static Text CreateText(Transform parent, int fontSize)
-        {
-            var text = new GameObject("Text", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            text.transform.SetParent(parent, false);
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = Vector2.zero;
-            text.rectTransform.offsetMax = Vector2.zero;
-
-            text.font = Resources.Load<Font>("Font/Orbitron-Regular");
-            text.fontSize = fontSize;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
-            text.raycastTarget = false;
-
-            return text;
         }
 
         /// <summary>

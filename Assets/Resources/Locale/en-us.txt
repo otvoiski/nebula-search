@@ -4,13 +4,15 @@ Exception = Exception
 [Generator]
 Generator = Generator
 
-[Machine]
-Machine = Machine
-MachineUse = Energy use
-Buffer = Energy storage
-Timer = Processing time
+[WindowsMachine]
+Energy = Energy storage
+ProcessTime = Processing time
+PowerConsume = Energy use
+PowerGenerated = Energy generated
+Close = Close
 
 [BuildScreen]
+Subtitle = Choose what to build
 BuildMode = Build mode
 CannotConstructTitle = Construction failed!
 CannotConstruct = You can't build here!
@@ -27,6 +29,7 @@ Wire = Wires
 Gas = Gas
 
 [Inventory]
+Subtitle = What you are carrying
 Title = Inventory
 Empty = Inventory is empty
 MissingFuel = Missing fuel in the inventory.
@@ -34,3 +37,22 @@ MissingFuel = Missing fuel in the inventory.
 [Hud]
 Build = Build
 Inventory = Inventory
+
+[Material]
+Energy = Energy
+Water = Water
+Ice = Ice
+Stone = Stone
+Wood = Wood
+Hydrogen = Hydrogen
+Oxygen = Oxygen
+Carbon = Carbon
+Coal = Coal
+Steel = Steel
+Copper = Copper
+Iron = Iron
+Gold = Gold
+Diamond = Diamond
+EletronicParts = Electronic parts
+Cable = Cable
+Pipe = Pipe

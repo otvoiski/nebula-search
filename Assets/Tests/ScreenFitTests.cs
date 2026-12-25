@@ -79,10 +79,10 @@ namespace Assets.Tests
 
             build.SendMessage("ToggleBuildScreen");
             yield return null;
-            build.Find("List").GetComponentsInChildren<Button>().First().onClick.Invoke();
+            build.Find("Window/List").GetComponentsInChildren<Button>().First().onClick.Invoke();
             yield return Check("Build", size);
 
-            build.Find("Info/Bot/Buttons/Build/Button").GetComponent<Button>().onClick.Invoke();
+            build.Find("Window/Info/BuildButton").GetComponent<Button>().onClick.Invoke();
             yield return Check("Build place", size);
         }
 
@@ -123,6 +123,13 @@ namespace Assets.Tests
 
                 if (graphic is TMP_Text text)
                     Assert.IsFalse(text.isTextOverflowing, $"{name}: {GetPath(graphic)} doesn't fit \"{text.text}\"");
+
+                if (graphic is Text label && !string.IsNullOrEmpty(label.text))
+                {
+                    var fits = label.preferredHeight <= label.rectTransform.rect.height + Tolerance &&
+                        (label.horizontalOverflow == HorizontalWrapMode.Overflow || label.text.Contains(" ") || label.preferredWidth <= label.rectTransform.rect.width + Tolerance);
+                    Assert.IsTrue(fits, $"{name}: {GetPath(graphic)} doesn't fit \"{label.text}\"");
+                }
             }
         }
 
