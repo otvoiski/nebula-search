@@ -21,6 +21,11 @@ namespace Assets.Data.World
         private const float MapRange = 74;
         private const float PanelHeight = 252;
         private const float WideScreen = 950;
+
+        /// <summary>
+        /// Leaves space for the messages on the right
+        /// </summary>
+        private const float PromptLeft = -52;
         private const float ObjectiveWidth = 232;
         private const float ObjectiveHeight = 74;
         private const float GainTime = 2.2f;
@@ -164,9 +169,20 @@ namespace Assets.Data.World
             _clock.text = $"{string.Format(Locale.Translate["World"]["Day"], day.Day)}   {day.Clock}";
             _clockIcon.sprite = PixelUi.GetSprite(day.IsNight ? "World/Moon" : "World/Sun");
 
+            PlaceCenter();
             ShowPrompt();
             ShowGains();
             ShowTitle();
+        }
+
+        /// <summary>
+        /// The size of the window can change at any moment
+        /// </summary>
+        private void PlaceCenter()
+        {
+            var x = _bar.rect.width >= WideScreen ? PromptLeft : 0;
+            _prompt.anchoredPosition = new Vector2(x, _prompt.anchoredPosition.y);
+            foreach (var (item, _, _) in _gainItems) item.anchoredPosition = new Vector2(x, item.anchoredPosition.y);
         }
 
         private void ShowLevel()

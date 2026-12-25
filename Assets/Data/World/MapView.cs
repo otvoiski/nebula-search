@@ -109,6 +109,8 @@ namespace Assets.Data.World
             var limit = (_size - size) / 2;
             if (isAlwaysShown)
             {
+                // It turns, so the corners need more space
+                limit = Mathf.Floor((_size - size * 1.42f) / 2);
                 x = Mathf.Clamp(x, -limit, limit);
                 y = Mathf.Clamp(y, -limit, limit);
             }

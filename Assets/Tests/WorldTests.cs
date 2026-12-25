@@ -7,6 +7,7 @@ using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.Util.Toast;
 using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -80,7 +81,7 @@ namespace Assets.Tests
             var map = new WorldMap(seed);
             var objects = map.GetAllObjects().ToList();
 
-            CollectionAssert.AllItemsAreUnique(objects.Select(x => x.Id));
+            Assert.AreEqual(objects.Count, objects.Select(x => x.Id).Distinct().Count());
             Assert.AreEqual(7, map.Beacons.Select(x => map.GetRegion(x.Position)).Distinct().Count());
             Assert.AreEqual(1, objects.Count(x => x.Kind == WorldObjectKind.Monolith));
             CollectionAssert.AreEquivalent(
@@ -494,6 +495,22 @@ namespace Assets.Tests
             Assert.IsFalse(ViewHandler.IsOpen);
             objectives.Open();
             Assert.IsTrue(objectives.IsShown);
+        }
+
+        [UnityTest]
+        public IEnumerator WindowsShowOneMessageAtATime()
+        {
+            var toasts = _viewHandler.GetComponent<ViewHandler>().MainScreen.Toast;
+            var map = _viewHandler.GetComponentInChildren<MapScreen>();
+            map.Open();
+            Toast.ShowToast(ToastType.Info, "First", "");
+            Toast.ShowToast(ToastType.Info, "Second", "");
+            yield return null;
+            Assert.AreEqual(1, toasts.Cast<Transform>().Count(x => x.gameObject.activeSelf));
+
+            map.Close();
+            yield return null;
+            Assert.AreEqual(2, toasts.Cast<Transform>().Count(x => x.gameObject.activeSelf));
         }
 
         [UnityTest]

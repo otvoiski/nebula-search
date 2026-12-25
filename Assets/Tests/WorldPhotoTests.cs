@@ -67,6 +67,7 @@ namespace Assets.Tests
             WorldEventService.Instance.Begin(WorldEventKind.MeteorShower);
             WorldEventService.Instance.DropMeteor(world.Player.position + new Vector3(2, 0, 1));
             WorldEventService.Instance.DropMeteor(world.Player.position + new Vector3(-3, 0, 0));
+            yield return new WaitForSeconds(.8f);
             yield return Save(folder, "World meteors");
         }
 

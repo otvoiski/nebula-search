@@ -4,37 +4,58 @@ using UnityEngine.UI;
 namespace Assets.Data.Util.Toast
 {
     /// <summary>
-    /// Keeps the messages on the bottom right corner, over the keys, or below what matters on the windows
+    /// Keeps the messages on the bottom right corner. With a window open there is only one, over its header
     /// </summary>
     [RequireComponent(typeof(GridLayoutGroup))]
     public class ToastPlace : MonoBehaviour
     {
         private const float Width = 380;
+        private const float WideScreen = 950;
 
         /// <summary>
-        /// Over the keys of the HUD and what the E key does
+        /// Over the keys of the HUD
         /// </summary>
-        private const float HudBottom = 112;
+        private const float KeysHeight = 34;
+
+        /// <summary>
+        /// Over what the E key does and what was collected, when they are too close
+        /// </summary>
+        private const float PromptHeight = 236;
+
+        private GridLayoutGroup _grid;
+        private RectTransform _parent;
 
         private void Awake()
         {
+            _grid = GetComponent<GridLayoutGroup>();
+            _parent = (RectTransform)transform.parent;
+
             var rect = (RectTransform)transform;
             rect.anchorMin = Vector2.right;
             rect.anchorMax = Vector2.one;
             rect.pivot = Vector2.right;
-            GetComponent<GridLayoutGroup>().childAlignment = TextAnchor.LowerRight;
 
             // The buttons under the messages keep working
             gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
-            Update();
+            LateUpdate();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
+            var isOpen = ViewHandler.IsOpen;
+            var bottom = isOpen ? 0 : _parent.rect.width >= WideScreen ? KeysHeight : PromptHeight;
             var rect = (RectTransform)transform;
-            var bottom = ViewHandler.IsOpen ? 0 : HudBottom;
             rect.offsetMin = new Vector2(-Width, bottom);
             rect.offsetMax = Vector2.zero;
+            _grid.childAlignment = isOpen ? TextAnchor.UpperRight : TextAnchor.LowerRight;
+
+            // The others wait until it ends or the window closes
+            for (var i = 0; i < transform.childCount; i++)
+            {
+                var isShown = !isOpen || i == transform.childCount - 1;
+                var toast = transform.GetChild(i).gameObject;
+                if (toast.activeSelf != isShown) toast.SetActive(isShown);
+            }
         }
     }
 }
