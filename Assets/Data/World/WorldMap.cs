@@ -572,13 +572,13 @@ namespace Assets.Data.World
             return new Vector3(x * cos + z * sin, 0, z * cos - x * sin);
         }
 
-        public ResourceNode FindNearest(Vector3 position, float radius)
+        public ResourceNode FindNearest(Vector3 position, float radius, Material? material = null)
         {
             ResourceNode nearest = null;
             var best = radius * radius;
             foreach (var item in GetObjects(position, radius))
             {
-                if (item.Node == null || item.Node.Amount == 0) continue;
+                if (item.Node == null || item.Node.Amount == 0 || material != null && item.Node.Material != material) continue;
                 var dx = item.Position.x - position.x;
                 var dz = item.Position.z - position.z;
                 var distance = dx * dx + dz * dz;

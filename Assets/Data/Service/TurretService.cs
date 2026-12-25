@@ -15,13 +15,15 @@ namespace Assets.Data.Service
         private const float TURN_SPEED = 400f;
         private const float AIM_ANGLE = 6f;
         private const float FIRE_ANGLE = 28f;
+        private const float SOUND_VOLUME = .35f;
+        private const int FLAMES = 4;
+        private const float FLAME_SPEED = 3.2f;
         private const int CHAIN_TARGETS = 4;
         private const float CHAIN_DISTANCE = 3f;
         private const float EXPLOSION_RADIUS = 2.2f;
 
-        private static readonly Color _bulletColor = new Color(1f, .85f, .35f);
-        private static readonly Color _laserColor = new Color(1f, .2f, .2f);
-        private static readonly Color _electricColor = new Color(.6f, .9f, 1f);
+        // One for each type of attack
+        private static readonly string[] _sounds = { "shredder", "lance", "pulsar", "forge", "boomer" };
 
         [SerializeField] private AttackEnum _attack;
         [SerializeField] private float _range = 8f;
@@ -82,15 +84,17 @@ namespace Assets.Data.Service
             var part = _head == null ? transform : _head;
             var origin = part.TransformPoint(_muzzle);
             var direction = _target.Center - origin;
+            CombatSound.Play(_sounds[(int)_attack], transform.position, SOUND_VOLUME);
 
             switch (_attack)
             {
                 case AttackEnum.Bullet:
-                    BeamEffectService.Line(origin, Shoot(origin, direction, DamageType.Bullet, 2f), _bulletColor, .05f, .06f);
+                    EffectService.Muzzle(origin, direction);
+                    EffectService.Tracer(origin, Shoot(origin, direction, DamageType.Bullet, 2f));
                     break;
 
                 case AttackEnum.Laser:
-                    BeamEffectService.Line(origin, Shoot(origin, direction, DamageType.Fire, .5f), _laserColor, .12f, .15f);
+                    EffectService.Tracer(origin, Shoot(origin, direction, DamageType.Fire, .5f), "eye_red", .12f, .18f);
                     break;
 
                 case AttackEnum.Electric:
@@ -122,7 +126,7 @@ namespace Assets.Data.Service
             for (var next = _target; next != null && hurt.Count < CHAIN_TARGETS; damage *= .75f)
             {
                 var center = next.Center;
-                BeamEffectService.Lightning(origin, center, _electricColor);
+                EffectService.Bolt(origin, center);
                 hurt.Add(next);
                 next.Hit(new Damage(damage, DamageType.Electric, TeamEnum.Base, center, center - origin, 1.5f));
 
@@ -136,7 +140,8 @@ namespace Assets.Data.Service
         /// </summary>
         private void Burn(Vector3 origin, Vector3 forward)
         {
-            FlameEffectService.Play(origin, forward, _range);
+            for (var i = 0; i < FLAMES; i++)
+                EffectService.Fire(origin, Quaternion.Euler(0, Random.Range(-FIRE_ANGLE, FIRE_ANGLE) / 2, 0) * forward * (_range * FLAME_SPEED), .3f);
 
             var targets = CombatService.FindHostiles(TeamEnum.Base, transform.position, _range)
                 .Where(x => Vector3.Angle(forward, Vector3.ProjectOnPlane(x.Center - origin, Vector3.up)) < FIRE_ANGLE);
