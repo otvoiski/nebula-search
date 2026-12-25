@@ -1,0 +1,1085 @@
+{
+ "Colors": [
+  "blood",
+  "gore",
+  "meat",
+  "guts",
+  "bone",
+  "acid",
+  "acid_dark",
+  "purple",
+  "purple_dark",
+  "purple_light",
+  "green",
+  "green_dark",
+  "tan",
+  "tan_dark",
+  "hide",
+  "hide_dark",
+  "plate",
+  "plate_light",
+  "yellow",
+  "shadow",
+  "wing",
+  "teal",
+  "teal_dark",
+  "teal_light",
+  "eye",
+  "eye_red",
+  "flash",
+  "fire_light",
+  "fire",
+  "fire_dark",
+  "smoke",
+  "smoke_dark",
+  "scorch",
+  "char",
+  "brass",
+  "plasma",
+  "plasma_light",
+  "steel",
+  "dark",
+  "black",
+  "orange",
+  "suit",
+  "visor",
+  "red",
+  "light"
+ ],
+ "Bodies": [
+  {
+   "Name": "Larva",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "LarvaBody",
+     "Position": {
+      "x": 0,
+      "y": 0.09,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Tail",
+     "Mesh": "LarvaTail",
+     "Position": {
+      "x": 0,
+      "y": 0.08,
+      "z": -0.16
+     },
+     "Moves": "Tail",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "LarvaHead",
+     "Position": {
+      "x": 0,
+      "y": 0.11,
+      "z": 0.07
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Crawler",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "CrawlerBody",
+     "Position": {
+      "x": 0,
+      "y": 0.22,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Abdomen",
+     "Mesh": "CrawlerAbdomen",
+     "Position": {
+      "x": 0,
+      "y": 0.23,
+      "z": -0.17
+     },
+     "Moves": "Tail",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "CrawlerHead",
+     "Position": {
+      "x": 0,
+      "y": 0.23,
+      "z": 0.15
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0L",
+     "Mesh": "CrawlerLeg0L",
+     "Position": {
+      "x": -0.12,
+      "y": 0.2,
+      "z": -0.13
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0R",
+     "Mesh": "CrawlerLeg0R",
+     "Position": {
+      "x": 0.12,
+      "y": 0.2,
+      "z": -0.13
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1L",
+     "Mesh": "CrawlerLeg1L",
+     "Position": {
+      "x": -0.12,
+      "y": 0.2,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1R",
+     "Mesh": "CrawlerLeg1R",
+     "Position": {
+      "x": 0.12,
+      "y": 0.2,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 1.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2L",
+     "Mesh": "CrawlerLeg2L",
+     "Position": {
+      "x": -0.12,
+      "y": 0.2,
+      "z": 0.13
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2R",
+     "Mesh": "CrawlerLeg2R",
+     "Position": {
+      "x": 0.12,
+      "y": 0.2,
+      "z": 0.13
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Leaper",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "LeaperBody",
+     "Position": {
+      "x": 0,
+      "y": 0.38,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Head",
+     "Mesh": "LeaperHead",
+     "Position": {
+      "x": 0,
+      "y": 0.42,
+      "z": 0.16
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Jaw",
+     "Mesh": "LeaperJaw",
+     "Position": {
+      "x": 0,
+      "y": 0.38,
+      "z": 0.22
+     },
+     "Moves": "Jaw",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ThighL",
+     "Mesh": "LeaperThighL",
+     "Position": {
+      "x": -0.13,
+      "y": 0.38,
+      "z": -0.1
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ClawL",
+     "Mesh": "LeaperClawL",
+     "Position": {
+      "x": -0.11,
+      "y": 0.36,
+      "z": 0.1
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ThighR",
+     "Mesh": "LeaperThighR",
+     "Position": {
+      "x": 0.13,
+      "y": 0.38,
+      "z": -0.1
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "ClawR",
+     "Mesh": "LeaperClawR",
+     "Position": {
+      "x": 0.11,
+      "y": 0.36,
+      "z": 0.1
+     },
+     "Moves": "Arm",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Spitter",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "SpitterBody",
+     "Position": {
+      "x": 0,
+      "y": 0.34,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Sac",
+     "Mesh": "SpitterSac",
+     "Position": {
+      "x": 0,
+      "y": 0.42,
+      "z": -0.14
+     },
+     "Moves": "Sac",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "SpitterHead",
+     "Position": {
+      "x": 0,
+      "y": 0.44,
+      "z": 0.14
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0L",
+     "Mesh": "SpitterLeg0L",
+     "Position": {
+      "x": -0.16,
+      "y": 0.3,
+      "z": -0.14
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0R",
+     "Mesh": "SpitterLeg0R",
+     "Position": {
+      "x": 0.16,
+      "y": 0.3,
+      "z": -0.14
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1L",
+     "Mesh": "SpitterLeg1L",
+     "Position": {
+      "x": -0.16,
+      "y": 0.3,
+      "z": 0.14
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1R",
+     "Mesh": "SpitterLeg1R",
+     "Position": {
+      "x": 0.16,
+      "y": 0.3,
+      "z": 0.14
+     },
+     "Moves": "Leg",
+     "Phase": 1.0,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Bloater",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "BloaterBody",
+     "Position": {
+      "x": 0,
+      "y": 0.52,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Head",
+     "Mesh": "BloaterHead",
+     "Position": {
+      "x": 0,
+      "y": 0.82,
+      "z": 0.18
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegL",
+     "Mesh": "BloaterLegL",
+     "Position": {
+      "x": -0.16,
+      "y": 0.26,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmL",
+     "Mesh": "BloaterArmL",
+     "Position": {
+      "x": -0.33,
+      "y": 0.62,
+      "z": 0.05
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegR",
+     "Mesh": "BloaterLegR",
+     "Position": {
+      "x": 0.16,
+      "y": 0.26,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "ArmR",
+     "Mesh": "BloaterArmR",
+     "Position": {
+      "x": 0.33,
+      "y": 0.62,
+      "z": 0.05
+     },
+     "Moves": "Arm",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Wasp",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "WaspBody",
+     "Position": {
+      "x": 0,
+      "y": 0.1,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Head",
+     "Mesh": "WaspHead",
+     "Position": {
+      "x": 0,
+      "y": 0.1,
+      "z": 0.13
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Abdomen",
+     "Mesh": "WaspAbdomen",
+     "Position": {
+      "x": 0,
+      "y": 0.09,
+      "z": -0.13
+     },
+     "Moves": "Tail",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Wing0L",
+     "Mesh": "WaspWing0L",
+     "Position": {
+      "x": -0.08,
+      "y": 0.2,
+      "z": 0.05
+     },
+     "Moves": "Wing",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Wing1L",
+     "Mesh": "WaspWing1L",
+     "Position": {
+      "x": -0.08,
+      "y": 0.2,
+      "z": -0.07
+     },
+     "Moves": "Wing",
+     "Phase": 0.3,
+     "Loose": true
+    },
+    {
+     "Name": "Wing0R",
+     "Mesh": "WaspWing0R",
+     "Position": {
+      "x": 0.08,
+      "y": 0.2,
+      "z": 0.05
+     },
+     "Moves": "Wing",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Wing1R",
+     "Mesh": "WaspWing1R",
+     "Position": {
+      "x": 0.08,
+      "y": 0.2,
+      "z": -0.07
+     },
+     "Moves": "Wing",
+     "Phase": 0.3,
+     "Loose": true
+    },
+    {
+     "Name": "LegsL",
+     "Mesh": "WaspLegsL",
+     "Position": {
+      "x": -0.07,
+      "y": 0.04,
+      "z": 0.02
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegsR",
+     "Mesh": "WaspLegsR",
+     "Position": {
+      "x": 0.07,
+      "y": 0.04,
+      "z": 0.02
+     },
+     "Moves": "Arm",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Brute",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "BruteBody",
+     "Position": {
+      "x": 0,
+      "y": 0.75,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "ArmorChest",
+     "Mesh": "BruteArmorChest",
+     "Position": {
+      "x": 0,
+      "y": 0.92,
+      "z": 0.24
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "BruteHead",
+     "Position": {
+      "x": 0,
+      "y": 1.14,
+      "z": 0.2
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmL",
+     "Mesh": "BruteArmL",
+     "Position": {
+      "x": -0.42,
+      "y": 1.02,
+      "z": 0.02
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmorL",
+     "Mesh": "BruteArmorL",
+     "Position": {
+      "x": -0.52,
+      "y": 1.14,
+      "z": 0.02
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegL",
+     "Mesh": "BruteLegL",
+     "Position": {
+      "x": -0.19,
+      "y": 0.5,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmR",
+     "Mesh": "BruteArmR",
+     "Position": {
+      "x": 0.42,
+      "y": 1.02,
+      "z": 0.02
+     },
+     "Moves": "Arm",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "ArmorR",
+     "Mesh": "BruteArmorR",
+     "Position": {
+      "x": 0.52,
+      "y": 1.14,
+      "z": 0.02
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegR",
+     "Mesh": "BruteLegR",
+     "Position": {
+      "x": 0.19,
+      "y": 0.5,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Breeder",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "BreederBody",
+     "Position": {
+      "x": 0,
+      "y": 0.5,
+      "z": 0.1
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Sac",
+     "Mesh": "BreederSac",
+     "Position": {
+      "x": 0,
+      "y": 0.5,
+      "z": -0.14
+     },
+     "Moves": "Sac",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "BreederHead",
+     "Position": {
+      "x": 0,
+      "y": 0.55,
+      "z": 0.36
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0L",
+     "Mesh": "BreederLeg0L",
+     "Position": {
+      "x": -0.22,
+      "y": 0.46,
+      "z": -0.2
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0R",
+     "Mesh": "BreederLeg0R",
+     "Position": {
+      "x": 0.22,
+      "y": 0.46,
+      "z": -0.2
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1L",
+     "Mesh": "BreederLeg1L",
+     "Position": {
+      "x": -0.22,
+      "y": 0.46,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1R",
+     "Mesh": "BreederLeg1R",
+     "Position": {
+      "x": 0.22,
+      "y": 0.46,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 1.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2L",
+     "Mesh": "BreederLeg2L",
+     "Position": {
+      "x": -0.22,
+      "y": 0.46,
+      "z": 0.2
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2R",
+     "Mesh": "BreederLeg2R",
+     "Position": {
+      "x": 0.22,
+      "y": 0.46,
+      "z": 0.2
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Devourer",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "DevourerBody",
+     "Position": {
+      "x": 0,
+      "y": 1.1,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Head",
+     "Mesh": "DevourerHead",
+     "Position": {
+      "x": 0,
+      "y": 1.62,
+      "z": 0.3
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "JawL",
+     "Mesh": "DevourerJawL",
+     "Position": {
+      "x": -0.44,
+      "y": 0.92,
+      "z": 0.46
+     },
+     "Moves": "Jaw",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmL",
+     "Mesh": "DevourerArmL",
+     "Position": {
+      "x": -0.66,
+      "y": 1.28,
+      "z": 0.1
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmorL",
+     "Mesh": "DevourerArmorL",
+     "Position": {
+      "x": -0.74,
+      "y": 1.48,
+      "z": 0.08
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "SacL",
+     "Mesh": "DevourerSacL",
+     "Position": {
+      "x": -0.4,
+      "y": 1.4,
+      "z": -0.5
+     },
+     "Moves": "Sac",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "JawR",
+     "Mesh": "DevourerJawR",
+     "Position": {
+      "x": 0.44,
+      "y": 0.92,
+      "z": 0.46
+     },
+     "Moves": "Jaw",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "ArmR",
+     "Mesh": "DevourerArmR",
+     "Position": {
+      "x": 0.66,
+      "y": 1.28,
+      "z": 0.1
+     },
+     "Moves": "Arm",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "ArmorR",
+     "Mesh": "DevourerArmorR",
+     "Position": {
+      "x": 0.74,
+      "y": 1.48,
+      "z": 0.08
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "SacR",
+     "Mesh": "DevourerSacR",
+     "Position": {
+      "x": 0.4,
+      "y": 1.4,
+      "z": -0.5
+     },
+     "Moves": "Sac",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0L",
+     "Mesh": "DevourerLeg0L",
+     "Position": {
+      "x": -0.52,
+      "y": 0.7,
+      "z": -0.4
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg0R",
+     "Mesh": "DevourerLeg0R",
+     "Position": {
+      "x": 0.52,
+      "y": 0.7,
+      "z": -0.4
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1L",
+     "Mesh": "DevourerLeg1L",
+     "Position": {
+      "x": -0.52,
+      "y": 0.7,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    },
+    {
+     "Name": "Leg1R",
+     "Mesh": "DevourerLeg1R",
+     "Position": {
+      "x": 0.52,
+      "y": 0.7,
+      "z": 0.0
+     },
+     "Moves": "Leg",
+     "Phase": 1.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2L",
+     "Mesh": "DevourerLeg2L",
+     "Position": {
+      "x": -0.52,
+      "y": 0.7,
+      "z": 0.4
+     },
+     "Moves": "Leg",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Leg2R",
+     "Mesh": "DevourerLeg2R",
+     "Position": {
+      "x": 0.52,
+      "y": 0.7,
+      "z": 0.4
+     },
+     "Moves": "Leg",
+     "Phase": 0.5,
+     "Loose": true
+    }
+   ]
+  },
+  {
+   "Name": "Astronaut",
+   "Parts": [
+    {
+     "Name": "Body",
+     "Mesh": "AstronautBody",
+     "Position": {
+      "x": 0,
+      "y": 0.35,
+      "z": 0
+     },
+     "Moves": "Body",
+     "Phase": 0.0,
+     "Loose": false
+    },
+    {
+     "Name": "Backpack",
+     "Mesh": "AstronautBackpack",
+     "Position": {
+      "x": 0,
+      "y": 0.37,
+      "z": -0.18
+     },
+     "Moves": "Armor",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "Head",
+     "Mesh": "AstronautHead",
+     "Position": {
+      "x": 0,
+      "y": 0.52,
+      "z": 0
+     },
+     "Moves": "Head",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmL",
+     "Mesh": "AstronautArmL",
+     "Position": {
+      "x": -0.2,
+      "y": 0.44,
+      "z": 0
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegL",
+     "Mesh": "AstronautLegL",
+     "Position": {
+      "x": -0.1,
+      "y": 0.23,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "ArmR",
+     "Mesh": "AstronautArmR",
+     "Position": {
+      "x": 0.2,
+      "y": 0.44,
+      "z": 0
+     },
+     "Moves": "Arm",
+     "Phase": 0.0,
+     "Loose": true
+    },
+    {
+     "Name": "LegR",
+     "Mesh": "AstronautLegR",
+     "Position": {
+      "x": 0.1,
+      "y": 0.23,
+      "z": 0
+     },
+     "Moves": "Stride",
+     "Phase": 0.0,
+     "Loose": true
+    }
+   ]
+  }
+ ]
+}
