@@ -2,9 +2,9 @@
 using Assets.Data.Util;
 using Assets.Data.Util.Toast;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Material = Assets.Data.Enum.Material;
 
 namespace Assets.Data.Service
 {
@@ -12,10 +12,25 @@ namespace Assets.Data.Service
     {
         public bool IsOpen;
 
+        private const float Width = 348f;
+        private const float Height = 372f;
+        private const float Side = 16f;
+        private const float ContentWidth = Width - Side * 2 - 4;
+
         private InputMaster _input;
-        private Transform _panel;
+        private RectTransform _panel;
         private MachineService _machine;
+        private Text _title;
+        private Text _subtitle;
+        private Image _icon;
+        private Text _energyText;
+        private Text _processText;
+        private Text _powerLabel;
+        private Text _power;
+        private PixelBar _energyBar;
+        private PixelBar _processBar;
         private Button _fuelButton;
+        private Image _fuelIcon;
         private Text _fuelText;
 
         private void OnEnable()
@@ -34,14 +49,52 @@ namespace Assets.Data.Service
 
             _input.MachineScreen.OpenMachineScreen.performed += _ => OpenScreen();
             _input.MachineScreen.EscapeMachineScreen.performed += _ => CloseScreen();
+        }
 
-            // Map Panel
-            _panel = transform.Find("Panel");
+        private void Start()
+        {
+            var locale = Locale.Translate["WindowsMachine"];
 
-            // Map Button
-            _panel.Find("Buttons").Find("Close").GetComponentInChildren<Button>().onClick.AddListener(CloseScreen);
+            _panel = PixelUi.CreateWindow(transform, "Panel", out _title, out _subtitle);
+            _panel.gameObject.SetActive(false);
+            PixelUi.Anchor(_panel, new Vector2(0, .5f), new Vector2(8, 0), new Vector2(Width, Height));
+
+            // The icon takes the place of the title, that goes to the right
+            var slot = PixelUi.Place(PixelUi.CreateFrame(_panel, "Icon", "Slot"), Side, 14, 76, 76);
+            _icon = PixelUi.CreateIcon(slot.transform, "Image", null);
+            PixelUi.Stretch(_icon.rectTransform, 6);
+            _title.fontSize = PixelUi.SmallText;
+            PixelUi.Place(_title, 104, 28, 0, 20);
+            PixelUi.Place(_subtitle, 104, 50, 0, 20);
+
+            _energyText = CreateStatus("Energy", locale["Energy"], PixelUi.GetIcon(Material.Energy), 104, out _);
+            _energyBar = PixelUi.Place(PixelBar.Create(_panel, "EnergyBar", "BarGreen"), Side, 138, ContentWidth, PixelBar.Height);
+
+            _processText = CreateStatus("ProcessTime", locale["ProcessTime"], PixelUi.GetSprite("Time"), 168, out _);
+            _processBar = PixelUi.Place(PixelBar.Create(_panel, "ProcessBar", "BarBlue"), Side, 202, ContentWidth, PixelBar.Height);
+
+            _power = CreateStatus("Power", "", PixelUi.GetSprite("Categories/Generator"), 232, out _powerLabel);
 
             CreateFuelButton();
+
+            var close = PixelUi.Place(PixelUi.CreateButton(_panel, "Close"), Side, Height - 56, ContentWidth, 36);
+            close.onClick.AddListener(CloseScreen);
+            PixelUi.CreateText(close.transform, "Text", alignment: TextAnchor.MiddleCenter).text = $"{locale["Close"]}  (Esc)";
+        }
+
+        /// <summary>
+        /// Line with an icon, a name and the value on the right
+        /// </summary>
+        private Text CreateStatus(string statusName, string title, Sprite icon, float y, out Text label)
+        {
+            PixelUi.Place(PixelUi.CreateIcon(_panel, $"{statusName}Icon", icon), Side, y, PixelUi.IconSize, PixelUi.IconSize);
+
+            label = PixelUi.CreateText(_panel, $"{statusName}Label");
+            label.text = title;
+            PixelUi.Place(label, Side + 40, y, 196, PixelUi.IconSize);
+
+            var value = PixelUi.CreateText(_panel, statusName, alignment: TextAnchor.MiddleRight);
+            return PixelUi.Place(value, Side + 236, y, ContentWidth - 236, PixelUi.IconSize);
         }
 
         /// <summary>
@@ -49,18 +102,19 @@ namespace Assets.Data.Service
         /// </summary>
         private void CreateFuelButton()
         {
-            var fuel = new GameObject("Fuel", typeof(RectTransform), typeof(Image), typeof(Button));
-            fuel.transform.SetParent(_panel, false);
-
-            var rect = fuel.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(280, 50);
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
-            rect.anchoredPosition = new Vector2(0, -440);
-            fuel.GetComponent<Image>().color = new Color(0, 0, 0, .6f);
-
-            _fuelButton = fuel.GetComponent<Button>();
+            _fuelButton = PixelUi.Place(PixelUi.CreateButton(_panel, "Fuel"), Side, 270, ContentWidth, 40);
             _fuelButton.onClick.AddListener(InsertFuel);
-            _fuelText = Utilities.CreateText(fuel.transform, 18);
+
+            _fuelIcon = PixelUi.CreateIcon(_fuelButton.transform, "Image", null);
+            PixelUi.Place(_fuelIcon, 8, 4, PixelUi.IconSize, PixelUi.IconSize);
+
+            _fuelText = PixelUi.CreateText(_fuelButton.transform, "Text");
+            PixelUi.Place(_fuelText, 48, 0, 180, 40);
+
+            var add = PixelUi.CreateText(_fuelButton.transform, "Add", alignment: TextAnchor.MiddleRight);
+            add.text = "+1";
+            add.color = PixelUi.GoodColor;
+            PixelUi.Place(add, 228, 0, ContentWidth - 242, 40);
         }
 
         private void InsertFuel()
@@ -86,42 +140,32 @@ namespace Assets.Data.Service
 
         private void UpdateScreen(MachineService machine)
         {
-            // Update Title
-            _panel.Find("Title").Find("Text").GetComponent<TextMeshProUGUI>().text = machine.Type.Title;
+            var isGenerator = machine.Type.Category == CategoryItemEnum.Generator;
 
-            // Update Information
-            _panel.Find("Information").Find("Energy").GetComponentInChildren<TextMeshProUGUI>()
-                .text = $"{machine.Buffer}/{machine.Type.MaxBuffer}";
+            _title.text = machine.Type.Title.ToUpper();
+            _subtitle.text = Locale.Translate["BuildScreen"][$"{machine.Type.Category}"];
+            _icon.sprite = machine.Type.Icon;
 
-            var power = _panel.Find("Information").Find("Power").GetComponentInChildren<TextMeshProUGUI>();
-            if (machine.Type.Power > 0)
-            {
-                power.text = $"+{machine.Type.Power}μ";
-                power.color = Color.green;
-            }
-            else
-            {
-                power.text = $"-{machine.Type.Power}μ";
-                power.color = Color.red;
-            }
+            _energyText.text = $"{machine.Buffer}/{machine.Type.MaxBuffer}";
+            _energyBar.Show(machine.Buffer, machine.Type.MaxBuffer);
 
-            _panel.Find("Information").Find("ProcessTime").GetComponentInChildren<TextMeshProUGUI>()
-                .text = $"{machine.ProcessTime}/{machine.Type.MaxProcessTime}";
+            _processText.text = $"{Mathf.FloorToInt(machine.ProcessTime)}/{machine.Type.MaxProcessTime}";
+            _processBar.Show(machine.ProcessTime, machine.Type.MaxProcessTime);
+
+            // Generators give this energy and the others use it
+            _powerLabel.text = Locale.Translate["WindowsMachine"][isGenerator ? "PowerGenerated" : "PowerConsume"];
+            _power.text = $"{(isGenerator ? "+" : "-")}{machine.Type.Power}\u00B5";
+            _power.color = isGenerator ? PixelUi.GoodColor : PixelUi.BadColor;
 
             // Fuel
-            var isGenerator = machine.Type.Category == CategoryItemEnum.Generator && machine.Type.Inputs.Any();
-            _fuelButton.gameObject.SetActive(isGenerator);
-            if (isGenerator)
-                _fuelText.text = $"{machine.Type.Inputs[0].Material}: {machine.Amount}   [+1]";
-
-            // Process Sliders
-            var energy = _panel.Find("Process").Find("Energy").GetComponentInChildren<Slider>();
-            energy.maxValue = machine.Type.MaxBuffer;
-            energy.value = machine.Buffer;
-
-            var process = _panel.Find("Process").Find("ProcessTime").GetComponentInChildren<Slider>();
-            process.maxValue = machine.Type.MaxProcessTime;
-            process.value = machine.ProcessTime;
+            var usesFuel = isGenerator && machine.Type.Inputs.Any();
+            _fuelButton.gameObject.SetActive(usesFuel);
+            if (usesFuel)
+            {
+                var fuel = machine.Type.Inputs[0].Material;
+                _fuelIcon.sprite = PixelUi.GetIcon(fuel);
+                _fuelText.text = $"{PixelUi.GetName(fuel)}: {machine.Amount}";
+            }
         }
 
         private void OpenScreen()

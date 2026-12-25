@@ -10,57 +10,67 @@ namespace Assets.Data.Service
     /// </summary>
     public class InventoryScreenService : MonoBehaviour
     {
-        private const float TitleHeight = 50f;
+        private const int Columns = 2;
+        private const int MinLines = 5;
+        private const float SlotWidth = 236f;
+        private const float SlotHeight = 40f;
+        private const float Space = 4f;
+        private const float Top = 70f;
+        private const float Side = 16f;
 
-        private Transform _list;
+        private RectTransform _list;
         private Text _title;
+        private Text _subtitle;
 
         /// <summary>
         /// Create the window, closed, inside of main screen
         /// </summary>
         public static InventoryScreenService Create(Transform mainScreen)
         {
-            var screen = new GameObject("InventoryScreen", typeof(RectTransform), typeof(Image));
-            screen.transform.SetParent(mainScreen, false);
-            screen.GetComponent<RectTransform>().sizeDelta = new Vector2(600, 450);
-            screen.GetComponent<Image>().color = new Color(0, 0, 0, .85f);
-            screen.SetActive(false);
+            var screen = PixelUi.CreateWindow(mainScreen, "InventoryScreen", out var title, out var subtitle);
+            screen.gameObject.SetActive(false);
 
-            var service = screen.AddComponent<InventoryScreenService>();
-
-            service._title = Utilities.CreateText(screen.transform, 24);
-            var title = service._title.rectTransform;
-            title.anchorMin = new Vector2(0, 1);
-            title.offsetMin = new Vector2(0, -TitleHeight);
-
-            var list = new GameObject("List", typeof(RectTransform), typeof(GridLayoutGroup));
-            list.transform.SetParent(screen.transform, false);
-            var rect = list.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = new Vector2(0, -TitleHeight);
-
-            var grid = list.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(280, 40);
-            grid.childAlignment = TextAnchor.UpperCenter;
-            service._list = list.transform;
+            var service = screen.gameObject.AddComponent<InventoryScreenService>();
+            service._title = title;
+            service._subtitle = subtitle;
+            service._list = PixelUi.Create(screen, "List");
 
             return service;
         }
 
         public void Open()
         {
-            Utilities.ResetChildTransform(_list);
+            PixelUi.Clear(_list);
 
+            var locale = Locale.Translate["Inventory"];
             var inventory = GameHandler.Inventory.Items.ToList();
-            _title.text = Locale.Translate["Inventory"][inventory.Count == 0 ? "Empty" : "Title"];
+            _title.text = locale["Title"].ToUpper();
+            _subtitle.text = locale[inventory.Count == 0 ? "Empty" : "Subtitle"];
 
-            foreach (var material in inventory)
+            // The window grows with the materials, and the empty slots are also shown
+            var lines = Mathf.Max(MinLines, Mathf.CeilToInt((float)inventory.Count / Columns));
+            var size = new Vector2(Columns * (SlotWidth + Space) - Space, lines * (SlotHeight + Space) - Space);
+            PixelUi.Anchor(this, Vector2.one / 2, Vector2.zero, size + new Vector2(Side * 2 + 4, Top + Side + 4));
+            PixelUi.Place(_list, Side, Top, size.x, size.y);
+
+            for (var i = 0; i < Columns * lines; i++)
             {
-                var item = Utilities.CreateText(_list, 18);
-                item.name = $"{material.Key}";
-                item.text = $"{material.Key}: {material.Value}";
+                var slot = PixelUi.CreateFrame(_list, "Slot", "Slot");
+                PixelUi.Place(slot, i % Columns * (SlotWidth + Space), i / Columns * (SlotHeight + Space), SlotWidth, SlotHeight);
+                if (i >= inventory.Count) continue;
+
+                var material = inventory[i];
+                slot.name = $"{material.Key}";
+                PixelUi.Place(PixelUi.CreateIcon(slot.transform, "Image", PixelUi.GetIcon(material.Key)), 6, 4, PixelUi.IconSize, PixelUi.IconSize);
+
+                var title = PixelUi.CreateText(slot.transform, "Text");
+                title.text = PixelUi.GetName(material.Key);
+                PixelUi.Place(title, 46, 0, 140, SlotHeight);
+
+                var amount = PixelUi.CreateText(slot.transform, "Amount", alignment: TextAnchor.MiddleRight);
+                amount.text = $"{material.Value}";
+                amount.color = PixelUi.TitleColor;
+                PixelUi.Place(amount, 186, 0, SlotWidth - 198, SlotHeight);
             }
 
             gameObject.SetActive(true);

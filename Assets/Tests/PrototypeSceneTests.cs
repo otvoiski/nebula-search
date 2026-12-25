@@ -5,8 +5,8 @@ using Assets.Data;
 using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
+using Assets.Data.Util;
 using NUnit.Framework;
-using TMPro;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -201,7 +201,10 @@ namespace Assets.Tests
 
             var texts = view.InventoryScreenService.GetComponentsInChildren<Text>().Select(x => x.text).ToList();
             foreach (var item in GameHandler.Inventory.Items)
-                CollectionAssert.Contains(texts, $"{item.Key}: {item.Value}");
+            {
+                CollectionAssert.Contains(texts, PixelUi.GetName(item.Key));
+                CollectionAssert.Contains(texts, $"{item.Value}");
+            }
 
             view.ToggleInventory();
             Assert.IsFalse(view.InventoryScreenService.gameObject.activeSelf);
@@ -213,7 +216,7 @@ namespace Assets.Tests
             _buildScreen.SendMessage("ToggleBuildScreen");
             yield return null;
 
-            var icons = _buildScreen.Find("Menu").GetComponentsInChildren<Button>()
+            var icons = _buildScreen.Find("Window/Menu").GetComponentsInChildren<Button>()
                 .Select(x => x.transform.Find("Image").GetComponent<Image>().sprite)
                 .ToList();
 
@@ -227,13 +230,11 @@ namespace Assets.Tests
         {
             yield return OpenInfo("Coal Generator");
 
-            var texts = _buildScreen.Find("Info/Top/Resources").GetComponentsInChildren<TMP_Text>();
+            var resources = _buildScreen.Find("Window/Info/Resources").Cast<Transform>();
 
             CollectionAssert.AreEquivalent(
-                new[] { "Copper\n15/3", "Cable\n30/3", "EletronicParts\n10/2" },
-                texts.Select(x => x.text));
-            foreach (var text in texts)
-                Assert.IsFalse(text.isTextOverflowing, $"{text.text} doesn't fit");
+                new[] { "Copper 15/3", "Cable 30/3", "EletronicParts 10/2" },
+                resources.Select(x => $"{x.name} {x.Find("Amount").GetComponent<Text>().text}"));
         }
 
         [UnityTest]
@@ -290,14 +291,14 @@ namespace Assets.Tests
 
             Assert.AreEqual(
                 GameHandler.Items.Sum(x => x.Value.Count),
-                _buildScreen.Find("List").GetComponentsInChildren<Button>().Length);
+                _buildScreen.Find("Window/List").GetComponentsInChildren<Button>().Length);
         }
 
         [UnityTest]
         public IEnumerator BuildButtonIsOnlyEnabledWithResources()
         {
             yield return OpenInfo("Coal Generator");
-            var button = _buildScreen.Find("Info/Bot/Buttons/Build/Button").GetComponent<Button>();
+            var button = _buildScreen.Find("Window/Info/BuildButton").GetComponent<Button>();
             Assert.IsTrue(button.interactable);
 
             GameHandler.Inventory.TryConsume(new[]
@@ -324,7 +325,7 @@ namespace Assets.Tests
             _buildScreen.SendMessage("EscapeBuildScreen");
             yield return null;
             Assert.IsNull(_gameHandler.GetComponentInChildren<MachineService>());
-            Assert.IsTrue(_buildScreen.Find("List").gameObject.activeSelf);
+            Assert.IsTrue(_buildScreen.Find("Window").gameObject.activeSelf);
 
             _buildScreen.SendMessage("EscapeBuildScreen");
             Assert.IsFalse(ViewHandler.IsOpen);
@@ -333,13 +334,33 @@ namespace Assets.Tests
         [UnityTest]
         public IEnumerator HudFollowsTheInventory()
         {
-            var materials = _viewHandler.transform.Find("MainScreen/HUD/Bottom/Materials").GetComponent<Text>();
-            StringAssert.Contains("Cable 30", materials.text);
+            // The amounts are created again on each change
+            string GetCables() => _viewHandler.transform.Find("MainScreen/HUD/Bar/Materials/Cable/Amount").GetComponent<Text>().text;
+            Assert.AreEqual("30", GetCables());
 
             yield return ChooseItem("Wire");
             ConstructAt(EmptyPosition);
 
-            StringAssert.Contains("Cable 29", materials.text);
+            Assert.AreEqual("29", GetCables());
+        }
+
+        [Test]
+        public void InterfaceScalesByWholeNumbers()
+        {
+            Assert.AreEqual(1, PixelCanvasService.GetScale(new Vector2(1280, 720)));
+            Assert.AreEqual(1, PixelCanvasService.GetScale(new Vector2(1137, 533)));
+            Assert.AreEqual(2, PixelCanvasService.GetScale(new Vector2(1920, 1080)));
+            Assert.AreEqual(.5f, PixelCanvasService.GetScale(new Vector2(360, 640)));
+        }
+
+        [Test]
+        public void EveryMaterialHasIconAndName()
+        {
+            foreach (Material material in System.Enum.GetValues(typeof(Material)))
+            {
+                Assert.IsNotNull(PixelUi.GetIcon(material), $"{material}");
+                Assert.IsNotEmpty(PixelUi.GetName(material), $"{material}");
+            }
         }
 
         [UnityTest]
@@ -364,11 +385,11 @@ namespace Assets.Tests
             _buildScreen.SendMessage("ToggleBuildScreen");
             yield return null;
 
-            _buildScreen.Find("Menu").GetComponentsInChildren<Button>().First().onClick.Invoke();
+            _buildScreen.Find("Window/Menu").GetComponentsInChildren<Button>().First().onClick.Invoke();
             yield return null;
 
-            _buildScreen.Find("List").GetComponentsInChildren<Button>()
-                .Single(x => x.GetComponentInChildren<TMP_Text>().text == title)
+            _buildScreen.Find("Window/List").GetComponentsInChildren<Button>()
+                .Single(x => x.GetComponentInChildren<Text>().text == title)
                 .onClick.Invoke();
             yield return null;
         }
@@ -380,7 +401,7 @@ namespace Assets.Tests
         {
             yield return OpenInfo(title);
 
-            _buildScreen.Find("Info/Bot/Buttons/Build/Button").GetComponent<Button>().onClick.Invoke();
+            _buildScreen.Find("Window/Info/BuildButton").GetComponent<Button>().onClick.Invoke();
             yield return null;
         }
 

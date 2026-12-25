@@ -6,37 +6,28 @@ using UnityEngine.UI;
 namespace Assets.Data.Service
 {
     /// <summary>
-    /// Bar with the keys and the materials of the player, hidden while a window is open
+    /// Materials and keys of the player on the corners, hidden while a window is open
     /// </summary>
     public class HudService : MonoBehaviour
     {
-        private const float KeysWidth = 400f;
-        private const float VersionWidth = 110f;
+        private const float Margin = 8f;
+        private const float Padding = 10f;
+        private const float KeyHeight = 26f;
+        private const float MaterialWidth = 76f;
+        private const int MaterialsPerLine = 9;
 
-        private GameObject _bar;
-        private Text _materials;
+        private RectTransform _bar;
+        private RectTransform _materials;
 
         private void Start()
         {
-            _bar = transform.Find("Bottom").gameObject;
+            _bar = PixelUi.Create(transform, "Bar");
+            _materials = PixelUi.CreateFrame(_bar, "Materials", "Window").rectTransform;
 
             var locale = Locale.Translate["Hud"];
-            var keys = Utilities.CreateText(_bar.transform, 14);
-            keys.name = "Keys";
-            keys.text = $"B: {locale["Build"]}     Tab: {locale["Inventory"]}";
-            keys.alignment = TextAnchor.MiddleLeft;
-            keys.rectTransform.offsetMin = new Vector2(20, 0);
-            keys.rectTransform.anchorMax = new Vector2(0, 1);
-            keys.rectTransform.offsetMax = new Vector2(KeysWidth, 0);
-
-            // The materials use all the space between the keys and the version
-            _materials = Utilities.CreateText(_bar.transform, 14);
-            _materials.name = "Materials";
-            _materials.rectTransform.offsetMin = new Vector2(KeysWidth, 0);
-            _materials.rectTransform.offsetMax = new Vector2(-VersionWidth, 0);
-            _materials.resizeTextForBestFit = true;
-            _materials.resizeTextMinSize = 8;
-            _materials.resizeTextMaxSize = 14;
+            var x = -Margin;
+            x = AddKey("Tab", locale["Inventory"], x);
+            AddKey("B", locale["Build"], x);
 
             GameHandler.Inventory.Changed += ShowMaterials;
             ShowMaterials();
@@ -49,13 +40,54 @@ namespace Assets.Data.Service
 
         private void Update()
         {
-            if (_bar.activeSelf == ViewHandler.IsOpen)
-                _bar.SetActive(!ViewHandler.IsOpen);
+            if (_bar.gameObject.activeSelf == ViewHandler.IsOpen)
+                _bar.gameObject.SetActive(!ViewHandler.IsOpen);
+        }
+
+        /// <summary>
+        /// Add the key to the left of the last one, and return where the next one ends
+        /// </summary>
+        private float AddKey(string key, string action, float right)
+        {
+            var corner = Vector2.right;
+
+            var label = PixelUi.AddShadow(PixelUi.CreateText(_bar, $"{key} Label"));
+            label.text = action;
+            var width = Mathf.Ceil(label.preferredWidth) + 2;
+            PixelUi.Anchor(label, corner, new Vector2(right, Margin), new Vector2(width, KeyHeight));
+            right -= width + 6;
+
+            var chip = PixelUi.CreateFrame(_bar, key, "Key");
+            var text = PixelUi.CreateText(chip.transform, "Text", alignment: TextAnchor.MiddleCenter);
+            text.text = key;
+            text.color = PixelUi.KeyColor;
+            width = Mathf.Max(KeyHeight, Mathf.Ceil(text.preferredWidth) + 14);
+            PixelUi.Anchor(chip, corner, new Vector2(right, Margin), new Vector2(width, KeyHeight));
+
+            return right - width - 16;
         }
 
         private void ShowMaterials()
         {
-            _materials.text = string.Join("     ", GameHandler.Inventory.Items.Select(x => $"{x.Key} {x.Value}"));
+            PixelUi.Clear(_materials);
+
+            var materials = GameHandler.Inventory.Items.ToList();
+            for (var i = 0; i < materials.Count; i++)
+            {
+                var item = PixelUi.Place(PixelUi.Create(_materials, $"{materials[i].Key}"),
+                    Padding + i % MaterialsPerLine * MaterialWidth, 8 + i / MaterialsPerLine * PixelUi.IconSize,
+                    MaterialWidth, PixelUi.IconSize);
+
+                PixelUi.Place(PixelUi.CreateIcon(item, "Image", PixelUi.GetIcon(materials[i].Key)), 0, 0, PixelUi.IconSize, PixelUi.IconSize);
+                var amount = PixelUi.CreateText(item, "Amount");
+                amount.text = $"{materials[i].Value}";
+                PixelUi.Place(amount, PixelUi.IconSize + 4, 0, MaterialWidth - PixelUi.IconSize - 4, PixelUi.IconSize);
+            }
+
+            var columns = Mathf.Min(materials.Count, MaterialsPerLine);
+            var lines = Mathf.CeilToInt((float)materials.Count / MaterialsPerLine);
+            PixelUi.Place(_materials, Margin, Margin, columns * MaterialWidth + Padding * 2, lines * PixelUi.IconSize + 20);
+            _materials.gameObject.SetActive(materials.Count > 0);
         }
     }
 }

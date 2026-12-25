@@ -4,7 +4,6 @@ using Assets.Data.Util;
 using Assets.Data.Util.Toast;
 using System;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,36 +13,42 @@ namespace Assets.Data.Service
     {
         private const string AllItems = "All";
 
-        private static readonly Color SelectedColor = new Color(.25f, .53f, .26f);
-        private static readonly Color MissingColor = new Color(1f, .45f, .45f);
+        private const float Width = 700f;
+        private const float Height = 500f;
+        private const float Side = 16f;
+        private const float Top = 74f;
+        private const float ContentHeight = Height - Top - Side - 4;
+        private const float MenuWidth = 136f;
+        private const float ListWidth = 244f;
+        private const float InfoWidth = 264f;
+        private const float Space = 10f;
 
         [SerializeField] private bool _isOpen;
         private InputMaster _input;
-        private Transform _build;
-        private Transform _menu;
-        private Transform _list;
-        private Transform _info;
-        private GameObject _menuItem;
-        private GameObject _listItem;
-        private GameObject _resourceItem;
+        private RectTransform _window;
+        private RectTransform _menu;
+        private RectTransform _list;
+        private RectTransform _info;
+        private Image _icon;
+        private Text _title;
+        private Text _category;
+        private Text _description;
+        private RectTransform _resources;
+        private Text _status;
+        private Button _buildButton;
+        private GameObject _hint;
+        private Text _hintTitle;
+        private RectTransform _hintCost;
         private GameObject _itemToConstruct;
         private MachineModel _machineToConstruct;
         private Transform _gameHandler;
         private Transform _map;
-        private Text _hint;
-        private Text _status;
         private Image _selectedCategory;
         private Image _selectedItem;
-        private Color _unselectedColor;
-        private string _category = AllItems;
+        private string _openedCategory = AllItems;
 
         private void Awake()
         {
-            _build = transform.Find("Build");
-            _menu = transform.Find("Menu");
-            _list = transform.Find("List");
-            _info = transform.Find("Info");
-
             _input = new InputMaster();
 
             _input.BuildScreen.ToggleBuildScreen.performed += _ => ToggleBuildScreen();
@@ -53,74 +58,133 @@ namespace Assets.Data.Service
 
         private void Start()
         {
-            _menuItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/Menu/Item/Item Variant");
-            _listItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/List/Item");
-            _unselectedColor = _listItem.GetComponent<Image>().color;
-            _resourceItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/Info/Top/Item");
-
             _gameHandler = GameObject.Find("GAME HANDLER").transform;
             _map = GameObject.Find("Map").transform;
 
+            CreateWindow();
+            CreateInfo();
             CreateHint();
-            CreateStatus();
 
-            CloseBuildScreen();
+            _window.gameObject.SetActive(false);
+            _hint.SetActive(false);
         }
 
         /// <summary>
-        /// Text at the bottom of the screen, shown while the player chooses the place
+        /// Window with the categories, the items of the category and the information of the item
+        /// </summary>
+        private void CreateWindow()
+        {
+            var locale = Locale.Translate["BuildScreen"];
+
+            _window = PixelUi.CreateWindow(transform, "Window", out var title, out var subtitle);
+            PixelUi.Anchor(_window, new Vector2(0, .5f), new Vector2(8, 0), new Vector2(Width, Height));
+            title.text = locale["BuildMode"].ToUpper();
+            subtitle.text = locale["Subtitle"];
+
+            _menu = PixelUi.Place(PixelUi.Create(_window, "Menu"), Side, Top, MenuWidth, ContentHeight);
+            var menu = _menu.gameObject.AddComponent<GridLayoutGroup>();
+            menu.cellSize = new Vector2(MenuWidth, 44);
+            menu.spacing = new Vector2(0, 4);
+
+            // The list can be bigger than the window, then it scrolls
+            var view = PixelUi.CreateFrame(_window, "List", "Slot");
+            PixelUi.Place(view, Side + MenuWidth + Space, Top, ListWidth, ContentHeight);
+
+            var viewport = PixelUi.Stretch(PixelUi.Create(view.transform, "Viewport"), 6);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            _list = PixelUi.Create(viewport, "Items");
+            _list.anchorMin = new Vector2(0, 1);
+            _list.pivot = new Vector2(.5f, 1);
+            var list = _list.gameObject.AddComponent<GridLayoutGroup>();
+            list.cellSize = new Vector2(114, 112);
+            list.spacing = new Vector2(4, 4);
+            _list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = _list;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30;
+        }
+
+        private void CreateInfo()
+        {
+            var locale = Locale.Translate["BuildScreen"];
+
+            _info = PixelUi.Create(_window, "Info");
+            PixelUi.Place(_info, Side + MenuWidth + ListWidth + Space * 2, Top, InfoWidth, ContentHeight);
+
+            var slot = PixelUi.Place(PixelUi.CreateFrame(_info, "Icon", "Slot"), 0, 0, 76, 76);
+            _icon = PixelUi.CreateIcon(slot.transform, "Image", null);
+            PixelUi.Stretch(_icon.rectTransform, 6);
+
+            _title = PixelUi.CreateText(_info, "Title", alignment: TextAnchor.LowerLeft);
+            _title.color = PixelUi.TitleColor;
+            PixelUi.Place(_title, 86, 0, InfoWidth - 86, 38);
+
+            _category = PixelUi.CreateText(_info, "Category");
+            _category.color = PixelUi.SubtitleColor;
+            PixelUi.Place(_category, 86, 40, InfoWidth - 86, 20);
+
+            _description = PixelUi.CreateText(_info, "Description", alignment: TextAnchor.UpperLeft);
+            _description.color = PixelUi.MutedColor;
+            PixelUi.Place(_description, 0, 86, InfoWidth, 90);
+
+            var resources = PixelUi.CreateText(_info, "ResourcesTitle");
+            resources.text = locale["Resources"];
+            resources.color = PixelUi.SubtitleColor;
+            PixelUi.Place(resources, 0, 180, InfoWidth, 20);
+
+            _resources = PixelUi.Place(PixelUi.Create(_info, "Resources"), 0, 204, InfoWidth, 136);
+            var grid = _resources.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(InfoWidth, PixelUi.IconSize);
+            grid.spacing = new Vector2(0, 2);
+
+            _status = PixelUi.CreateText(_info, "Status", alignment: TextAnchor.MiddleCenter);
+            _status.color = PixelUi.BadColor;
+            PixelUi.Place(_status, 0, ContentHeight - 66, InfoWidth, 20);
+
+            _buildButton = PixelUi.Place(PixelUi.CreateButton(_info, "BuildButton"), 0, ContentHeight - 40, InfoWidth, 40);
+            PixelUi.CreateText(_buildButton.transform, "Text", alignment: TextAnchor.MiddleCenter).text = locale["Build"].ToUpper();
+        }
+
+        /// <summary>
+        /// Shown at the bottom while the player chooses the place
         /// </summary>
         private void CreateHint()
         {
-            var hint = new GameObject("Hint", typeof(RectTransform), typeof(Image));
-            hint.transform.SetParent(_build, false);
+            var hint = PixelUi.CreateFrame(transform, "Hint", "Window");
+            PixelUi.Anchor(hint, new Vector2(.5f, 0), new Vector2(0, 8), new Vector2(480, 92));
 
-            var rect = hint.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0);
-            rect.anchoredPosition = new Vector2(0, 30);
-            rect.sizeDelta = new Vector2(760, 60);
-            hint.GetComponent<Image>().color = new Color(0, 0, 0, .7f);
+            _hintTitle = PixelUi.CreateText(hint.transform, "Title");
+            _hintTitle.color = PixelUi.TitleColor;
+            PixelUi.Place(_hintTitle, Side, 10, 220, 20);
 
-            _hint = Utilities.CreateText(hint.transform, 16);
-            hint.SetActive(false);
-        }
+            var keys = PixelUi.CreateText(hint.transform, "Keys");
+            keys.text = Locale.Translate["BuildScreen"]["Hint"];
+            keys.color = PixelUi.SubtitleColor;
+            PixelUi.Place(keys, Side, 64, 440, 18);
 
-        /// <summary>
-        /// The hint takes the place of the title
-        /// </summary>
-        private void ShowHint(bool isVisible)
-        {
-            _hint.transform.parent.gameObject.SetActive(isVisible);
-            _build.Find("Text").gameObject.SetActive(!isVisible);
-        }
+            _hintCost = PixelUi.Place(PixelUi.Create(hint.transform, "Cost"), Side, 30, 440, PixelUi.IconSize);
+            var grid = _hintCost.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(108, PixelUi.IconSize);
 
-        /// <summary>
-        /// Text over the build button, with the reason of why it's disabled
-        /// </summary>
-        private void CreateStatus()
-        {
-            _status = Utilities.CreateText(_info.Find("Bot"), 12);
-            _status.name = "Status";
-            _status.color = MissingColor;
-            _status.rectTransform.anchorMin = new Vector2(0, 1);
-            _status.rectTransform.offsetMin = new Vector2(10, -36);
-            _status.rectTransform.offsetMax = new Vector2(-10, 0);
+            _hint = hint.gameObject;
         }
 
         private void ToggleBuildScreen()
         {
             try
             {
-                switch (_build.gameObject.activeSelf)
+                switch (IsActive)
                 {
                     case false when !ViewHandler.IsOpen:
                         {
-                            _build.gameObject.SetActive(true);
-                            _menu.gameObject.SetActive(true);
+                            _window.gameObject.SetActive(true);
 
                             ViewHandler.IsOpen = true;
-
-                            Translate();
 
                             // Load all items and each category in menu
                             var allItems = AddCategory(AllItems);
@@ -143,24 +207,18 @@ namespace Assets.Data.Service
             }
         }
 
-        private void Translate()
-        {
-            var locale = Locale.Translate["BuildScreen"];
-
-            _build.Find("Text").GetComponent<TMP_Text>().text = locale["BuildMode"];
-            _info.Find("Top/Resources Title/Text").GetComponent<TMP_Text>().text = locale["Resources"];
-            _info.Find("Mid/Description/Title").GetComponent<TMP_Text>().text = locale["Description"];
-            _info.Find("Bot/Buttons/Build/Button/Text").GetComponent<Text>().text = locale["Build"];
-        }
+        private bool IsActive => _window.gameObject.activeSelf || _hint.activeSelf;
 
         private Image AddCategory(string category)
         {
-            var item = Instantiate(_menuItem, _menu);
+            var item = PixelUi.CreateButton(_menu, category);
             var image = item.GetComponent<Image>();
+            item.onClick.AddListener(delegate { SelectCategory(image, category); });
 
-            item.GetComponent<Button>().onClick.AddListener(delegate { SelectCategory(image, category); });
-            item.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/{category}");
-            item.transform.Find("Text").GetComponent<TMP_Text>().text = Locale.Translate["BuildScreen"][category];
+            PixelUi.Place(PixelUi.CreateIcon(item.transform, "Image", PixelUi.GetSprite($"Categories/{category}")), 8, 6, PixelUi.IconSize, PixelUi.IconSize);
+            var text = PixelUi.CreateText(item.transform, "Text");
+            text.text = Locale.Translate["BuildScreen"][category];
+            PixelUi.Place(text, 46, 0, MenuWidth - 50, 44);
 
             return image;
         }
@@ -173,35 +231,39 @@ namespace Assets.Data.Service
 
         private void AddItem(MachineModel machine)
         {
-            var item = Instantiate(_listItem, _list);
+            var item = PixelUi.CreateButton(_list, machine.Title);
             var image = item.GetComponent<Image>();
-
-            item.GetComponent<Button>().onClick.AddListener(delegate
+            item.onClick.AddListener(delegate
             {
                 Select(ref _selectedItem, image);
                 OpenInfo(machine);
             });
-            item.transform.Find("Text").GetComponent<TMP_Text>().text = machine.Title;
-            item.transform.Find("Image").GetComponent<Image>().sprite = machine.Icon;
+
+            var icon = PixelUi.CreateIcon(item.transform, "Image", machine.Icon);
+            PixelUi.Anchor(icon, new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(PixelUi.ItemIconSize, PixelUi.ItemIconSize));
+
+            var text = PixelUi.CreateText(item.transform, "Text", alignment: TextAnchor.MiddleCenter);
+            text.text = machine.Title;
+            PixelUi.Place(text, 4, 72, 106, 36);
         }
 
         /// <summary>
         /// Highlight the button, and only it
         /// </summary>
-        private void Select(ref Image selected, Image image)
+        private static void Select(ref Image selected, Image image)
         {
-            if (selected != null) selected.color = _unselectedColor;
+            if (selected != null) selected.sprite = PixelUi.GetSprite("Button");
 
             selected = image;
-            selected.color = SelectedColor;
+            selected.sprite = PixelUi.GetSprite("ButtonSelected");
         }
 
         private void OpenList(string category)
         {
             try
             {
-                _category = category;
-                Utilities.ResetChildTransform(_list);
+                _openedCategory = category;
+                PixelUi.Clear(_list);
 
                 // Set info screen with false case user click again on list
                 _info.gameObject.SetActive(false);
@@ -212,8 +274,6 @@ namespace Assets.Data.Service
 
                 foreach (var machine in machines)
                     AddItem(machine);
-
-                _list.gameObject.SetActive(true);
             }
             catch (Exception e)
             {
@@ -225,56 +285,22 @@ namespace Assets.Data.Service
         {
             try
             {
-                // Change Title - TOP
-                _info
-                    .Find("Top")
-                    .Find("Title")
-                    .Find("Text")
-                    .GetComponent<TMP_Text>()
-                    .text = machine.Title;
+                _icon.sprite = machine.Icon;
+                _title.text = machine.Title.ToUpper();
+                _category.text = Locale.Translate["BuildScreen"][$"{machine.Category}"];
+                _description.text = machine.Description;
 
-                var resources = _info
-                    .Find("Top")
-                    .Find("Resources");
-
-                // MID
-                Utilities.ResetChildTransform(resources);
-
+                PixelUi.Clear(_resources);
                 foreach (var resource in machine.ResourcesToBuild)
-                {
-                    var i = Instantiate(_resourceItem, resources);
-
-                    //i.transform.Find("Image") .GetComponent<Image>().sprite; // Get Icon from Material
-                    var text = i.transform.Find("Text").GetComponent<TMP_Text>();
-                    var amount = GameHandler.Inventory.GetAmount(resource.Material);
-                    text.text = $"{resource.Material}\n{amount}/{resource.Amount}";
-                    text.color = amount < resource.Amount ? MissingColor : Color.white;
-                }
-
-                // Set the description info menu
-                _info
-                    .Find("Mid")
-                    .Find("Description")
-                    .Find("Text")
-                    .GetComponent<TMP_Text>()
-                    .text = machine.Description;
-
-                // BOT
-                // Info/Bot/Buttons/Build/Button
-                var build = _info
-                    .Find("Bot")
-                    .Find("Buttons")
-                    .Find("Build")
-                    .Find("Button")
-                    .GetComponent<Button>();
+                    AddResource(resource);
 
                 // Forget the items opened before this one
-                build.onClick.RemoveAllListeners();
-                build.onClick.AddListener(delegate { ReadyToConstruct(machine); });
+                _buildButton.onClick.RemoveAllListeners();
+                _buildButton.onClick.AddListener(delegate { ReadyToConstruct(machine); });
 
                 // Say before the click why it can't be constructed
                 var reason = GetReasonToNotConstruct(machine);
-                build.interactable = reason == null;
+                _buildButton.interactable = reason == null;
                 _status.text = reason;
 
                 // Show screen
@@ -284,6 +310,30 @@ namespace Assets.Data.Service
             {
                 Toast.Exception(e);
             }
+        }
+
+        private void AddResource(MachineModel.ResourcesToBuildObject resource)
+        {
+            var item = PixelUi.CreateFrame(_resources, $"{resource.Material}", "Slot");
+            PixelUi.Place(PixelUi.CreateIcon(item.transform, "Image", PixelUi.GetIcon(resource.Material)), 4, 0, PixelUi.IconSize, PixelUi.IconSize);
+
+            var title = PixelUi.CreateText(item.transform, "Text");
+            title.text = PixelUi.GetName(resource.Material);
+            PixelUi.Place(title, 42, 0, 140, PixelUi.IconSize);
+
+            PixelUi.Place(CreateAmount(item.transform, resource, TextAnchor.MiddleRight), 182, 0, InfoWidth - 192, PixelUi.IconSize);
+        }
+
+        /// <summary>
+        /// How much the player has and needs, in red when it isn't enough
+        /// </summary>
+        private static Text CreateAmount(Transform parent, MachineModel.ResourcesToBuildObject resource, TextAnchor alignment)
+        {
+            var amount = GameHandler.Inventory.GetAmount(resource.Material);
+            var text = PixelUi.CreateText(parent, "Amount", alignment: alignment);
+            text.text = $"{amount}/{resource.Amount}";
+            text.color = amount < resource.Amount ? PixelUi.BadColor : PixelUi.GoodColor;
+            return text;
         }
 
         private static string GetReasonToNotConstruct(MachineModel machine)
@@ -312,13 +362,6 @@ namespace Assets.Data.Service
 
                 Utilities.ResetChildTransform(_gameHandler);
 
-                // set menu off
-                _menu.gameObject.SetActive(false);
-                // set list off
-                _list.gameObject.SetActive(false);
-                // set info off
-                _info.gameObject.SetActive(false);
-
                 // instance item
                 _itemToConstruct = Instantiate(machine.Prefab, _gameHandler);
                 _machineToConstruct = machine;
@@ -331,10 +374,17 @@ namespace Assets.Data.Service
                 // It's only a preview until the player constructs it
                 SetWorking(_itemToConstruct, false);
 
-                var cost = machine.ResourcesToBuild
-                    .Select(x => $"{x.Material} {GameHandler.Inventory.GetAmount(x.Material)}/{x.Amount}");
-                _hint.text = $"{machine.Title}   {string.Join("   ", cost)}\n{Locale.Translate["BuildScreen"]["Hint"]}";
-                ShowHint(true);
+                _hintTitle.text = machine.Title.ToUpper();
+                PixelUi.Clear(_hintCost);
+                foreach (var resource in machine.ResourcesToBuild)
+                {
+                    var item = PixelUi.Create(_hintCost, $"{resource.Material}");
+                    PixelUi.Place(PixelUi.CreateIcon(item, "Image", PixelUi.GetIcon(resource.Material)), 0, 0, PixelUi.IconSize, PixelUi.IconSize);
+                    PixelUi.Place(CreateAmount(item, resource, TextAnchor.MiddleLeft), 36, 0, 70, PixelUi.IconSize);
+                }
+
+                _window.gameObject.SetActive(false);
+                _hint.SetActive(true);
             }
             catch (Exception e)
             {
@@ -346,7 +396,7 @@ namespace Assets.Data.Service
         {
             try
             {
-                if (!_build || !ViewHandler.IsOpen || !_itemToConstruct) return;
+                if (!ViewHandler.IsOpen || !_itemToConstruct) return;
 
                 if (!CanConstruct())
                 {
@@ -388,10 +438,10 @@ namespace Assets.Data.Service
         {
             _itemToConstruct = null;
             Utilities.ResetChildTransform(_gameHandler);
-            ShowHint(false);
+            _hint.SetActive(false);
 
-            _menu.gameObject.SetActive(true);
-            OpenList(_category);
+            _window.gameObject.SetActive(true);
+            OpenList(_openedCategory);
         }
 
         private void EscapeBuildScreen()
@@ -427,16 +477,14 @@ namespace Assets.Data.Service
             try
             {
                 // Escape is shared with other screens, don't release IsOpen for them
-                if (!_build.gameObject.activeSelf) return;
+                if (!IsActive) return;
 
-                _build.gameObject.SetActive(false);
-                _menu.gameObject.SetActive(false);
-                _list.gameObject.SetActive(false);
+                _window.gameObject.SetActive(false);
                 _info.gameObject.SetActive(false);
-                ShowHint(false);
+                _hint.SetActive(false);
 
-                Utilities.ResetChildTransform(_menu);
-                Utilities.ResetChildTransform(_list);
+                PixelUi.Clear(_menu);
+                PixelUi.Clear(_list);
 
                 _itemToConstruct = null;
                 Utilities.ResetChildTransform(_gameHandler);

@@ -8,8 +8,11 @@ Generator = Gerador
 Energy = Armazenamento de energia
 ProcessTime = Tempo processamento
 PowerConsume = Uso de energia
+PowerGenerated = Energia gerada
+Close = Fechar
 
 [BuildScreen]
+Subtitle = Escolha o que construir
 BuildMode = Modo de construção
 CannotConstructTitle = Falha ao construir!
 CannotConstruct = Você não pode construir aqui!
@@ -26,6 +29,7 @@ Wire = Cabos
 Gas = Gás
 
 [Inventory]
+Subtitle = O que você está carregando
 Title = Inventário
 Empty = Inventário vazio
 MissingFuel = Falta combustível no inventário.
@@ -33,3 +37,22 @@ MissingFuel = Falta combustível no inventário.
 [Hud]
 Build = Construir
 Inventory = Inventário
+
+[Material]
+Energy = Energia
+Water = Água
+Ice = Gelo
+Stone = Pedra
+Wood = Madeira
+Hydrogen = Hidrogênio
+Oxygen = Oxigênio
+Carbon = Carbono
+Coal = Carvão
+Steel = Aço
+Copper = Cobre
+Iron = Ferro
+Gold = Ouro
+Diamond = Diamante
+EletronicParts = Peças eletrônicas
+Cable = Cabo
+Pipe = Cano
