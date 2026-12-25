@@ -241,6 +241,7 @@ NuclearFuel = Combustível nuclear
 Rocket = Foguete
 
 [Combat]
+Destroyed = Construção destruída
 BaseAttack = Sua base está sendo atacada!
 NightWave = A noite deixou eles mais fortes
 NestDestroyed = NINHO DESTRUÍDO

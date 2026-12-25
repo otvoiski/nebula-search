@@ -37,6 +37,7 @@ namespace Assets.Data.Combat
             Root.gameObject.AddComponent<WaveService>();
             Root.gameObject.AddComponent<RoamService>();
             Root.gameObject.AddComponent<CombatProgress>();
+            Root.gameObject.AddComponent<LossService>();
         }
     }
 }
