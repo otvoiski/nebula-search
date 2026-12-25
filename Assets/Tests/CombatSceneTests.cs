@@ -303,15 +303,17 @@ namespace Assets.Tests
             _player.transform.rotation = Quaternion.LookRotation(Vector3.forward);
 
             // All the kinds, one beside the other
+            var shown = new System.Collections.Generic.List<EnemyService>();
             for (var i = 0; i < EnemyIds.Length; i++)
             {
                 var enemy = EnemyService.Create(EnemyIds[i], _player.transform.position + new Vector3(4.2f - i % 5 * 2.1f, 0, -2.4f - i / 5 * -5.4f));
                 enemy.enabled = false;
+                shown.Add(enemy);
                 enemy.transform.rotation = Quaternion.Euler(0, 40, 0);
             }
             yield return Wait(1);
             Save("1 enemies");
-            foreach (var enemy in EnemyService.All.ToList()) Object.Destroy(enemy.gameObject);
+            foreach (var enemy in shown) Object.Destroy(enemy.gameObject);
             yield return null;
 
             _player.Health.DamageTaken = 0;

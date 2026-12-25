@@ -583,7 +583,7 @@ def write_material():
     if os.path.exists(path):
         return
     with open(os.path.join(META, "Palette.mat")) as file:
-        text = file.read().replace("m_Name: Palette", "m_Name: Combat")
+        text = file.read().replace("m_Name: Palette", "m_Name: Combat").replace("InstancingVariants: 0", "InstancingVariants: 1")
     for name in ("Palette", "PaletteMetallic", "PaletteEmission"):
         with open(os.path.join(META, f"{name}.png.meta")) as file:
             old = re.search(r"guid: (\w+)", file.read())[1]

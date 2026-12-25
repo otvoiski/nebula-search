@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Assets.Data.Combat
 {
@@ -20,24 +19,15 @@ namespace Assets.Data.Combat
         private const float LayerHeight = .0007f;
 
         private readonly Mesh _mesh;
-        private readonly Vector3[] _vertices = new Vector3[Max * VerticesByStain];
-        private readonly Vector2[] _uvs = new Vector2[Max * VerticesByStain];
-        private bool _isChanged;
+        private readonly GoreVertex[] _vertices = new GoreVertex[Max * VerticesByStain];
+        private int _uploaded;
 
         public int Total { get; private set; }
 
         public FloorStains(Transform parent)
         {
-            var normals = new Vector3[_vertices.Length];
-            for (var i = 0; i < normals.Length; i++) normals[i] = Vector3.up;
-
-            _mesh = new Mesh { name = "Stains", indexFormat = IndexFormat.UInt32 };
-            _mesh.MarkDynamic();
-            _mesh.vertices = _vertices;
-            _mesh.normals = normals;
-            _mesh.uv = _uvs;
-            _mesh.triangles = CreateTriangles();
-            _mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 10000);
+            for (var i = 0; i < _vertices.Length; i++) _vertices[i].Normal = Vector3.up;
+            _mesh = GoreVertex.CreateMesh("Stains", _vertices, CreateTriangles());
             CombatArt.Create(parent, "Stains", _mesh, false);
         }
 
@@ -70,20 +60,19 @@ namespace Assets.Data.Combat
             var first = Total % Max * VerticesByStain;
             point.y = CombatService.FloorHeight + .004f + Total % Layers * LayerHeight;
             Total++;
-            _isChanged = true;
 
-            for (var i = 0; i < VerticesByStain; i++) _uvs[first + i] = uv;
+            for (var i = 0; i < VerticesByStain; i++) _vertices[first + i].Uv = uv;
 
-            _vertices[first] = point;
+            _vertices[first].Position = point;
             for (var i = 0; i < Rim; i++)
-                _vertices[first + 1 + i] = point + GetSide(i * Mathf.PI * 2 / Rim) * (size * Random.Range(.55f, 1.1f));
+                _vertices[first + 1 + i].Position = point + GetSide(i * Mathf.PI * 2 / Rim) * (size * Random.Range(.55f, 1.1f));
 
             for (var drop = 0; drop < Drops; drop++)
             {
                 var center = point + GetSide(Random.value * Mathf.PI * 2) * (size * Random.Range(1.1f, 1.9f));
                 var side = size * Random.Range(.08f, .28f);
                 for (var i = 0; i < 4; i++)
-                    _vertices[first + Rim + 1 + drop * 4 + i] = center + GetSide(i * Mathf.PI / 2) * side;
+                    _vertices[first + Rim + 1 + drop * 4 + i].Position = center + GetSide(i * Mathf.PI / 2) * side;
             }
         }
 
@@ -92,14 +81,19 @@ namespace Assets.Data.Combat
             return new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
         }
 
+        /// <summary>
+        /// Send only the new stains
+        /// </summary>
         public void Upload()
         {
-            if (!_isChanged) return;
-            _isChanged = false;
-
-            const MeshUpdateFlags flags = MeshUpdateFlags.DontRecalculateBounds;
-            _mesh.SetVertices(_vertices, 0, _vertices.Length, flags);
-            _mesh.SetUVs(0, _uvs, 0, _uvs.Length, flags);
+            _uploaded = Mathf.Max(_uploaded, Total - Max);
+            while (_uploaded < Total)
+            {
+                var first = _uploaded % Max;
+                var count = Mathf.Min(Total - _uploaded, Max - first);
+                _mesh.SetVertexBufferData(_vertices, first * VerticesByStain, first * VerticesByStain, count * VerticesByStain, 0, GoreVertex.Fast);
+                _uploaded += count;
+            }
         }
 
         public void Destroy()

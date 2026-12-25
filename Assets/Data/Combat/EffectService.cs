@@ -11,7 +11,7 @@ namespace Assets.Data.Combat
     /// </summary>
     public class EffectService : MonoBehaviour
     {
-        private const int MaxLights = 6;
+        private const int MaxLights = 3;
 
         private class Trail
         {
@@ -281,10 +281,10 @@ namespace Assets.Data.Combat
 
             Instance._puffs.Add(new GrainCloud.Grain
             {
-                Position = point, Axis = Vector3.up, Size = radius * 1.1f, Growth = radius * 3, Life = .07f, Colors = _white
+                Position = point, Axis = Vector3.up, Size = radius * .7f, Growth = radius * 2, Life = .05f, Colors = _white
             });
 
-            var amount = Mathf.Clamp(Mathf.RoundToInt(radius * 11), 8, 40);
+            var amount = Mathf.Clamp(Mathf.RoundToInt(radius * 11), 8, 30);
             for (var i = 0; i < amount; i++)
             {
                 var side = Random.onUnitSphere;
@@ -292,12 +292,12 @@ namespace Assets.Data.Combat
                 Instance._puffs.Add(new GrainCloud.Grain
                 {
                     Position = point + side * (radius * .2f),
-                    Velocity = side * (radius * Random.Range(1.2f, 3.4f)),
+                    Velocity = side * (radius * Random.Range(1.5f, 4.5f)),
                     Axis = Random.onUnitSphere,
-                    Size = radius * Random.Range(.25f, .55f),
-                    Growth = -radius * Random.Range(.1f, .5f),
+                    Size = Mathf.Min(.75f, radius * Random.Range(.14f, .34f)),
+                    Growth = -radius * Random.Range(.1f, .4f),
                     Drag = 3.5f,
-                    Life = Random.Range(.3f, .75f),
+                    Life = Random.Range(.2f, .5f),
                     Colors = colors
                 });
             }
@@ -306,7 +306,7 @@ namespace Assets.Data.Combat
             if (!isAcid && !isPlasma)
             {
                 for (var i = 0; i < amount / 3; i++)
-                    Smoke(point + Random.insideUnitSphere * (radius * .5f), radius * Random.Range(.2f, .4f));
+                    Smoke(point + Random.insideUnitSphere * (radius * .5f), Mathf.Min(.4f, radius * Random.Range(.12f, .25f)));
             }
 
             GoreService.Pool(point, radius * .55f, isAcid ? "acid" : "scorch");

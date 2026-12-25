@@ -84,7 +84,7 @@ namespace Assets.Data.Combat
             var count = WeaponModel.All.Count;
             var width = count * (SlotSize + SlotSpace) - SlotSpace + 28;
             var panel = PixelUi.CreateFrame(_screen, "Player", "Window");
-            PixelUi.Anchor(panel, Vector2.zero, new Vector2(8, 8), new Vector2(width, 116));
+            PixelUi.Anchor(panel, Vector2.zero, new Vector2(8, 26), new Vector2(width, 116));
 
             PixelUi.Place(PixelUi.CreateIcon(panel.transform, "HealthIcon", PixelUi.GetSprite("Weapons/Health")), 10, 8, PixelUi.IconSize, PixelUi.IconSize);
             _healthBar = PixelUi.Place(PixelBar.Create(panel.transform, "HealthBar", "BarRed"), 46, 14, 208, PixelBar.Height);
@@ -116,15 +116,18 @@ namespace Assets.Data.Combat
         {
             var top = new Vector2(.5f, 1);
 
+            var panel = PixelUi.CreateFrame(_screen, "WavePanel", "Window");
+            PixelUi.Anchor(panel, top, new Vector2(0, -52), new Vector2(236, 66));
+
             _waveText = PixelUi.AddShadow(PixelUi.CreateText(_screen, "Wave", PixelUi.BigText, TextAnchor.MiddleCenter));
             _waveText.color = PixelUi.TitleColor;
             PixelUi.Anchor(_waveText, top, new Vector2(0, -56), new Vector2(260, 34));
 
             _waveHint = PixelUi.AddShadow(PixelUi.CreateText(_screen, "WaveHint", alignment: TextAnchor.MiddleCenter));
-            PixelUi.Anchor(_waveHint, top, new Vector2(0, -88), new Vector2(330, 20));
+            PixelUi.Anchor(_waveHint, top, new Vector2(0, -90), new Vector2(220, 20));
 
             _boss = PixelUi.Create(_screen, "Boss");
-            PixelUi.Anchor(_boss, top, new Vector2(0, -112), new Vector2(328, 44));
+            PixelUi.Anchor(_boss, top, new Vector2(0, -122), new Vector2(328, 44));
             _bossName = PixelUi.AddShadow(PixelUi.CreateText(_boss, "Name", alignment: TextAnchor.MiddleCenter));
             _bossName.color = PixelUi.BadColor;
             PixelUi.Place(_bossName, 0, 0, 328, 20);
@@ -277,7 +280,7 @@ namespace Assets.Data.Combat
             _subtitle.gameObject.SetActive(_announce > 0);
 
             _comboTimer -= Time.deltaTime;
-            _combo.gameObject.SetActive(_comboTimer > 0 && _kills >= FirstCombo);
+            _combo.gameObject.SetActive(!_player.Health.IsDead && _comboTimer > 0 && _kills >= FirstCombo);
             _combo.text = $"{locale[_kills >= 16 ? "Combo3" : _kills >= 8 ? "Combo2" : "Combo1"]} x{_kills}";
         }
     }

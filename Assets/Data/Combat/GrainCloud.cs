@@ -35,9 +35,7 @@ namespace Assets.Data.Combat
         private readonly Mesh _mesh;
         private readonly Vector3[] _shape;
         private readonly Vector3[] _shapeNormals;
-        private readonly Vector3[] _vertices;
-        private readonly Vector3[] _normals;
-        private readonly Vector2[] _uvs;
+        private readonly GoreVertex[] _vertices;
         private readonly int _indexCount;
         private int _next;
 
@@ -50,18 +48,11 @@ namespace Assets.Data.Combat
             _shapeNormals = shape.normals;
             _indexCount = shape.triangles.Length;
 
-            _vertices = new Vector3[max * _shape.Length];
-            _normals = new Vector3[_vertices.Length];
-            _uvs = new Vector2[_vertices.Length];
-
+            _vertices = new GoreVertex[max * _shape.Length];
             var triangles = shape.triangles;
-            _mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
-            _mesh.MarkDynamic();
-            _mesh.vertices = _vertices;
-            _mesh.triangles = Enumerable.Range(0, max)
+            _mesh = GoreVertex.CreateMesh(name, _vertices, Enumerable.Range(0, max)
                 .SelectMany(i => triangles.Select(x => x + i * _shape.Length))
-                .ToArray();
-            _mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 10000);
+                .ToArray());
             CombatArt.Create(parent, name, _mesh, false);
             Upload();
         }
@@ -133,17 +124,16 @@ namespace Assets.Data.Combat
                 {
                     var point = _shape[j] * grain.Size;
                     var normal = _shapeNormals[j];
-                    _vertices[start + j] = grain.Position + x * point.x + y * point.y + z * point.z;
-                    _normals[start + j] = x * normal.x + y * normal.y + z * normal.z;
-                    _uvs[start + j] = uv;
+                    ref var vertex = ref _vertices[start + j];
+                    vertex.Position = grain.Position + x * point.x + y * point.y + z * point.z;
+                    vertex.Normal = x * normal.x + y * normal.y + z * normal.z;
+                    vertex.Uv = uv;
                 }
             }
 
-            const MeshUpdateFlags flags = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
-            _mesh.SetVertices(_vertices, 0, _vertices.Length, flags);
-            _mesh.SetNormals(_normals, 0, _normals.Length, flags);
-            _mesh.SetUVs(0, _uvs, 0, _uvs.Length, flags);
-            _mesh.SetSubMesh(0, new SubMeshDescriptor(0, Count * _indexCount) { vertexCount = Count * _shape.Length }, flags);
+            var total = Count * _shape.Length;
+            if (total > 0) _mesh.SetVertexBufferData(_vertices, 0, 0, total, 0, GoreVertex.Fast);
+            _mesh.SetSubMesh(0, new SubMeshDescriptor(0, Count * _indexCount) { vertexCount = total }, GoreVertex.Fast);
         }
 
         public void Destroy()

@@ -268,6 +268,9 @@ namespace Assets.Data.Combat
                 piece.Velocity = new Vector3(piece.Velocity.x * .55f, speed * .35f, piece.Velocity.z * .55f);
                 piece.Spin *= .5f;
                 piece.IsResting = speed < 1.5f;
+
+                // On the floor the shadow is hidden under it
+                if (piece.IsResting) piece.Item.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             piece.Item.position = position;
         }

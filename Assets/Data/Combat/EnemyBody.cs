@@ -9,7 +9,10 @@ namespace Assets.Data.Combat
     /// </summary>
     public class EnemyBody : MonoBehaviour
     {
-        private const float FlashTime = .06f;
+        private const float FlashTime = .05f;
+
+        // With a hit on each frame, the enemy would be always white
+        private const float FlashDelay = .2f;
 
         private class Part
         {
@@ -23,6 +26,7 @@ namespace Assets.Data.Combat
         private Transform _upper;
         private float _step;
         private float _flash;
+        private float _lastFlash = -1;
         private int _legs;
         private bool _isFlashing;
 
@@ -142,6 +146,8 @@ namespace Assets.Data.Combat
 
         public void Flash(float time = FlashTime)
         {
+            if (Time.time - _lastFlash < FlashDelay && time <= FlashTime) return;
+            _lastFlash = Time.time;
             _flash = Mathf.Max(_flash, time);
             SetFlashing(true);
         }

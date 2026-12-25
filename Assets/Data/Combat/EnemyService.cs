@@ -125,6 +125,7 @@ namespace Assets.Data.Combat
             else if (CanAttack()) StartAttack();
             else Walk(delta);
 
+            MoveAway(delta);
             Place();
         }
 
@@ -158,7 +159,6 @@ namespace Assets.Data.Combat
 
             var direction = GetDirection();
             if (Type.Flight <= 0) direction = AvoidObstacles(direction, delta);
-            direction += GetSeparation();
             direction.y = 0;
             direction = Vector3.ClampMagnitude(direction, 1);
 
@@ -251,25 +251,38 @@ namespace Assets.Data.Combat
             return false;
         }
 
-        private Vector3 GetSeparation()
+        /// <summary>
+        /// Nobody stays inside of another one nor of the player. The small ones give way
+        /// </summary>
+        private void MoveAway(float delta)
         {
-            var separation = Vector3.zero;
+            if (_leap > 0) return;
+
+            var away = Vector3.zero;
             foreach (var other in _all)
             {
-                if (other == this) continue;
+                if (other == this || other._leap > 0 || (other.Type.Flight > 0) != (Type.Flight > 0)) continue;
 
-                var offset = transform.position - other.transform.position;
-                offset.y = 0;
-                var space = Type.Radius + other.Type.Radius + .05f;
-                var distance = offset.magnitude;
-                if (distance >= space) continue;
-
-                // The small ones give way
-                var weight = Mathf.Clamp(other.Type.Weight / Type.Weight, .1f, 2);
-                var side = distance > .01f ? offset / distance : new Vector3(Random.value - .5f, 0, Random.value - .5f);
-                separation += side * ((space - distance) / space * 2.5f * weight);
+                var part = other.Type.Weight / (other.Type.Weight + Type.Weight);
+                away += GetOverlap(other.transform.position, Type.Radius + other.Type.Radius + .05f) * part;
             }
-            return separation;
+
+            var player = PlayerCombatService.Instance;
+            if (player != null && !player.Health.IsDead && Type.Flight <= 0)
+                away += GetOverlap(player.transform.position, Type.Radius + player.Health.Radius);
+
+            transform.position += Vector3.ClampMagnitude(away, delta * 7);
+        }
+
+        private Vector3 GetOverlap(Vector3 other, float space)
+        {
+            var offset = transform.position - other;
+            offset.y = 0;
+            var distance = offset.magnitude;
+            if (distance >= space) return Vector3.zero;
+
+            var side = distance > .01f ? offset / distance : new Vector3(Random.value - .5f, 0, Random.value - .5f).normalized;
+            return side * (space - distance);
         }
 
         private void Turn(Vector3 direction, float delta)
@@ -344,13 +357,13 @@ namespace Assets.Data.Combat
             // The arms go up before the hit
             Body.Speed = 0;
             Body.Attack = part;
-            transform.position += (_push + GetSeparation() * .5f) * delta;
+            transform.position += _push * delta;
             Turn(GetAim(), delta);
 
             if (_attack == EnemyAttackEnum.Burst)
             {
                 Body.Swelling = part;
-                if (Mathf.Repeat(_windup, .18f) < .09f) Body.Flash(.05f);
+                if (Mathf.Repeat(_windup, .18f) < .09f) Body.Flash(.06f);
             }
 
             if (_windup > 0) return;
