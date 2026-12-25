@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Assets.Data.Enum;
@@ -13,6 +14,8 @@ namespace Assets.Data.Model
 
         public IEnumerable<KeyValuePair<Material, int>> Items => _items;
 
+        public event Action Changed;
+
         public int GetAmount(Material material)
         {
             return _items.TryGetValue(material, out var amount) ? amount : 0;
@@ -23,6 +26,15 @@ namespace Assets.Data.Model
             if (amount <= 0) return;
 
             _items[material] = GetAmount(material) + amount;
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Check if there is enough of all materials of the cost
+        /// </summary>
+        public bool Has(IEnumerable<MachineModel.ResourcesToBuildObject> cost)
+        {
+            return GetTotal(cost).All(x => GetAmount(x.Key) >= x.Value);
         }
 
         /// <summary>
@@ -30,21 +42,25 @@ namespace Assets.Data.Model
         /// </summary>
         public bool TryConsume(IEnumerable<MachineModel.ResourcesToBuildObject> cost)
         {
-            var total = cost
-                .Where(x => x.Amount > 0)
-                .GroupBy(x => x.Material)
-                .ToDictionary(x => x.Key, x => x.Sum(item => item.Amount));
+            if (!Has(cost)) return false;
 
-            if (total.Any(x => GetAmount(x.Key) < x.Value)) return false;
-
-            foreach (var item in total)
+            foreach (var item in GetTotal(cost))
             {
                 _items[item.Key] -= item.Value;
                 if (_items[item.Key] == 0)
                     _items.Remove(item.Key);
             }
 
+            Changed?.Invoke();
             return true;
+        }
+
+        private static Dictionary<Material, int> GetTotal(IEnumerable<MachineModel.ResourcesToBuildObject> cost)
+        {
+            return cost
+                .Where(x => x.Amount > 0)
+                .GroupBy(x => x.Material)
+                .ToDictionary(x => x.Key, x => x.Sum(item => item.Amount));
         }
     }
 }

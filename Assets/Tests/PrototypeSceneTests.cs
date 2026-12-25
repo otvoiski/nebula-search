@@ -283,6 +283,66 @@ namespace Assets.Tests
             Assert.IsNull(GetItemAt(EmptyPosition));
         }
 
+        [UnityTest]
+        public IEnumerator BuildScreenOpensWithAllItems()
+        {
+            _buildScreen.SendMessage("ToggleBuildScreen");
+            yield return null;
+
+            Assert.AreEqual(
+                GameHandler.Items.Sum(x => x.Value.Count),
+                _buildScreen.Find("List").GetComponentsInChildren<Button>().Length);
+        }
+
+        [UnityTest]
+        public IEnumerator BuildButtonIsOnlyEnabledWithResources()
+        {
+            yield return OpenInfo("Coal Generator");
+            var button = _buildScreen.Find("Info/Bot/Buttons/Build/Button").GetComponent<Button>();
+            Assert.IsTrue(button.interactable);
+
+            GameHandler.Inventory.TryConsume(new[]
+            {
+                new MachineModel.ResourcesToBuildObject { Material = Material.Copper, Amount = 13 }
+            });
+            _buildScreen.SendMessage("CloseBuildScreen");
+            yield return OpenInfo("Coal Generator");
+            Assert.IsFalse(button.interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsBuildingUntilEscape()
+        {
+            yield return ChooseItem("Wire");
+            ConstructAt(EmptyPosition);
+            yield return null;
+            ConstructAt(EmptyPosition + Vector3.right);
+            yield return null;
+
+            Assert.IsNotNull(GetItemAt(EmptyPosition));
+            Assert.IsNotNull(GetItemAt(EmptyPosition + Vector3.right));
+
+            _buildScreen.SendMessage("EscapeBuildScreen");
+            yield return null;
+            Assert.IsNull(_gameHandler.GetComponentInChildren<MachineService>());
+            Assert.IsTrue(_buildScreen.Find("List").gameObject.activeSelf);
+
+            _buildScreen.SendMessage("EscapeBuildScreen");
+            Assert.IsFalse(ViewHandler.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator HudFollowsTheInventory()
+        {
+            var materials = _viewHandler.transform.Find("MainScreen/HUD/Bottom/Materials").GetComponent<Text>();
+            StringAssert.Contains("Cable 30", materials.text);
+
+            yield return ChooseItem("Wire");
+            ConstructAt(EmptyPosition);
+
+            StringAssert.Contains("Cable 29", materials.text);
+        }
+
         /// <summary>
         /// Open the build screen and select the item on the list
         /// </summary>
