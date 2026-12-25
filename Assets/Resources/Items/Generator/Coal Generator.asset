@@ -17,10 +17,10 @@ MonoBehaviour:
   MaxProcessTime: 20
   Title: Coal Generator
   Category: 0
+  Order: 0
   Icon: {fileID: 21300000, guid: f181204eb6b6c0a3fe819a6371ff93fa, type: 3}
   Prefab: {fileID: 3667545186027503144, guid: 3e2b100d02fa89e428f0283f2529cfc8, type: 3}
-  Description: "O gerador de carv\xE3o \xE9 bem simples porem gera muito CO\xB2 mas
-    at\xE9 que da conta da energia... at\xE9 um certo momento."
+  Description: "Burns coal to make energy. Simple and cheap, good to start with."
   ResourcesToBuild:
   - Material: 10
     Amount: 3
@@ -31,6 +31,12 @@ MonoBehaviour:
   Inputs:
   - Material: 8
     Amount: 1
-  Outputs:
-  - Material: 0
-    Amount: 32
+  Outputs: []
+  Recipes: []
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 150
+  IsTarget: 1

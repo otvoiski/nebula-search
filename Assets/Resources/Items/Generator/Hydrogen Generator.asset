@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Hydrogen Generator
+  m_EditorClassIdentifier: 
+  MaxBuffer: 800
+  Power: 60
+  MaxProcessTime: 10
+  Title: Hydrogen Generator
+  Category: 0
+  Order: 3
+  Icon: {fileID: 21300000, guid: e265b808d50b16a333fcdda7ff8625d9, type: 3}
+  Prefab: {fileID: 779508856083078162, guid: 3ba732431a42b59e21f0e86722c8bdb2, type: 3}
+  Description: "Burns hydrogen with oxygen, that arrive by gas pipes. What is left is water."
+  ResourcesToBuild:
+  - Material: 9
+    Amount: 4
+  - Material: 16
+    Amount: 6
+  - Material: 14
+    Amount: 4
+  Inputs:
+  - Material: 5
+    Amount: 10
+  - Material: 6
+    Amount: 5
+  Outputs:
+  - Material: 1
+    Amount: 10
+  Recipes: []
+  Capacity: 60
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 2.5
+  Health: 160
+  IsTarget: 1

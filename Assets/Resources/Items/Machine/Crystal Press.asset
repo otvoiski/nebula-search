@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Crystal Press
+  m_EditorClassIdentifier: 
+  MaxBuffer: 1000
+  Power: 80
+  MaxProcessTime: 0
+  Title: Crystal Press
+  Category: 1
+  Order: 19
+  Icon: {fileID: 21300000, guid: de26a5416a1383de08ca75a82338684f, type: 3}
+  Prefab: {fileID: 253195283249077757, guid: ebf522e1a1563ef4ac9cea5df1b5a8fd, type: 3}
+  Description: "Crushes carbon into diamonds, or grows nebula crystals."
+  ResourcesToBuild:
+  - Material: 9
+    Amount: 12
+  - Material: 123
+    Amount: 4
+  - Material: 100
+    Amount: 6
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 30
+    Inputs:
+    - Material: 7
+      Amount: 50
+    Outputs:
+    - Material: 13
+      Amount: 1
+  - Time: 40
+    Inputs:
+    - Material: 13
+      Amount: 1
+    - Material: 121
+      Amount: 4
+    Outputs:
+    - Material: 103
+      Amount: 2
+  Capacity: 150
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 200
+  IsTarget: 1

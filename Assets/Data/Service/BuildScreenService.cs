@@ -243,7 +243,7 @@ namespace Assets.Data.Service
             PixelUi.Anchor(icon, new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(PixelUi.ItemIconSize, PixelUi.ItemIconSize));
 
             var text = PixelUi.CreateText(item.transform, "Text", alignment: TextAnchor.MiddleCenter);
-            text.text = machine.Title;
+            text.text = machine.Name;
             PixelUi.Place(text, 4, 72, 106, 36);
         }
 
@@ -286,9 +286,9 @@ namespace Assets.Data.Service
             try
             {
                 _icon.sprite = machine.Icon;
-                _title.text = machine.Title.ToUpper();
+                _title.text = machine.Name.ToUpper();
                 _category.text = Locale.Translate["BuildScreen"][$"{machine.Category}"];
-                _description.text = machine.Description;
+                _description.text = machine.Details;
 
                 PixelUi.Clear(_resources);
                 foreach (var resource in machine.ResourcesToBuild)
@@ -374,7 +374,7 @@ namespace Assets.Data.Service
                 // It's only a preview until the player constructs it
                 SetWorking(_itemToConstruct, false);
 
-                _hintTitle.text = machine.Title.ToUpper();
+                _hintTitle.text = machine.Name.ToUpper();
                 PixelUi.Clear(_hintCost);
                 foreach (var resource in machine.ResourcesToBuild)
                 {
