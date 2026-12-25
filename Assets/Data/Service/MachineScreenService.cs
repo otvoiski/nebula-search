@@ -19,6 +19,7 @@ namespace Assets.Data.Service
 
         private const float Width = 364f;
         private const float Height = 516f;
+        private const float MiddleHeight = 356f;
         private const float SmallHeight = 156f;
         private const float Side = 16f;
         private const float ContentWidth = Width - Side * 2 - 4;
@@ -248,7 +249,7 @@ namespace Assets.Data.Service
             _storeButton.gameObject.SetActive(isStorage && machine.Type.Capacity > 0);
 
             // Pipes and walls have nothing inside
-            var height = usesEnergy || isStorage || machine.Recipe.Inputs.Any() ? Height : SmallHeight;
+            var height = isStorage || recipe.Outputs.Any() || recipe.Inputs.Any() && !isGenerator ? Height : usesEnergy ? MiddleHeight : SmallHeight;
             _panel.sizeDelta = new Vector2(Width, height);
             PixelUi.Place(_footer, 0, height - 98, Width, 78);
 
