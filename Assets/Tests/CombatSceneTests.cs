@@ -230,6 +230,29 @@ namespace Assets.Tests
             Assert.IsTrue(_player.Health.Hit(new Damage(10, DamageType.Melee, TeamEnum.Enemy, start, Vector3.right)));
         }
 
+        [UnityTest]
+        public IEnumerator PlayerIsMarkedInsideOfACrowd()
+        {
+            _player.Health.DamageTaken = 0;
+            var marker = Resources.FindObjectsOfTypeAll<RectTransform>().Single(x => x.name == "Marker" && x.gameObject.scene.IsValid());
+            var arrow = Resources.FindObjectsOfTypeAll<RectTransform>().Single(x => x.name == "Arrow" && x.gameObject.scene.IsValid());
+            yield return null;
+            Assert.IsFalse(marker.gameObject.activeSelf);
+
+            for (var i = 0; i < 4; i++) EnemyService.Create("Crawler", _player.transform.position + Quaternion.Euler(0, i * 90, 0) * Vector3.forward);
+            yield return Wait(.1f);
+            Assert.IsTrue(marker.gameObject.activeSelf);
+            foreach (var enemy in EnemyService.All.ToList()) Object.Destroy(enemy.gameObject);
+
+            // The arrow stays close to the player, out of the panels
+            yield return null;
+            EnemyService.Create("Larva", _player.transform.position + new Vector3(40, 0, 25));
+            yield return Wait(.1f);
+            Assert.IsFalse(marker.gameObject.activeSelf);
+            Assert.IsTrue(arrow.gameObject.activeSelf);
+            Assert.Less(arrow.anchoredPosition.magnitude, 125);
+        }
+
         [Test]
         public void WavesGetStronger()
         {
