@@ -1,0 +1,279 @@
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using Assets.Data;
+using Assets.Data.Enum;
+using Assets.Data.Model;
+using Assets.Data.Service;
+using NUnit.Framework;
+using TMPro;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Material = Assets.Data.Enum.Material;
+
+namespace Assets.Tests
+{
+    /// <summary>
+    /// Plays the prototype scene: 1 generator with 2 coals and 4 electrolytes connected by wires
+    /// </summary>
+    public class PrototypeSceneTests
+    {
+        private const string ScenePath = "Assets/Scene/Prototype.unity";
+        private const float GameSpeed = 10f;
+
+        private static readonly Vector3 GeneratorPosition = new Vector3(1, -.5f, 0);
+        private static readonly Vector3 FirstWirePosition = new Vector3(2, -.5f, 0);
+        private static readonly Vector3 EmptyPosition = new Vector3(3, -.5f, 5);
+
+        private GameObject _viewHandler;
+        private GameObject _gameHandler;
+        private Transform _buildScreen;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+
+            _viewHandler = GameObject.Find(ViewHandler.NAME);
+            _gameHandler = GameObject.Find("GAME HANDLER");
+            _buildScreen = _viewHandler.transform.Find("BuildScreen");
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.timeScale = 1;
+
+            // They survive the scene, so the next test would have two of each
+            Object.Destroy(_viewHandler);
+            Object.Destroy(_gameHandler);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EnergyReachesAllMachines()
+        {
+            var machines = GetItems(CategoryItemEnum.Machine);
+            Assert.AreEqual(4, machines.Length);
+
+            Time.timeScale = GameSpeed;
+            for (var second = 0; second < 60 && machines.Any(x => x.Buffer == 0); second++)
+                yield return new WaitForSeconds(1);
+
+            foreach (var machine in machines)
+                Assert.Greater(machine.Buffer, 0, $"No energy at {machine.transform.position}");
+        }
+
+        [UnityTest]
+        public IEnumerator EnergyNeedsTheWires()
+        {
+            Object.Destroy(GetItemAt(FirstWirePosition).gameObject);
+
+            Time.timeScale = GameSpeed;
+            yield return new WaitForSeconds(10);
+
+            Assert.Greater(GetItemAt(GeneratorPosition).Buffer, 0);
+            foreach (var machine in GetItems(CategoryItemEnum.Machine))
+                Assert.AreEqual(0, machine.Buffer);
+        }
+
+        [UnityTest]
+        public IEnumerator GeneratorBurnsOneCoalAtATime()
+        {
+            var generator = GetItemAt(GeneratorPosition);
+            Assert.AreEqual(2, generator.Amount);
+
+            Time.timeScale = GameSpeed;
+            yield return new WaitForSeconds(5);
+            Assert.AreEqual(1, generator.Amount);
+
+            yield return new WaitForSeconds(generator.Type.MaxProcessTime);
+            Assert.AreEqual(0, generator.Amount);
+        }
+
+        [UnityTest]
+        public IEnumerator GeneratorWithoutCoalMakesNoEnergy()
+        {
+            var generator = GetItemAt(GeneratorPosition);
+            generator.Amount = 0;
+
+            Time.timeScale = GameSpeed;
+            yield return new WaitForSeconds(5);
+
+            Assert.AreEqual(0, generator.Buffer);
+        }
+
+        [UnityTest]
+        public IEnumerator FuelButtonMovesCoalToTheGenerator()
+        {
+            var generator = GetItemAt(GeneratorPosition);
+            var coal = GameHandler.Inventory.GetAmount(Material.Coal);
+
+            // The screen finds the machine under the mouse, that a test doesn't control
+            var screen = _viewHandler.GetComponentInChildren<MachineScreenService>();
+            typeof(MachineScreenService)
+                .GetField("_machine", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(screen, generator);
+            yield return null;
+
+            var before = generator.Amount;
+            screen.transform.Find("Panel/Fuel").GetComponent<Button>().onClick.Invoke();
+
+            Assert.AreEqual(before + 1, generator.Amount);
+            Assert.AreEqual(coal - 1, GameHandler.Inventory.GetAmount(Material.Coal));
+        }
+
+        [UnityTest]
+        public IEnumerator InventoryShowsTheMaterials()
+        {
+            var view = _viewHandler.GetComponent<ViewHandler>();
+            view.ToggleInventory();
+            yield return null;
+
+            var texts = view.InventoryScreenService.GetComponentsInChildren<Text>().Select(x => x.text).ToList();
+            foreach (var item in GameHandler.Inventory.Items)
+                CollectionAssert.Contains(texts, $"{item.Key}: {item.Value}");
+
+            view.ToggleInventory();
+            Assert.IsFalse(view.InventoryScreenService.gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator BuildMenuHasOneIconForEachCategory()
+        {
+            _buildScreen.SendMessage("ToggleBuildScreen");
+            yield return null;
+
+            var icons = _buildScreen.Find("Menu").GetComponentsInChildren<Button>()
+                .Select(x => x.transform.Find("Image").GetComponent<Image>().sprite)
+                .ToList();
+
+            Assert.AreEqual(GameHandler.Items.Count + 1, icons.Count);
+            CollectionAssert.AllItemsAreNotNull(icons);
+            CollectionAssert.AllItemsAreUnique(icons.Select(x => x.name));
+        }
+
+        [UnityTest]
+        public IEnumerator BuildScreenShowsTheWholeCost()
+        {
+            yield return OpenInfo("Coal Generator");
+
+            var texts = _buildScreen.Find("Info/Top/Resources").GetComponentsInChildren<TMP_Text>();
+
+            CollectionAssert.AreEquivalent(
+                new[] { "Copper\n15/3", "Cable\n30/3", "EletronicParts\n10/2" },
+                texts.Select(x => x.text));
+            foreach (var text in texts)
+                Assert.IsFalse(text.isTextOverflowing, $"{text.text} doesn't fit");
+        }
+
+        [UnityTest]
+        public IEnumerator BuildingSpendsTheResources()
+        {
+            var cables = GameHandler.Inventory.GetAmount(Material.Cable);
+
+            yield return ChooseItem("Wire");
+            ConstructAt(EmptyPosition);
+
+            var wire = GetItemAt(EmptyPosition);
+            Assert.IsNotNull(wire);
+            Assert.IsTrue(wire.enabled);
+            Assert.AreEqual(GetItemAt(GeneratorPosition).transform.parent, wire.transform.parent);
+            Assert.AreEqual(cables - 1, GameHandler.Inventory.GetAmount(Material.Cable));
+        }
+
+        [UnityTest]
+        public IEnumerator CannotBuildOverAnotherItem()
+        {
+            var cables = GameHandler.Inventory.GetAmount(Material.Cable);
+            var items = GetItems(CategoryItemEnum.Wire).Length;
+
+            yield return ChooseItem("Wire");
+            ConstructAt(GeneratorPosition);
+
+            Assert.AreEqual(items, GetItems(CategoryItemEnum.Wire).Length);
+            Assert.AreEqual(cables, GameHandler.Inventory.GetAmount(Material.Cable));
+        }
+
+        [UnityTest]
+        public IEnumerator CannotBuildWithoutResources()
+        {
+            GameHandler.Inventory.TryConsume(new[]
+            {
+                new MachineModel.ResourcesToBuildObject
+                {
+                    Material = Material.Cable,
+                    Amount = GameHandler.Inventory.GetAmount(Material.Cable)
+                }
+            });
+
+            yield return ChooseItem("Wire");
+            ConstructAt(EmptyPosition);
+
+            Assert.IsNull(GetItemAt(EmptyPosition));
+        }
+
+        /// <summary>
+        /// Open the build screen and select the item on the list
+        /// </summary>
+        private IEnumerator OpenInfo(string title)
+        {
+            _buildScreen.SendMessage("ToggleBuildScreen");
+            yield return null;
+
+            _buildScreen.Find("Menu").GetComponentsInChildren<Button>().First().onClick.Invoke();
+            yield return null;
+
+            _buildScreen.Find("List").GetComponentsInChildren<Button>()
+                .Single(x => x.GetComponentInChildren<TMP_Text>().text == title)
+                .onClick.Invoke();
+            yield return null;
+        }
+
+        /// <summary>
+        /// Press the build button, then the item follows the mouse
+        /// </summary>
+        private IEnumerator ChooseItem(string title)
+        {
+            yield return OpenInfo(title);
+
+            _buildScreen.Find("Info/Bot/Buttons/Build/Button").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+        }
+
+        /// <summary>
+        /// Construct on the same frame, before the item goes back to the mouse
+        /// </summary>
+        private void ConstructAt(Vector3 position)
+        {
+            _gameHandler.GetComponentInChildren<MachineService>().transform.position = position;
+            _buildScreen.SendMessage("ClickToConstruct");
+        }
+
+        /// <summary>
+        /// Items of the map, without the preview of the build screen
+        /// </summary>
+        private static MachineService[] GetItems(CategoryItemEnum category)
+        {
+            return GetMap().GetComponentsInChildren<MachineService>()
+                .Where(x => x.Type.Category == category)
+                .ToArray();
+        }
+
+        private static MachineService GetItemAt(Vector3 position)
+        {
+            return GetMap().GetComponentsInChildren<MachineService>()
+                .SingleOrDefault(x => Vector3.Distance(x.transform.position, position) < .1f);
+        }
+
+        // There is another Map inside of the interface
+        private static Transform GetMap()
+        {
+            return SceneManager.GetActiveScene().GetRootGameObjects().Single(x => x.name == "Map").transform;
+        }
+    }
+}

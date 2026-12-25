@@ -77,7 +77,7 @@ namespace Assets.Data.Service
                                 var i = Instantiate(_menuItem, _menu);
                                 i.transform.GetComponent<Button>().onClick.AddListener(delegate { OpenList(item.Key); }); // Item
                                 i.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/{item.Key}"); // Image
-                                i.transform.Find("Text").GetComponent<TMP_Text>().text = item.Key + "s"; // Text
+                                i.transform.Find("Text").GetComponent<TMP_Text>().text = item.Key; // Text
                             }
 
                             break;
