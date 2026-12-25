@@ -71,7 +71,7 @@ namespace Assets.Data.World
         /// </summary>
         public void Count(string action, string target, int amount)
         {
-            AddTotal($"{action}:{target}", amount);
+            if (!string.IsNullOrEmpty(target)) AddTotal($"{action}:{target}", amount);
             AddTotal($"{action}:", amount);
             Changed?.Invoke();
         }
