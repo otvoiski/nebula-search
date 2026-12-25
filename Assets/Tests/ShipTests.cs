@@ -334,6 +334,8 @@ namespace Assets.Tests
             for (var time = 0f; time < 60 && _ship.State != ShipState.Flying; time += .05f) yield return null;
             yield return Wait(1.4f);
             Save("6 take off");
+            yield return Wait(1.2f);
+            Save("6 take off end");
             for (var time = 0f; time < 60 && _ship.State != ShipState.Orbit; time += .05f) yield return null;
             yield return Wait(5);
             Save("7 orbit");

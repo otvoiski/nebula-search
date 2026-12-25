@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Data.Combat;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -53,7 +54,11 @@ namespace Assets.Data.World
         public float Depth
         {
             get => -_ground.localPosition.y;
-            set => _ground.localPosition = Vector3.down * value;
+            set
+            {
+                _ground.localPosition = Vector3.down * value;
+                GoreService.SetDepth(value);
+            }
         }
 
         /// <summary>

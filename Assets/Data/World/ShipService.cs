@@ -61,10 +61,10 @@ namespace Assets.Data.World
         private const float TailLength = 9.8f;
         private const float WingWidth = 7.4f;
 
-        private const float PlanetSize = 4.2f;
+        private const float PlanetSize = 4.8f;
         private const float PlanetDepth = 24;
         private const float PlanetSpin = 4;
-        private static readonly Vector2 _planetPlace = new Vector2(-6.5f, 3.2f);
+        private static readonly Vector2 _planetPlace = new Vector2(7.5f, -3.2f);
 
         private static readonly Vector3 _start = new Vector3(5, WorldMap.FloorHeight, 1);
 
@@ -492,6 +492,18 @@ namespace Assets.Data.World
             }
         }
 
+        /// <summary>
+        /// Fire that comes out from below the deck and pushes the ship up
+        /// </summary>
+        private void Lift()
+        {
+            foreach (var side in new[] { -1, 1 })
+            {
+                var point = Center + new Vector3(Random.Range(-HalfLength, HalfLength + 1f), -.1f, side * (HalfWidth + .6f));
+                EffectService.Fire(point, new Vector3(0, -3, side * 3.5f), Random.Range(.4f, .8f), .35f);
+            }
+        }
+
         private IEnumerator TakeOff()
         {
             State = ShipState.Flying;
@@ -507,7 +519,8 @@ namespace Assets.Data.World
             for (var time = 0f; time < RiseTime; time += Time.deltaTime)
             {
                 Burn(1);
-                RaiseDust(1);
+                RaiseDust(2);
+                Lift();
                 _world.Depth = RiseHeight * Mathf.Pow(time / RiseTime, 2.5f);
                 Fade = Mathf.InverseLerp(RiseTime - FadeTime, RiseTime, time);
                 yield return null;

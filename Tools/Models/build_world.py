@@ -804,7 +804,7 @@ def thrusters():
         item.cylinder("orange", (9.4, .35, z), .42, .04, SIDE, sides=8)
 
         # Fins
-        item.box("hull", (6.1, -.07, side * 5.6), (2.6, .14, 3.0), 0, (0, side * -14, 0))
+        item.box("hull", (6.1, -.02, side * 5.8), (2.6, .14, 2.6), 0, (0, side * -14, 0))
         item.box("stripe", (6.4, .07, side * 6.4), (.5, .05, 1.9), 0, (0, side * -14, 0))
         item.box("metal", (6.7, .1, side * 7.05), (2.2, .3, .3), 0)
         item.box("red_light", (7.7, .2, side * 7.05), (.16, .16, .16), 0)
@@ -970,10 +970,6 @@ def planet():
                     (math.sin(angle) * side * distance, height * distance, math.cos(angle) * side * distance), radius, sides=24)
     for side in (-1, 1):
         item.sphere("snow", (0, side * .24, 0), .78, sides=24)
-    for i in range(48):
-        angle = i * 7.5
-        x, z = math.sin(math.radians(angle)), math.cos(math.radians(angle))
-        item.box("dust_light" if i % 3 else "rock_light", (x * 1.6, 0, z * 1.6), (.24, .02, .22), 0, (0, 0, angle))
     return item
 
 
