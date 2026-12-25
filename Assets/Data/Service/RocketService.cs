@@ -12,9 +12,6 @@ namespace Assets.Data.Service
         private const float SPEED = 9f;
         private const float HEIGHT = 2.5f;
 
-        private static readonly Color _color = new Color(.85f, .2f, .2f);
-        private static readonly Color _smokeColor = new Color(.75f, .75f, .8f);
-
         private HealthService _target;
         private Vector3 _start;
         private Vector3 _end;
@@ -25,8 +22,9 @@ namespace Assets.Data.Service
 
         public static void Launch(Vector3 origin, HealthService target, float damage, float radius)
         {
-            var rocket = PuffEffectService.CreateShape(PrimitiveType.Capsule, "Rocket", _color, origin, new Vector3(.14f, .2f, .14f))
-                .AddComponent<RocketService>();
+            var rocket = CombatArt.Create(CombatHandler.Root, "Rocket", CombatArt.GetCube("red")).AddComponent<RocketService>();
+            rocket.transform.position = origin;
+            rocket.transform.localScale = new Vector3(.13f, .13f, .36f);
             rocket._start = origin;
             rocket._target = target;
             rocket._end = target.Center;
@@ -43,20 +41,20 @@ namespace Assets.Data.Service
             if (_time >= 1)
             {
                 CombatService.Explode(_end, _radius, _damage, TeamEnum.Base);
-                PuffEffectService.Burst(_end, _radius);
                 Destroy(gameObject);
                 return;
             }
 
             var position = Vector3.Lerp(_start, _end, _time) + Vector3.up * (Mathf.Sin(_time * Mathf.PI) * HEIGHT);
             if (position != transform.position)
-                transform.up = position - transform.position;
+                transform.forward = position - transform.position;
             transform.position = position;
 
             _smokeTime -= Time.deltaTime;
             if (_smokeTime > 0) return;
             _smokeTime = .04f;
-            PuffEffectService.Play(position, Vector3.zero, _smokeColor, _smokeColor * .5f, .1f, .28f, .45f);
+            EffectService.Smoke(position, .16f);
+            EffectService.Fire(position, Vector3.zero, .14f, .2f);
         }
     }
 }
