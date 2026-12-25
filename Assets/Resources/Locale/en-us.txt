@@ -16,8 +16,21 @@ CannotConstructTitle = Construction failed!
 CannotConstruct = You can't build here!
 NotAvailable = This item isn't available yet.
 MissingResources = Missing resources in the inventory.
+Resources = Resources to build
+Description = Description
+Build = Build
+Hint = Click to build   |   Esc to go back
+All = All items
+Generator = Generators
+Machine = Machines
+Wire = Wires
+Gas = Gas
 
 [Inventory]
 Title = Inventory
 Empty = Inventory is empty
 MissingFuel = Missing fuel in the inventory.
+
+[Hud]
+Build = Build
+Inventory = Inventory

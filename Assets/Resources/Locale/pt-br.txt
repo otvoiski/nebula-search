@@ -15,8 +15,21 @@ CannotConstructTitle = Falha ao construir!
 CannotConstruct = Você não pode construir aqui!
 NotAvailable = Este item ainda não está disponível.
 MissingResources = Faltam recursos no inventário.
+Resources = Recursos para construir
+Description = Descrição
+Build = Construir
+Hint = Clique para construir   |   Esc para voltar
+All = Todos
+Generator = Geradores
+Machine = Máquinas
+Wire = Cabos
+Gas = Gás
 
 [Inventory]
 Title = Inventário
 Empty = Inventário vazio
 MissingFuel = Falta combustível no inventário.
+
+[Hud]
+Build = Construir
+Inventory = Inventário

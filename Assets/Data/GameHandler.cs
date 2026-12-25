@@ -28,6 +28,8 @@ namespace Assets.Data
 
         private void Awake()
         {
+            Locale.LoadLocate(Language.BR);
+
             Inventory = new InventoryModel();
             foreach (var item in _startingItems)
                 Inventory.Add(item.Material, item.Amount);
@@ -35,8 +37,6 @@ namespace Assets.Data
 
         private void Start()
         {
-            Locale.LoadLocate(Language.BR);
-
             LoadItems();
 
             DontDestroyOnLoad(gameObject);

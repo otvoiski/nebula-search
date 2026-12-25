@@ -12,6 +12,11 @@ namespace Assets.Data.Service
 {
     public class BuildScreenService : MonoBehaviour
     {
+        private const string AllItems = "All";
+
+        private static readonly Color SelectedColor = new Color(.25f, .53f, .26f);
+        private static readonly Color MissingColor = new Color(1f, .45f, .45f);
+
         [SerializeField] private bool _isOpen;
         private InputMaster _input;
         private Transform _build;
@@ -25,6 +30,12 @@ namespace Assets.Data.Service
         private MachineModel _machineToConstruct;
         private Transform _gameHandler;
         private Transform _map;
+        private Text _hint;
+        private Text _status;
+        private Image _selectedCategory;
+        private Image _selectedItem;
+        private Color _unselectedColor;
+        private string _category = AllItems;
 
         private void Awake()
         {
@@ -36,7 +47,7 @@ namespace Assets.Data.Service
             _input = new InputMaster();
 
             _input.BuildScreen.ToggleBuildScreen.performed += _ => ToggleBuildScreen();
-            _input.BuildScreen.EscapeBuildScreen.performed += _ => CloseBuildScreen();
+            _input.BuildScreen.EscapeBuildScreen.performed += _ => EscapeBuildScreen();
             _input.BuildScreen.ClickToConstruct.performed += _ => ClickToConstruct();
         }
 
@@ -44,12 +55,47 @@ namespace Assets.Data.Service
         {
             _menuItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/Menu/Item/Item Variant");
             _listItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/List/Item");
+            _unselectedColor = _listItem.GetComponent<Image>().color;
             _resourceItem = Resources.Load<GameObject>("Prefabs/UI/BuildScreen/Info/Top/Item");
 
             _gameHandler = GameObject.Find("GAME HANDLER").transform;
             _map = GameObject.Find("Map").transform;
 
+            CreateHint();
+            CreateStatus();
+
             CloseBuildScreen();
+        }
+
+        /// <summary>
+        /// Text at the bottom of the screen, shown while the player chooses the place
+        /// </summary>
+        private void CreateHint()
+        {
+            var hint = new GameObject("Hint", typeof(RectTransform), typeof(Image));
+            hint.transform.SetParent(_build, false);
+
+            var rect = hint.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0);
+            rect.anchoredPosition = new Vector2(0, 30);
+            rect.sizeDelta = new Vector2(760, 60);
+            hint.GetComponent<Image>().color = new Color(0, 0, 0, .7f);
+
+            _hint = Utilities.CreateText(hint.transform, 16);
+            hint.SetActive(false);
+        }
+
+        /// <summary>
+        /// Text over the build button, with the reason of why it's disabled
+        /// </summary>
+        private void CreateStatus()
+        {
+            _status = Utilities.CreateText(_info.Find("Bot"), 12);
+            _status.name = "Status";
+            _status.color = MissingColor;
+            _status.rectTransform.anchorMin = new Vector2(0, 1);
+            _status.rectTransform.offsetMin = new Vector2(10, -36);
+            _status.rectTransform.offsetMax = new Vector2(-10, 0);
         }
 
         private void ToggleBuildScreen()
@@ -65,20 +111,15 @@ namespace Assets.Data.Service
 
                             ViewHandler.IsOpen = true;
 
-                            // Load all items in menu
-                            var allItems = Instantiate(_menuItem, _menu);
-                            allItems.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/All");
-                            allItems.transform.Find("Text").GetComponent<TMP_Text>().text = "All items";
-                            allItems.transform.GetComponent<Button>().onClick.AddListener(delegate { OpenList("All"); });
+                            Translate();
 
-                            // Load category in menu
+                            // Load all items and each category in menu
+                            var allItems = AddCategory(AllItems);
                             foreach (var item in GameHandler.Items)
-                            {
-                                var i = Instantiate(_menuItem, _menu);
-                                i.transform.GetComponent<Button>().onClick.AddListener(delegate { OpenList(item.Key); }); // Item
-                                i.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/{item.Key}"); // Image
-                                i.transform.Find("Text").GetComponent<TMP_Text>().text = item.Key; // Text
-                            }
+                                AddCategory(item.Key);
+
+                            // Start with all items, so nothing needs to be chosen before
+                            SelectCategory(allItems, AllItems);
 
                             break;
                         }
@@ -93,40 +134,75 @@ namespace Assets.Data.Service
             }
         }
 
+        private void Translate()
+        {
+            var locale = Locale.Translate["BuildScreen"];
+
+            _build.Find("Text").GetComponent<TMP_Text>().text = locale["BuildMode"];
+            _info.Find("Top/Resources Title/Text").GetComponent<TMP_Text>().text = locale["Resources"];
+            _info.Find("Mid/Description/Title").GetComponent<TMP_Text>().text = locale["Description"];
+            _info.Find("Bot/Buttons/Build/Button/Text").GetComponent<Text>().text = locale["Build"];
+        }
+
+        private Image AddCategory(string category)
+        {
+            var item = Instantiate(_menuItem, _menu);
+            var image = item.GetComponent<Image>();
+
+            item.GetComponent<Button>().onClick.AddListener(delegate { SelectCategory(image, category); });
+            item.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>($"Icons/{category}");
+            item.transform.Find("Text").GetComponent<TMP_Text>().text = Locale.Translate["BuildScreen"][category];
+
+            return image;
+        }
+
+        private void SelectCategory(Image image, string category)
+        {
+            Select(ref _selectedCategory, image);
+            OpenList(category);
+        }
+
+        private void AddItem(MachineModel machine)
+        {
+            var item = Instantiate(_listItem, _list);
+            var image = item.GetComponent<Image>();
+
+            item.GetComponent<Button>().onClick.AddListener(delegate
+            {
+                Select(ref _selectedItem, image);
+                OpenInfo(machine);
+            });
+            item.transform.Find("Text").GetComponent<TMP_Text>().text = machine.Title;
+            item.transform.Find("Image").GetComponent<Image>().sprite = machine.Icon;
+        }
+
+        /// <summary>
+        /// Highlight the button, and only it
+        /// </summary>
+        private void Select(ref Image selected, Image image)
+        {
+            if (selected != null) selected.color = _unselectedColor;
+
+            selected = image;
+            selected.color = SelectedColor;
+        }
+
         private void OpenList(string category)
         {
             try
             {
+                _category = category;
                 Utilities.ResetChildTransform(_list);
 
                 // Set info screen with false case user click again on list
                 _info.gameObject.SetActive(false);
 
-                if (category == "All")
-                {
-                    foreach (var item in GameHandler.Items)
-                    {
-                        foreach (var machine in item.Value)
-                        {
-                            var i = Instantiate(_listItem, _list);
+                var machines = category == AllItems
+                    ? GameHandler.Items.SelectMany(x => x.Value)
+                    : GameHandler.Items[category];
 
-                            i.GetComponent<Button>().onClick.AddListener(delegate { OpenInfo(machine); });
-                            i.transform.Find("Text").GetComponent<TMP_Text>().text = machine.Title;
-                            i.transform.Find("Image").GetComponent<Image>().sprite = machine.Icon;
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var machine in GameHandler.Items[category])
-                    {
-                        var i = Instantiate(_listItem, _list);
-
-                        i.GetComponent<Button>().onClick.AddListener(delegate { OpenInfo(machine); });
-                        i.transform.Find("Text").GetComponent<TMP_Text>().text = machine.Title;
-                        i.transform.Find("Image").GetComponent<Image>().sprite = machine.Icon;
-                    }
-                }
+                foreach (var machine in machines)
+                    AddItem(machine);
 
                 _list.gameObject.SetActive(true);
             }
@@ -160,7 +236,10 @@ namespace Assets.Data.Service
                     var i = Instantiate(_resourceItem, resources);
 
                     //i.transform.Find("Image") .GetComponent<Image>().sprite; // Get Icon from Material
-                    i.transform.Find("Text").GetComponent<TMP_Text>().text = $"{resource.Material}\n{GameHandler.Inventory.GetAmount(resource.Material)}/{resource.Amount}";
+                    var text = i.transform.Find("Text").GetComponent<TMP_Text>();
+                    var amount = GameHandler.Inventory.GetAmount(resource.Material);
+                    text.text = $"{resource.Material}\n{amount}/{resource.Amount}";
+                    text.color = amount < resource.Amount ? MissingColor : Color.white;
                 }
 
                 // Set the description info menu
@@ -184,6 +263,11 @@ namespace Assets.Data.Service
                 build.onClick.RemoveAllListeners();
                 build.onClick.AddListener(delegate { ReadyToConstruct(machine); });
 
+                // Say before the click why it can't be constructed
+                var reason = GetReasonToNotConstruct(machine);
+                build.interactable = reason == null;
+                _status.text = reason;
+
                 // Show screen
                 _info.gameObject.SetActive(true);
             }
@@ -191,6 +275,17 @@ namespace Assets.Data.Service
             {
                 Toast.Exception(e);
             }
+        }
+
+        private static string GetReasonToNotConstruct(MachineModel machine)
+        {
+            if (machine.Prefab == null)
+                return Locale.Translate["BuildScreen"]["NotAvailable"];
+
+            if (!GameHandler.Inventory.Has(machine.ResourcesToBuild))
+                return Locale.Translate["BuildScreen"]["MissingResources"];
+
+            return null;
         }
 
         private void ReadyToConstruct(MachineModel machine)
@@ -226,6 +321,11 @@ namespace Assets.Data.Service
 
                 // It's only a preview until the player constructs it
                 SetWorking(_itemToConstruct, false);
+
+                var cost = machine.ResourcesToBuild
+                    .Select(x => $"{x.Material} {GameHandler.Inventory.GetAmount(x.Material)}/{x.Amount}");
+                _hint.text = $"{machine.Title}   {string.Join("   ", cost)}\n{Locale.Translate["BuildScreen"]["Hint"]}";
+                _hint.transform.parent.gameObject.SetActive(true);
             }
             catch (Exception e)
             {
@@ -260,19 +360,37 @@ namespace Assets.Data.Service
                 SetWorking(_itemToConstruct, true);
                 _itemToConstruct.transform.parent = _map;
 
-                _menu.gameObject.SetActive(true);
-                _list.gameObject.SetActive(false);
-                _info.gameObject.SetActive(false);
-
-                Utilities.ResetChildTransform(_list);
-
-                _itemToConstruct = null;
-                Utilities.ResetChildTransform(_gameHandler);
+                // Keep constructing the same item, like a line of wires, while there are resources
+                if (GameHandler.Inventory.Has(_machineToConstruct.ResourcesToBuild))
+                    ReadyToConstruct(_machineToConstruct);
+                else
+                    StopConstructing();
             }
             catch (Exception e)
             {
                 Toast.Exception(e);
             }
+        }
+
+        /// <summary>
+        /// Drop the item that follows the mouse and go back to the lists
+        /// </summary>
+        private void StopConstructing()
+        {
+            _itemToConstruct = null;
+            Utilities.ResetChildTransform(_gameHandler);
+            _hint.transform.parent.gameObject.SetActive(false);
+
+            _menu.gameObject.SetActive(true);
+            OpenList(_category);
+        }
+
+        private void EscapeBuildScreen()
+        {
+            if (_itemToConstruct != null)
+                StopConstructing();
+            else
+                CloseBuildScreen();
         }
 
         /// <summary>
@@ -306,6 +424,7 @@ namespace Assets.Data.Service
                 _menu.gameObject.SetActive(false);
                 _list.gameObject.SetActive(false);
                 _info.gameObject.SetActive(false);
+                _hint.transform.parent.gameObject.SetActive(false);
 
                 Utilities.ResetChildTransform(_menu);
                 Utilities.ResetChildTransform(_list);
