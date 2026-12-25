@@ -28,6 +28,9 @@ namespace Assets.Data.Combat
                 _voices[i] = gameObject.AddComponent<AudioSource>();
                 _voices[i].playOnAwake = false;
             }
+
+            // Reading one in the middle of a fight stops the game for a moment
+            foreach (var clip in Resources.LoadAll<AudioClip>("Combat/Sounds")) _clips[clip.name] = clip;
         }
 
         private void OnDestroy()

@@ -13,16 +13,15 @@ namespace Assets.Data.Util.Toast
 
         public static void ShowToast(ToastType toastType, string title, string message)
         {
-            ToastControl toast = GetToast(toastType);
+            // Something can still happen on the map while the interface is being closed
+            var place = GameObject.FindGameObjectWithTag("Toast");
+            if (place == null) return;
 
-            toast.ShowToast(title: title, message: message);
+            GetToast(toastType, place.transform).ShowToast(title: title, message: message);
         }
 
-        private static ToastControl GetToast(ToastType toastType)
+        private static ToastControl GetToast(ToastType toastType, Transform transform)
         {
-            var transform = GameObject.FindGameObjectWithTag("Toast")
-                .transform;
-
             var toastResource = Resources.Load<GameObject>($"Toast/Toast-{toastType}");
             var toast = Instantiate(toastResource, transform)
                 .GetComponent<ToastControl>();
