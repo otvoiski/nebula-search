@@ -14,6 +14,8 @@ namespace Assets.Data.Combat
         private const float SlotSize = 40f;
         private const float SlotSpace = 4f;
         private const float AnnounceTime = 3f;
+        private const float ComboTop = -134f;
+        private const float BossHeight = 48f;
         private const float ComboTime = 2.2f;
         private const int FirstCombo = 4;
 
@@ -158,7 +160,7 @@ namespace Assets.Data.Combat
 
             _combo = PixelUi.AddShadow(PixelUi.CreateText(_screen, "Combo", PixelUi.BigText, TextAnchor.MiddleCenter));
             _combo.color = PixelUi.BadColor;
-            PixelUi.Anchor(_combo, middle, new Vector2(0, -96), new Vector2(600, 36));
+            PixelUi.Anchor(_combo, new Vector2(.5f, 1), new Vector2(0, ComboTop), new Vector2(380, 36));
         }
 
         /// <summary>
@@ -287,7 +289,8 @@ namespace Assets.Data.Combat
             _subtitle.gameObject.SetActive(_announce > 0);
 
             _comboTimer -= Time.deltaTime;
-            _combo.gameObject.SetActive(!_player.Health.IsDead && _comboTimer > 0 && _kills >= FirstCombo);
+            _combo.gameObject.SetActive(!_player.Health.IsDead && _announce <= 0 && _comboTimer > 0 && _kills >= FirstCombo);
+            _combo.rectTransform.anchoredPosition = new Vector2(0, _boss.gameObject.activeSelf ? ComboTop - BossHeight : ComboTop);
             _combo.text = $"{locale[_kills >= 16 ? "Combo3" : _kills >= 8 ? "Combo2" : "Combo1"]} x{_kills}";
         }
     }

@@ -69,6 +69,15 @@ namespace Assets.Data.Combat
             if (Random.value < luck * 1.6f) DropMaterial(point, Material.Biomass, Mathf.Max(1, enemy.Cost / 3));
             if (Random.value < luck * .4f) DropMaterial(point, Material.EletronicParts, Random.Range(1, 3));
 
+            if (enemy.IsElite) DropAmmo(point);
+            if (enemy.IsNest)
+            {
+                DropAmmo(point);
+                DropHealth(point);
+                DropMaterial(point, Material.Uranium, 4);
+                DropMaterial(point, Material.Ammo, 8);
+            }
+
             if (!enemy.IsBoss) return;
             for (var i = 0; i < 4; i++) DropAmmo(point);
             for (var i = 0; i < 3; i++) DropHealth(point);

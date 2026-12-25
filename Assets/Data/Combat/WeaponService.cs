@@ -77,6 +77,14 @@ namespace Assets.Data.Combat
         }
 
         /// <summary>
+        /// Forget the weapons, before the ones of a saved game
+        /// </summary>
+        public void Clear()
+        {
+            _ammo.Clear();
+        }
+
+        /// <summary>
         /// Receive a weapon with all its ammo
         /// </summary>
         public void Unlock(string id)
