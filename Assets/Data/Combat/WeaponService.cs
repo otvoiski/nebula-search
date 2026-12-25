@@ -17,6 +17,11 @@ namespace Assets.Data.Combat
         /// </summary>
         public const float ShotHeight = .42f;
 
+        /// <summary>
+        /// What one second of shots makes the alert grow. The saw is silent
+        /// </summary>
+        private const float Noise = .006f;
+
         private const float GrenadeRadius = 2.1f;
         private const float BurnTime = 3.5f;
         private const float ReloadPart = .25f;
@@ -160,6 +165,7 @@ namespace Assets.Data.Combat
 
             _delay = Current.Delay;
             _recoil = 1;
+            if (Current.Shot != WeaponShotEnum.Blade) AlertService.Noise(Noise * Current.Delay);
             if (Current.MaxAmmo > 0) SetAmmo(Current.Id, GetAmmo(Current.Id) - 1);
 
             switch (Current.Shot)

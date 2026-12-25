@@ -224,7 +224,9 @@ namespace Assets.Data.Service
             foreach (var item in recipe.Inputs)
                 Take(item.Material, item.Amount * CYCLES_STORED);
 
-            IsWorking = Buffer >= Type.Power && HasAll(recipe.Inputs) && recipe.Outputs.All(HasPlace);
+            // There is nothing to dig in space
+            var isInSpace = Type.Mines && ShipService.Instance != null && ShipService.Instance.IsInOrbit;
+            IsWorking = !isInSpace && Buffer >= Type.Power && HasAll(recipe.Inputs) && recipe.Outputs.All(HasPlace);
             if (!IsWorking) return;
 
             Buffer -= Type.Power;

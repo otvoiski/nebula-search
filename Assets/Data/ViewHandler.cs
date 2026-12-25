@@ -92,6 +92,8 @@ namespace Assets.Data
             PixelUi.Create(mainScreen, "ObjectiveScreen").gameObject.AddComponent<ObjectiveScreen>();
             PixelUi.Create(mainScreen, "LogScreen").gameObject.AddComponent<LogScreen>();
 
+            PixelUi.Create(mainScreen, "ShipScreen").gameObject.AddComponent<ShipScreen>();
+
             // The messages stay over the windows
             MainScreen.Toast.SetAsLastSibling();
             MainScreen.Toast.gameObject.AddComponent<ToastPlace>();

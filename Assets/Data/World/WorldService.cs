@@ -39,7 +39,12 @@ namespace Assets.Data.World
         /// <summary>
         /// Where the player starts, and comes back after dying
         /// </summary>
-        public Vector3 SpawnPosition { get; private set; }
+        public Vector3 SpawnPosition { get; set; }
+
+        /// <summary>
+        /// The ship is in orbit, so there is no ground to draw
+        /// </summary>
+        public bool IsHidden { get; set; }
 
         /// <summary>
         /// Region where the player is
@@ -69,6 +74,7 @@ namespace Assets.Data.World
             item.AddComponent<HazardService>();
             item.AddComponent<AirParticles>();
             item.AddComponent<SaveService>();
+            item.AddComponent<ShipService>().Create(world);
             return world;
         }
 
@@ -182,7 +188,7 @@ namespace Assets.Data.World
 
         private void UpdateRegion()
         {
-            if (Player == null) return;
+            if (Player == null || IsHidden) return;
             Discovery.Discover(Player.position, 13);
 
             var region = GetRegion(Player.position);
@@ -200,12 +206,13 @@ namespace Assets.Data.World
 
             _hidden.Clear();
             foreach (var chunk in _chunks)
-                if (GetDistance(chunk.Key, center) > HideDistance) _hidden.Add(chunk.Key);
+                if (IsHidden || GetDistance(chunk.Key, center) > HideDistance) _hidden.Add(chunk.Key);
             foreach (var chunk in _hidden)
             {
                 Destroy(_chunks[chunk].gameObject);
                 _chunks.Remove(chunk);
             }
+            if (IsHidden) return;
 
             var first = WorldMap.GetChunk(center - new Vector3(ShowDistance, 0, ShowDistance));
             var last = WorldMap.GetChunk(center + new Vector3(ShowDistance, 0, ShowDistance));

@@ -166,12 +166,14 @@ namespace Assets.Data.World
             var world = WorldService.Instance;
             var day = DayService.Instance;
             var player = world.Player != null ? world.Player.position : Vector3.zero;
-            _map.Show(Map, player);
+            var isInOrbit = ShipService.Instance.IsInOrbit;
+            _map.Show(Map, isInOrbit ? Vector3.zero : player);
 
             var kind = WorldEventService.Instance.Current;
             _region.text = kind == WorldEventKind.None
                 ? Locale.Translate["Region"][$"{world.Region}"]
                 : Locale.Translate["Event"][$"{kind}"];
+            if (isInOrbit) _region.text = Locale.Translate["Ship"]["OrbitName"];
             _region.color = kind == WorldEventKind.None ? PixelUi.SubtitleColor : PixelUi.TitleColor;
             _clock.text = $"{string.Format(Locale.Translate["World"]["Day"], day.Day)}   {day.Clock}";
             _clockIcon.sprite = PixelUi.GetSprite(day.IsNight ? "World/Moon" : "World/Sun");

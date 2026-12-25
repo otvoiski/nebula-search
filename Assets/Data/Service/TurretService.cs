@@ -12,6 +12,7 @@ namespace Assets.Data.Service
     public class TurretService : MonoBehaviour
     {
         private const float SEARCH_TIME = .2f;
+        private const float NOISE = .003f;
         private const float TURN_SPEED = 400f;
         private const float AIM_ANGLE = 6f;
         private const float FIRE_ANGLE = 28f;
@@ -60,7 +61,9 @@ namespace Assets.Data.Service
             if (_target == null || !_machine.CanAttack || !Aim() || _reloadTime > 0) return;
 
             _reloadTime = _reload;
-            if (_machine.TryAttack()) Attack();
+            if (!_machine.TryAttack()) return;
+            AlertService.Noise(NOISE * _reload);
+            Attack();
         }
 
         /// <summary>

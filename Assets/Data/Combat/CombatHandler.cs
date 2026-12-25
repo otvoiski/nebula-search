@@ -39,6 +39,7 @@ namespace Assets.Data.Combat
             // Lives with the interface, because the messages need it
             hud.gameObject.AddComponent<LossService>();
             Root.gameObject.AddComponent<WaveService>();
+            Root.gameObject.AddComponent<AlertService>();
             Root.gameObject.AddComponent<RoamService>();
             Root.gameObject.AddComponent<CombatProgress>();
         }

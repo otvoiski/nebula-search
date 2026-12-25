@@ -41,6 +41,11 @@ namespace Assets.Data.World
         public IEnumerable<WorldObject> Beacons => _pointObjects.Where(x => x.Kind == WorldObjectKind.Beacon);
         public IReadOnlyList<WorldObject> PointObjects => _pointObjects;
 
+        /// <summary>
+        /// Ground covered by the ship of the player
+        /// </summary>
+        public Rect? Ship { get; set; }
+
         public WorldMap(int seed)
         {
             Seed = seed;
@@ -388,6 +393,7 @@ namespace Assets.Data.World
         {
             if (Mathf.Max(Mathf.Abs(position.x), Mathf.Abs(position.z)) > Size - 2) return false;
             if (IsDangerous(GetGround(position.x, position.z))) return false;
+            if (Ship != null && Ship.Value.Contains(new Vector2(position.x, position.z))) return false;
 
             foreach (var item in GetObjects(position, radius + 3))
             {
@@ -400,6 +406,68 @@ namespace Assets.Data.World
 
             return true;
         }
+
+        #region Landing
+
+        private const float LandingDistance = 98;
+        private const float DustLanding = 42;
+        private const float LandingStep = 4;
+        private const float LandingSpace = 3;
+
+        /// <summary>
+        /// Flat place for the ship on the region, as close as possible to the middle of it, or null.
+        /// The area is the one of the ship when it's on the center of the map
+        /// </summary>
+        public Vector3? FindLanding(Region region, Rect area)
+        {
+            var middle = region == Region.Dust
+                ? GetSectorCenter(1, DustLanding)
+                : GetSectorCenter(System.Array.IndexOf(_sectors, region), LandingDistance);
+            middle = new Vector3(Mathf.Round(middle.x), FloorHeight, Mathf.Round(middle.z));
+
+            var places = new List<Vector3>();
+            for (var x = -12; x <= 12; x++)
+            for (var z = -12; z <= 12; z++)
+                places.Add(middle + new Vector3(x, 0, z) * LandingStep);
+
+            foreach (var place in places.OrderBy(x => (x - middle).sqrMagnitude))
+                if (CanLand(region, new Rect(area.position + new Vector2(place.x, place.z), area.size))) return place;
+            return null;
+        }
+
+        private bool CanLand(Region region, Rect area)
+        {
+            if (Mathf.Max(-area.xMin, area.xMax, Mathf.Max(-area.yMin, area.yMax)) > Size - LandingSpace) return false;
+            if (Points.Any(x => GetDistance(area, x.Position) < x.Radius + LandingSpace)) return false;
+            if (EnemySpawns.Any(x => GetDistance(area, x.Position) < LandingSpace * 2)) return false;
+
+            for (var x = area.xMin; x <= area.xMax; x += 1.4f)
+            for (var z = area.yMin; z <= area.yMax; z += 1.4f)
+                if (GetRegion(x, z) != region || IsDangerous(GetGround(x, z))) return false;
+            return true;
+        }
+
+        private static float GetDistance(Rect area, Vector3 position)
+        {
+            var x = Mathf.Max(area.xMin - position.x, position.x - area.xMax, 0);
+            var z = Mathf.Max(area.yMin - position.z, position.z - area.yMax, 0);
+            return Mathf.Sqrt(x * x + z * z);
+        }
+
+        /// <summary>
+        /// Remove the rocks, plants and resources of the area. They come back when the game is opened again
+        /// </summary>
+        public void Clear(Rect area)
+        {
+            var center = new Vector3(area.center.x, FloorHeight, area.center.y);
+            foreach (var item in GetObjects(center, Mathf.Max(area.width, area.height) / 2).ToList())
+            {
+                if (item.Kind != WorldObjectKind.Decor && item.Kind != WorldObjectKind.Resource || _pointObjects.Contains(item)) continue;
+                if (GetDistance(area, item.Position) <= item.Radius) _chunks[GetChunk(item.Position)].Remove(item);
+            }
+        }
+
+        #endregion Landing
 
         #region Chunks
 

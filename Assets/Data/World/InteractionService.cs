@@ -79,6 +79,11 @@ namespace Assets.Data.World
         /// </summary>
         public event Action SignalSent;
 
+        /// <summary>
+        /// The player is on the controls of the ship
+        /// </summary>
+        public event Action ConsoleUsed;
+
         private void Awake()
         {
             Instance = this;
@@ -119,7 +124,7 @@ namespace Assets.Data.World
 
             WorldObject target = null;
             var best = float.MaxValue;
-            foreach (var item in world.Map.GetObjects(world.Player.position, Reach + 1.5f))
+            foreach (var item in world.Map.GetObjects(world.Player.position, Reach + 1.5f).Append(ShipService.Instance.Console))
             {
                 if (!CanUse(item)) continue;
 
@@ -232,6 +237,10 @@ namespace Assets.Data.World
                     ObjectiveService.Report("signal", "Monolith", 1);
                     GameHandler.Progress.AddXp(MonolithXp);
                     SignalSent?.Invoke();
+                    return true;
+
+                case WorldObjectKind.ShipConsole:
+                    ConsoleUsed?.Invoke();
                     return true;
 
                 default:

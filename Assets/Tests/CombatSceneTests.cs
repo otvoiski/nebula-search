@@ -447,12 +447,14 @@ namespace Assets.Tests
             _player.Weapon.SetAmmo("Boomer", 3);
             _player.Weapon.Select("Boomer");
             _player.Health.Hit(new Damage(40, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.right));
-            _waves.Restore(7, 33);
+            _waves.Restore(7);
+            AlertService.Instance.Restore(.5f, 2, 33);
             var json = progress.Save();
 
             _player.Health.Hit(new Damage(1000, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.right));
             _player.Weapon.Unlock("Lance");
             _waves.Restore(0);
+            AlertService.Instance.Reset();
             progress.Load(json);
 
             Assert.IsFalse(_player.Health.IsDead);
@@ -461,7 +463,9 @@ namespace Assets.Tests
             Assert.AreEqual(3, _player.Weapon.GetAmmo("Boomer"));
             Assert.IsFalse(_player.Weapon.Has("Lance"));
             Assert.AreEqual(7, _waves.Wave);
-            Assert.AreEqual(33, _waves.Timer, .1f);
+            Assert.AreEqual(33, AlertService.Instance.Timer, .1f);
+            Assert.AreEqual(.5f, AlertService.Instance.Level, .01f);
+            Assert.AreEqual(2, AlertService.Instance.Hordes);
         }
 
         /// <summary>

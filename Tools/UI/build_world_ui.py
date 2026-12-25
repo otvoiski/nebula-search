@@ -22,6 +22,8 @@ ICONS = {
     'MapMonolith': ('...kkk...', '..kpPpk..', '..kpPpk..', '..kpppk..', '..kpPpk..', '..kpppk..', '.kkpppkk.', 'knnnnnnnk', 'kkkkkkkkk'),
     'MapOre': ('.........', '...kkk...', '..kBBBk..', '.kBbbbBk.', 'kBbbbbbBk', '.kbbbbbk.', '..kbbbk..', '...kbk...', '....k....'),
     'MapPoint': ('..kkkkk..', '.kyyyyyk.', 'kyykkkyyk', 'kyykkkyyk', 'kyyykkyyk', '.kyyyyyk.', '..kykyk..', '...kyk...', '....k....'),
+    'MapShip': ('....k....', '...kBk...', '..kwBwk..', '..kwwwk..', '.kywwwyk.', 'kwywwwywk', 'kwwkwkwwk', '.kkokokk.', '..kokok..'),
+    'MapHorde': ('.kkkkkkk.', 'krrrrrrrk', 'krRRkRRrk', 'krRkkkRrk', 'krRRkRRrk', 'krrrkrrrk', 'krrrrrrrk', 'krrrkrrrk', '.kkkkkkk.'),
     'Sun': ('.....kk.....', '..k.kyyk.k..', '.kyk.kk.kyk.', '..kkkyykkk..', '.k.kyYYyk.k.', 'kykyYYYYykyk', 'kykyYYYYykyk', '.k.kyYYyk.k.', '..kkkyykkk..', '.kyk.kk.kyk.', '..k.kyyk.k..', '.....kk.....'),
     'Moon': ('....kkkk....', '..kkBBBBk...', '.kBBBBkk....', '.kBBBk......', 'kBBBk.......', 'kBBBk.......', 'kBBBk.......', 'kBBBBk....k.', '.kBBBBkkkBk.', '.kBBBBBBBBk.', '..kkBBBBkk..', '....kkkk....'),
 }
