@@ -34,11 +34,13 @@ namespace Assets.Data.Combat
             Camera.main.gameObject.AddComponent<CombatCamera>();
 
             var combat = player.AddComponent<PlayerCombatService>();
-            CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
+            var hud = CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
+
+            // Lives with the interface, because the messages need it
+            hud.gameObject.AddComponent<LossService>();
             Root.gameObject.AddComponent<WaveService>();
             Root.gameObject.AddComponent<RoamService>();
             Root.gameObject.AddComponent<CombatProgress>();
-            Root.gameObject.AddComponent<LossService>();
         }
     }
 }
