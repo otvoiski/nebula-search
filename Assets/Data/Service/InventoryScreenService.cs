@@ -10,11 +10,11 @@ namespace Assets.Data.Service
     /// </summary>
     public class InventoryScreenService : MonoBehaviour
     {
-        private const int Columns = 2;
+        private const int Columns = 3;
         private const int MinLines = 5;
-        private const float SlotWidth = 236f;
-        private const float SlotHeight = 40f;
-        private const float Space = 4f;
+        private const float SlotWidth = 218f;
+        private const float SlotHeight = 34f;
+        private const float Space = 2f;
         private const float Top = 70f;
         private const float Side = 16f;
 
@@ -61,16 +61,16 @@ namespace Assets.Data.Service
 
                 var material = inventory[i];
                 slot.name = $"{material.Key}";
-                PixelUi.Place(PixelUi.CreateIcon(slot.transform, "Image", PixelUi.GetIcon(material.Key)), 6, 4, PixelUi.IconSize, PixelUi.IconSize);
+                PixelUi.Place(PixelUi.CreateIcon(slot.transform, "Image", PixelUi.GetIcon(material.Key)), 6, 1, PixelUi.IconSize, PixelUi.IconSize);
 
                 var title = PixelUi.CreateText(slot.transform, "Text");
                 title.text = PixelUi.GetName(material.Key);
-                PixelUi.Place(title, 46, 0, 140, SlotHeight);
+                PixelUi.Place(title, 42, 0, 126, SlotHeight);
 
                 var amount = PixelUi.CreateText(slot.transform, "Amount", alignment: TextAnchor.MiddleRight);
                 amount.text = $"{material.Value}";
                 amount.color = PixelUi.TitleColor;
-                PixelUi.Place(amount, 186, 0, SlotWidth - 198, SlotHeight);
+                PixelUi.Place(amount, 168, 0, SlotWidth - 178, SlotHeight);
             }
 
             gameObject.SetActive(true);

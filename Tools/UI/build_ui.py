@@ -228,6 +228,123 @@ def pipe(draw, dark, color, light):
         draw.line((x, 12, x + 2, 12), dark)
 
 
+def shards(draw, dark, color, light):
+    """Crystals that grow from the floor"""
+    for x, top, width in ((2, 7, 3), (10, 5, 3), (5, 1, 5)):
+        draw.polygon([(x, 13), (x, top + 2), (x + width // 2, top), (x + width, top + 2), (x + width, 13)], color)
+        draw.line((x + width, top + 2, x + width, 13), dark)
+        draw.line((x + 1, top + 2, x + 1, 11), light)
+
+
+def scrap(draw, dark, color, light):
+    draw.polygon([(1, 11), (5, 5), (9, 8), (6, 13)], color)
+    draw.polygon([(7, 4), (12, 2), (14, 8), (10, 10)], light)
+    draw.line((2, 11, 6, 13), dark)
+    draw.rectangle((8, 10, 13, 13), dark)
+    draw.point([(9, 11), (11, 12), (4, 8)], ORANGE)
+    draw.line((10, 4, 12, 7), dark)
+
+
+def blob(draw, dark, color, light):
+    draw.ellipse((1, 5, 10, 13), color)
+    draw.ellipse((7, 3, 14, 11), color)
+    draw.line((3, 13, 10, 13), dark)
+    draw.ellipse((9, 5, 11, 7), light)
+    draw.ellipse((3, 8, 5, 10), dark)
+    draw.point([(5, 6), (12, 9), (8, 11)], light)
+
+
+def heap(draw, dark, color, light):
+    draw.polygon([(1, 13), (4, 8), (7, 4), (9, 4), (12, 9), (14, 13)], color)
+    draw.line((1, 13, 14, 13), dark)
+    draw.point([(7, 6), (5, 9), (9, 8), (4, 11), (8, 11), (11, 11)], light)
+    draw.point([(8, 5), (10, 9), (6, 11), (10, 12)], dark)
+
+
+def pane(draw, dark, color, light):
+    draw.rectangle((2, 2, 13, 13), dark)
+    draw.rectangle((3, 3, 12, 12), color)
+    draw.line((4, 9, 9, 4), light)
+    draw.line((5, 11, 11, 5), light)
+
+
+def wafer(draw, dark, color, light):
+    draw.ellipse((1, 1, 14, 14), color)
+    for i in (5, 10):
+        draw.line((i, 2, i, 13), dark)
+        draw.line((2, i, 13, i), dark)
+    draw.arc((1, 1, 14, 14), 170, 290, light)
+
+
+def board(draw, dark, color, light):
+    draw.rectangle((1, 3, 14, 12), color)
+    draw.line((1, 12, 14, 12), dark)
+    draw.rectangle((5, 5, 9, 9), NAVY)
+    draw.point((6, 6), WHITE)
+    for line in ((2, 5, 4, 5), (2, 8, 4, 8), (10, 6, 13, 6), (10, 9, 12, 9), (7, 10, 7, 11)):
+        draw.line(line, YELLOW)
+    draw.point([(12, 4), (3, 10)], light)
+
+
+def cell(draw, dark, color, light):
+    draw.rectangle((6, 1, 9, 2), SLATE_LIGHT)
+    draw.rectangle((4, 3, 11, 14), color)
+    draw.rectangle((4, 3, 11, 5), YELLOW)
+    draw.line((11, 3, 11, 14), dark)
+    draw.line((5, 6, 5, 13), light)
+    draw.line((7, 8, 7, 11), WHITE)
+    draw.line((6, 9, 9, 9), WHITE)
+    draw.line((6, 10, 9, 10), WHITE)
+
+
+def bullets(draw, dark, color, light):
+    for x in (1, 6, 11):
+        draw.rectangle((x, 6, x + 3, 13), color)
+        draw.rectangle((x, 3, x + 3, 5), ORANGE)
+        draw.line((x + 1, 1, x + 2, 1), ORANGE)
+        draw.line((x + 1, 2, x + 2, 2), ORANGE)
+        draw.line((x + 3, 6, x + 3, 13), dark)
+        draw.line((x, 6, x, 12), light)
+
+
+def blocks(draw, dark, color, light):
+    for x, y in ((1, 8), (8, 8), (4, 2)):
+        draw.rectangle((x, y, x + 6, y + 5), color)
+        draw.line((x, y, x + 6, y), light)
+        draw.line((x, y + 5, x + 6, y + 5), dark)
+        draw.line((x + 6, y + 1, x + 6, y + 5), dark)
+
+
+def dynamite(draw, dark, color, light):
+    for x in (2, 6, 10):
+        draw.rectangle((x, 5, x + 3, 14), color)
+        draw.line((x, 5, x, 14), light)
+        draw.line((x + 3, 5, x + 3, 14), dark)
+    draw.rectangle((2, 8, 13, 10), NAVY)
+    draw.line((8, 4, 10, 2), WHITE)
+    draw.point([(11, 1), (12, 2), (11, 3)], YELLOW)
+
+
+def rod(draw, dark, color, light):
+    draw.rectangle((4, 1, 11, 3), SLATE_LIGHT)
+    draw.rectangle((4, 12, 11, 14), SLATE_LIGHT)
+    draw.rectangle((5, 4, 10, 11), color)
+    draw.line((10, 4, 10, 11), dark)
+    draw.line((6, 4, 6, 11), light)
+    draw.line((5, 7, 10, 7), NAVY)
+
+
+def rocket(draw, dark, color, light):
+    draw.polygon([(7, 1), (8, 1), (10, 5), (10, 11), (5, 11), (5, 5)], light)
+    draw.polygon([(7, 1), (8, 1), (10, 4), (5, 4)], color)
+    draw.polygon([(4, 8), (4, 13), (2, 13), (2, 11)], color)
+    draw.polygon([(11, 8), (11, 13), (13, 13), (13, 11)], color)
+    draw.rectangle((7, 6, 8, 8), BLUE_LIGHT)
+    draw.line((10, 5, 10, 11), dark)
+    draw.rectangle((6, 12, 9, 13), YELLOW)
+    draw.line((7, 14, 8, 14), ORANGE)
+
+
 def squares(draw, *_):
     for (x, y), color in zip(((2, 2), (9, 2), (2, 9), (9, 9)), (ORANGE, '#4a9bea', GREEN, YELLOW)):
         draw.rectangle((x, y, x + 4, y + 4), color)
@@ -274,7 +391,15 @@ def icons():
             ('Copper', lump, '#8a3f1c', '#cf6c35', '#ffb98c'), ('Iron', lump, '#6b4a42', '#a5786b', '#e3c1b4'),
             ('Gold', lump, '#a06c10', YELLOW, '#fff0a8'), ('Diamond', gem, '#2b8fb8', '#5ed0ee', '#e0fbff'),
             ('EletronicParts', chip, '#12502f', '#2a9455', '#7ce0a2'), ('Cable', coil, *cable),
-            ('Pipe', pipe, *grey)):
+            ('Pipe', pipe, *grey), ('Titanium', ingot, '#3f5f78', '#7fb0cc', '#d8f1ff'),
+            ('Uranium', lump, '#3c6b12', '#7fd12e', '#d8ff9a'), ('Sulfur', lump, '#94830f', '#e6d53c', '#fffbb0'),
+            ('NebulaCrystal', shards, '#6a1fa0', '#b850f0', '#f1c4ff'), ('Scrap', scrap, '#4d3a33', '#8a6655', '#a7aec2'),
+            ('Biomass', blob, '#7a1530', '#c9304f', '#ff9fae'), ('Sand', heap, '#a07a3a', '#dcb765', '#fbe6ae'),
+            ('Glass', pane, '#5aa0cc', '#a9def5', WHITE), ('Silicon', wafer, '#3b3f66', '#6f76b8', '#c2c8ff'),
+            ('Circuit', board, '#0f4a3a', '#1f8f6a', '#8df5ae'), ('Plastic', cube, '#a83c6e', '#ee6fa8', '#ffc0dc'),
+            ('BatteryCell', cell, '#17633a', '#2fae5e', '#a8f7c2'), ('Ammo', bullets, '#8a5a08', YELLOW, '#fff0a8'),
+            ('Concrete', blocks, '#5b6070', '#8d93a3', '#c5cad6'), ('Explosive', dynamite, '#7a1c1c', '#cf3d36', '#ff9c94'),
+            ('NuclearFuel', rod, '#3c8b12', '#8cf23a', '#e6ffb8'), ('Rocket', rocket, '#8a93ad', '#cf3d36', '#e4e9f5')):
         icon(f'Materials/{name}', shape, *colors)
 
     for name, shape, *colors in (
