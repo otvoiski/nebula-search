@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7421e37a23085ea48a56c2e2ea9fa2c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Type: {fileID: 0}
+  Type: {fileID: 11400000, guid: ffa85cc344ed1db46b0ae05765b7cef5, type: 2}
   ProcessTime: 0
   Buffer: 0
   Amount: 0

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4156378557509837970}
   - component: {fileID: 5120843376190284417}
+  - component: {fileID: 5120843376190284418}
   m_Layer: 0
   m_Name: Coal Generator
   m_TagString: Untagged
@@ -45,6 +46,22 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 4, y: 4, z: 4}
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!114 &5120843376190284418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3667545186027503144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7421e37a23085ea48a56c2e2ea9fa2c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Type: {fileID: 11400000, guid: 5b38621e0a5b92445bf45b3456fdcef8, type: 2}
+  ProcessTime: 0
+  Buffer: 0
+  Amount: 0
 --- !u!1 &5721954211462088433
 GameObject:
   m_ObjectHideFlags: 0
