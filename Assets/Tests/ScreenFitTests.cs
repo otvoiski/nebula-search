@@ -153,7 +153,10 @@ namespace Assets.Tests
                 var corners = new Vector3[4];
                 graphic.rectTransform.GetWorldCorners(corners);
 
-                foreach (var corner in corners.Select(canvas.InverseTransformPoint))
+                // A list that scrolls hides what is out of it, and then only the list needs to fit
+                var isScrolled = graphic.GetComponentInParent<RectMask2D>() != null;
+
+                foreach (var corner in isScrolled ? Enumerable.Empty<Vector3>() : corners.Select(canvas.InverseTransformPoint))
                 {
                     Assert.That(corner.x, Is.InRange(canvas.rect.xMin - Tolerance, canvas.rect.xMax + Tolerance), $"{name}: {GetPath(graphic)}");
                     Assert.That(corner.y, Is.InRange(canvas.rect.yMin - Tolerance, canvas.rect.yMax + Tolerance), $"{name}: {GetPath(graphic)}");

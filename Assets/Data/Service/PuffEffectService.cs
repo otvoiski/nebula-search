@@ -8,7 +8,9 @@ namespace Assets.Data.Service
     public class PuffEffectService : MonoBehaviour
     {
         private static readonly int _colorId = Shader.PropertyToID("_Color");
+        private static readonly int _emissionId = Shader.PropertyToID("_EmissionColor");
         private static UnityEngine.Material _material;
+        private static UnityEngine.Material _solidMaterial;
 
         private Vector3 _speed;
         private Color _from;
@@ -30,6 +32,18 @@ namespace Assets.Data.Service
             }
         }
 
+        /// <summary>
+        /// It has depth, so it gets the black outline of the game
+        /// </summary>
+        private static UnityEngine.Material SolidMaterial
+        {
+            get
+            {
+                if (_solidMaterial == null) _solidMaterial = Resources.Load<UnityEngine.Material>("Effects/Puff");
+                return _solidMaterial;
+            }
+        }
+
         public static GameObject CreateShape(PrimitiveType type, string name, Color color, Vector3 position, Vector3 scale)
         {
             var item = GameObject.CreatePrimitive(type);
@@ -42,7 +56,7 @@ namespace Assets.Data.Service
 
             item.transform.position = position;
             item.transform.localScale = scale;
-            item.GetComponent<Renderer>().sharedMaterial = Material;
+            item.GetComponent<Renderer>().sharedMaterial = SolidMaterial;
             SetColor(item.GetComponent<Renderer>(), color);
             return item;
         }
@@ -78,6 +92,7 @@ namespace Assets.Data.Service
             color.a = 1;
             var block = new MaterialPropertyBlock();
             block.SetColor(_colorId, color);
+            block.SetColor(_emissionId, color * .7f);
             renderer.SetPropertyBlock(block);
         }
 
