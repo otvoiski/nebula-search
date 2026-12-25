@@ -54,7 +54,8 @@ namespace Assets.Data.Service
 
             var rect = fuel.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(280, 50);
-            rect.anchoredPosition = new Vector2(0, -80);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+            rect.anchoredPosition = new Vector2(0, -440);
             fuel.GetComponent<Image>().color = new Color(0, 0, 0, .6f);
 
             _fuelButton = fuel.GetComponent<Button>();

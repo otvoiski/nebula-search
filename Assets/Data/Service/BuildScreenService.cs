@@ -86,6 +86,15 @@ namespace Assets.Data.Service
         }
 
         /// <summary>
+        /// The hint takes the place of the title
+        /// </summary>
+        private void ShowHint(bool isVisible)
+        {
+            _hint.transform.parent.gameObject.SetActive(isVisible);
+            _build.Find("Text").gameObject.SetActive(!isVisible);
+        }
+
+        /// <summary>
         /// Text over the build button, with the reason of why it's disabled
         /// </summary>
         private void CreateStatus()
@@ -325,7 +334,7 @@ namespace Assets.Data.Service
                 var cost = machine.ResourcesToBuild
                     .Select(x => $"{x.Material} {GameHandler.Inventory.GetAmount(x.Material)}/{x.Amount}");
                 _hint.text = $"{machine.Title}   {string.Join("   ", cost)}\n{Locale.Translate["BuildScreen"]["Hint"]}";
-                _hint.transform.parent.gameObject.SetActive(true);
+                ShowHint(true);
             }
             catch (Exception e)
             {
@@ -379,7 +388,7 @@ namespace Assets.Data.Service
         {
             _itemToConstruct = null;
             Utilities.ResetChildTransform(_gameHandler);
-            _hint.transform.parent.gameObject.SetActive(false);
+            ShowHint(false);
 
             _menu.gameObject.SetActive(true);
             OpenList(_category);
@@ -424,7 +433,7 @@ namespace Assets.Data.Service
                 _menu.gameObject.SetActive(false);
                 _list.gameObject.SetActive(false);
                 _info.gameObject.SetActive(false);
-                _hint.transform.parent.gameObject.SetActive(false);
+                ShowHint(false);
 
                 Utilities.ResetChildTransform(_menu);
                 Utilities.ResetChildTransform(_list);

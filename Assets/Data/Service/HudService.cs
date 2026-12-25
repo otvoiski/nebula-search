@@ -23,7 +23,7 @@ namespace Assets.Data.Service
             var locale = Locale.Translate["Hud"];
             var keys = Utilities.CreateText(_bar.transform, 14);
             keys.name = "Keys";
-            keys.text = $"[B] {locale["Build"]}   [Tab] {locale["Inventory"]}";
+            keys.text = $"B: {locale["Build"]}     Tab: {locale["Inventory"]}";
             keys.rectTransform.anchorMax = new Vector2(0, 1);
             keys.rectTransform.offsetMax = new Vector2(KeysWidth, 0);
 
