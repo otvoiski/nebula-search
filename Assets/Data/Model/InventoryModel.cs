@@ -30,6 +30,17 @@ namespace Assets.Data.Model
         }
 
         /// <summary>
+        /// Change everything, when a game is loaded
+        /// </summary>
+        public void Set(IEnumerable<KeyValuePair<Material, int>> items)
+        {
+            _items.Clear();
+            foreach (var item in items.Where(x => x.Value > 0))
+                _items[item.Key] = item.Value;
+            Changed?.Invoke();
+        }
+
+        /// <summary>
         /// Check if there is enough of all materials of the cost
         /// </summary>
         public bool Has(IEnumerable<MachineModel.ResourcesToBuildObject> cost)

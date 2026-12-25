@@ -2,6 +2,8 @@
 using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.Util.Toast;
+using Assets.Data.World;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.InputSystem.InputAction;
@@ -18,7 +20,21 @@ namespace Assets.Data
 
         public InputMaster Input;
 
-        public static bool IsOpen;
+        private static bool _isOpen;
+        private static int _closedFrame = -1;
+
+        /// <summary>
+        /// There is a window on the screen
+        /// </summary>
+        public static bool IsOpen
+        {
+            get => _isOpen;
+            set
+            {
+                if (_isOpen && !value) _closedFrame = Time.frameCount;
+                _isOpen = value;
+            }
+        }
 
         private void Awake()
         {
@@ -64,13 +80,21 @@ namespace Assets.Data
             MainScreen.MenuScreen = mainScreen.Find($"{MainScreenEnum.MenuScreen}");
 
             // HUD
-            mainScreen.Find("HUD").gameObject.AddComponent<HudService>();
+            var hud = mainScreen.Find("HUD").gameObject;
+            hud.AddComponent<HudService>();
+            hud.AddComponent<WorldHudService>();
 
             // Inventory
             InventoryScreenService = InventoryScreenService.Create(mainScreen);
 
+            // World
+            PixelUi.Create(mainScreen, "MapScreen").gameObject.AddComponent<MapScreen>();
+            PixelUi.Create(mainScreen, "ObjectiveScreen").gameObject.AddComponent<ObjectiveScreen>();
+            PixelUi.Create(mainScreen, "LogScreen").gameObject.AddComponent<LogScreen>();
+
             // The messages stay over the windows
             MainScreen.Toast.SetAsLastSibling();
+            MainScreen.Toast.gameObject.AddComponent<ToastPlace>();
 
             #endregion General
         }
@@ -78,6 +102,7 @@ namespace Assets.Data
         private void Start()
         {
             IsOpen = false;
+            PauseScreen.Create(MainScreen.MenuScreen);
 
             DontDestroyOnLoad(gameObject);
         }
@@ -102,6 +127,9 @@ namespace Assets.Data
         {
             if (!MainScreen.MenuScreen.gameObject.activeSelf && !IsOpen)
             {
+                // The same key just closed another window
+                if (_closedFrame == Time.frameCount) return;
+
                 IsOpen = true;
                 MainScreen.MenuScreen.gameObject.SetActive(true);
             }
