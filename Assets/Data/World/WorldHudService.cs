@@ -14,16 +14,22 @@ namespace Assets.Data.World
         /// <summary>
         /// Space of the right side used by the small map
         /// </summary>
-        public const float PanelWidth = 172;
+        private const float PanelWidth = 172;
 
         private const float Margin = 8;
         private const float MapSize = 148;
         private const float MapRange = 74;
         private const float PanelHeight = 252;
+        private const float WideScreen = 950;
+
+        /// <summary>
+        /// Leaves space for the messages on the right
+        /// </summary>
+        private const float PromptLeft = -52;
         private const float ObjectiveWidth = 232;
         private const float ObjectiveHeight = 74;
         private const float GainTime = 2.2f;
-        private const float RegionTime = 3.5f;
+        private const float RegionTime = 2.6f;
         private const int GainCount = 4;
 
         private RectTransform _bar;
@@ -163,9 +169,20 @@ namespace Assets.Data.World
             _clock.text = $"{string.Format(Locale.Translate["World"]["Day"], day.Day)}   {day.Clock}";
             _clockIcon.sprite = PixelUi.GetSprite(day.IsNight ? "World/Moon" : "World/Sun");
 
+            PlaceCenter();
             ShowPrompt();
             ShowGains();
             ShowTitle();
+        }
+
+        /// <summary>
+        /// The size of the window can change at any moment
+        /// </summary>
+        private void PlaceCenter()
+        {
+            var x = _bar.rect.width >= WideScreen ? PromptLeft : 0;
+            _prompt.anchoredPosition = new Vector2(x, _prompt.anchoredPosition.y);
+            foreach (var (item, _, _) in _gainItems) item.anchoredPosition = new Vector2(x, item.anchoredPosition.y);
         }
 
         private void ShowLevel()
@@ -263,6 +280,16 @@ namespace Assets.Data.World
         private void ShowTitle()
         {
             _titleTime -= Time.deltaTime;
+            if (_titleTime > 0)
+            {
+                // Between the materials and the small map, or below them when there is no space
+                var hasSpace = _bar.rect.width >= WideScreen;
+                var x = hasSpace ? 88 : 0;
+                var y = hasSpace ? -56 : -126;
+                _title.rectTransform.anchoredPosition = new Vector2(x, y);
+                _titleDetail.rectTransform.anchoredPosition = new Vector2(x, y - 36);
+            }
+
             _title.gameObject.SetActive(_titleTime > 0);
             _titleDetail.gameObject.SetActive(_titleTime > 0);
         }

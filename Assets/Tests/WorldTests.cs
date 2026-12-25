@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using Assets.Data;
 using Assets.Data.Enum;
+using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.Util.Toast;
 using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -79,7 +81,7 @@ namespace Assets.Tests
             var map = new WorldMap(seed);
             var objects = map.GetAllObjects().ToList();
 
-            CollectionAssert.AllItemsAreUnique(objects.Select(x => x.Id));
+            Assert.AreEqual(objects.Count, objects.Select(x => x.Id).Distinct().Count());
             Assert.AreEqual(7, map.Beacons.Select(x => map.GetRegion(x.Position)).Distinct().Count());
             Assert.AreEqual(1, objects.Count(x => x.Kind == WorldObjectKind.Monolith));
             CollectionAssert.AreEquivalent(
@@ -327,10 +329,11 @@ namespace Assets.Tests
         [UnityTest]
         public IEnumerator BuildingCountsForTheObjectives()
         {
+            var wire = Resources.LoadAll<MachineModel>("Items").Single(x => x.Title == "Wire");
             var build = _viewHandler.transform.Find("BuildScreen");
             build.SendMessage("ToggleBuildScreen");
             yield return null;
-            build.Find("Window/List").GetComponentsInChildren<Button>().Single(x => x.GetComponentInChildren<Text>().text == "Wire").onClick.Invoke();
+            build.Find("Window/List").GetComponentsInChildren<Button>().Single(x => x.GetComponentInChildren<Text>().text == wire.Name).onClick.Invoke();
             build.Find("Window/Info/BuildButton").GetComponent<Button>().onClick.Invoke();
             _gameHandler.GetComponentInChildren<MachineService>().transform.position = new Vector3(3, -.5f, 5);
             build.SendMessage("ClickToConstruct");
@@ -492,6 +495,32 @@ namespace Assets.Tests
             Assert.IsFalse(ViewHandler.IsOpen);
             objectives.Open();
             Assert.IsTrue(objectives.IsShown);
+        }
+
+        [UnityTest]
+        public IEnumerator WindowsShowOneMessageAtATime()
+        {
+            var toasts = _viewHandler.GetComponent<ViewHandler>().MainScreen.Toast;
+            var map = _viewHandler.GetComponentInChildren<MapScreen>();
+            map.Open();
+            Toast.ShowToast(ToastType.Info, "First", "");
+            Toast.ShowToast(ToastType.Info, "Second", "");
+            yield return null;
+            Assert.AreEqual(1, toasts.Cast<Transform>().Count(x => x.gameObject.activeSelf));
+
+            map.Close();
+            yield return null;
+            Assert.AreEqual(2, toasts.Cast<Transform>().Count(x => x.gameObject.activeSelf));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerIsOnTheMapEvenOnTheBorder()
+        {
+            _world.MovePlayer(new Vector3(WorldMap.Size - 2, 0, 0));
+            var map = _viewHandler.GetComponentInChildren<MapScreen>();
+            map.Open();
+            yield return null;
+            Assert.IsTrue(map.transform.Find("Window/Slot/MapView/Player").gameObject.activeInHierarchy);
         }
 
         [UnityTest]
