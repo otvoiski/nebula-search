@@ -370,6 +370,8 @@ namespace Assets.Tests
             for (var x = 0; x < 6; x++)
                 CreateEnemy(new Vector3(x * 2 - 5, -.5f, 11 - x % 2), 100000);
 
+            // The floor only exists around the player
+            WorldService.Instance.MovePlayer(new Vector3(0, -.2f, 14));
             GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerHandler>().enabled = false;
             var camera = Camera.main;
             camera.transform.position += new Vector3(0, -.5f, 16) - new Vector3(0, camera.transform.position.y - 14, camera.transform.position.z - 11);
@@ -409,8 +411,11 @@ namespace Assets.Tests
             WaveService.Instance.IsPaused = true;
 
             var player = GameObject.FindGameObjectWithTag("Player");
+            WorldService.Instance.MovePlayer(new Vector3(0, -.2f, 13));
+
+            // It also takes the camera to the player
+            yield return new WaitForSeconds(2);
             player.GetComponent<PlayerHandler>().enabled = false;
-            WorldService.Instance.MovePlayer(new Vector3(0, -.2f, 12));
 
             var defenses = new[]
             {
