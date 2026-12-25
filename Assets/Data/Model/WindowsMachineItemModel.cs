@@ -8,7 +8,5 @@
         public int processTime;
         public int maxProcessTime;
         public int Power;
-        public int InputAmount;
-        public int OutputAmount;
     }
 }

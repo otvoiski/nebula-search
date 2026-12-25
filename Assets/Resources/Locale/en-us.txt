@@ -20,3 +20,9 @@ BuildMode = Build mode
 CantConstructTitle = Construction failed!
 CantConstruct = You can't build here!
 NotAvailable = This item isn't available yet.
+MissingResources = Missing resources in the inventory.
+
+[Inventory]
+Title = Inventory
+Empty = Inventory is empty
+MissingFuel = Missing fuel in the inventory.

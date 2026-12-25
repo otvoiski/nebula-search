@@ -1,7 +1,6 @@
 ﻿using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.InputSystem.InputAction;
@@ -15,6 +14,7 @@ namespace Assets.Data
         public static int LimitTextConsoleItem;
         public WindowsMachineService WindowsMachineService { get; private set; }
         public BuilderScreenService BuilderScreenService { get; private set; }
+        public InventoryScreenService InventoryScreenService { get; private set; }
         public MainScreenModel MainScreen { get; private set; }
 
         public InputMaster Input;
@@ -73,6 +73,9 @@ namespace Assets.Data
 
             // Menu Screen
             MainScreen.MenuScreen = mainScreen.Find($"{MainScreenEnum.MenuScreen}");
+
+            // Inventory
+            InventoryScreenService = InventoryScreenService.Create(mainScreen);
 
             #endregion General
         }
@@ -170,7 +173,19 @@ namespace Assets.Data
 
         public void ToggleInventory()
         {
-            throw new NotImplementedException();
+            if (!InventoryScreenService.gameObject.activeSelf && !IsOpen)
+            {
+                IsOpen = true;
+                InventoryScreenService.Open();
+            }
+            else
+            {
+                if (InventoryScreenService.gameObject.activeSelf)
+                {
+                    InventoryScreenService.Close();
+                    IsOpen = false;
+                }
+            }
         }
     }
 }

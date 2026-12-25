@@ -1,7 +1,9 @@
-﻿using Assets.Data.Model;
+﻿using Assets.Data.Enum;
+using Assets.Data.Model;
 using Assets.Data.Util;
 using UnityEngine;
 using UnityEngine.UI;
+using Material = Assets.Data.Enum.Material;
 
 namespace Assets.Data.Service
 {
@@ -119,19 +121,51 @@ namespace Assets.Data.Service
             var input = _windowsMachine.IO.Find("Input");
             if (input.childCount == 0)
             {
-                for (int i = 0; i < _windowsMachineItemModelStatic.InputAmount; i++)
+                foreach (var item in Selected.Type.Inputs)
                 {
-                    Instantiate(_defaultImageInputOuput, input.transform).name = i.ToString();
+                    var slot = CreateSlot(input, item.Material);
+                    if (Selected.Type.Category == CategoryItemEnum.Generator)
+                        slot.AddComponent<Button>().onClick.AddListener(delegate { InsertFuel(item); });
                 }
             }
+
+            if (Selected.Type.Category == CategoryItemEnum.Generator)
+            {
+                foreach (Transform slot in input)
+                    slot.GetComponentInChildren<Text>().text = $"{slot.name}\n{Selected.Amount}";
+            }
+
             var output = _windowsMachine.IO.Find("Output");
             if (output.childCount == 0)
             {
-                for (int i = 0; i < _windowsMachineItemModelStatic.OutputAmount; i++)
-                {
-                    Instantiate(_defaultImageInputOuput, output.transform).name = i.ToString();
-                }
+                foreach (var item in Selected.Type.Outputs)
+                    CreateSlot(output, item.Material);
             }
+        }
+
+        private GameObject CreateSlot(Transform parent, Material material)
+        {
+            var slot = Instantiate(_defaultImageInputOuput, parent);
+            slot.name = $"{material}";
+            Utilities.CreateText(slot.transform, 14).text = slot.name;
+
+            return slot;
+        }
+
+        /// <summary>
+        /// Move one unit of fuel from the inventory to the generator
+        /// </summary>
+        private void InsertFuel(MachineModel.ResourcesToBuildObject fuel)
+        {
+            if (Selected == null) return;
+
+            if (GameHandler.Inventory.TryConsume(new[] { fuel }))
+                Selected.Amount++;
+            else
+                Toast.Message(
+                    ToastType.Error,
+                    Locale.Translate["Inventory"]["Title"],
+                    Locale.Translate["Inventory"]["MissingFuel"]);
         }
 
         private void LoadIOReset()

@@ -166,7 +166,14 @@ namespace Assets.Data.Service
                     return;
                 }
 
-                // TODO: Remove necessary items from inventory of player.
+                if (!GameHandler.Inventory.TryConsume(_selectedMachine.ResourcesToBuild))
+                {
+                    Toast.Message(
+                        ToastType.Error,
+                        Locale.Translate["BuildMode"]["CantConstructTitle"],
+                        Locale.Translate["BuildMode"]["MissingResources"]);
+                    return;
+                }
 
                 var item = Instantiate(_selectedMachine.Prefab, GameObject.Find("Map").transform);
                 item.transform.localPosition = BuildScreen.SelectedItem.transform.position;
@@ -254,7 +261,7 @@ namespace Assets.Data.Service
                     var item = Instantiate(resourceItem, resources.transform);
                     item.name = $"{material.Material}";
                     item.transform.Find("Material").GetComponentInChildren<Text>().text = $"{material.Material}";
-                    item.transform.Find("Amount").GetComponentInChildren<Text>().text = $"{material.Amount}";
+                    item.transform.Find("Amount").GetComponentInChildren<Text>().text = $"{GameHandler.Inventory.GetAmount(material.Material)}/{material.Amount}";
                 }
         }
 

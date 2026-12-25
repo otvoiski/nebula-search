@@ -69,9 +69,7 @@ namespace Assets.Data.Service
                     Power = Type.Power,
                     processTime = (int)ProcessTime,
                     maxProcessTime = Type.MaxProcessTime,
-                    title = name,
-                    InputAmount = Type.Inputs.Count,
-                    OutputAmount = Type.Outputs.Count
+                    title = name
                 });
         }
 
