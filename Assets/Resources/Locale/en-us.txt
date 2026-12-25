@@ -240,6 +240,42 @@ Explosive = Explosive
 NuclearFuel = Nuclear fuel
 Rocket = Rocket
 
+[Combat]
+Wave = WAVE
+WaveComing = They are coming!
+BossComing = Something huge is coming...
+WaveOver = WAVE CLEARED
+WaveOverHint = Time to build and to reload
+NextWave = Next wave
+Enemies = Enemies
+NoLimit = No limit
+NewWeapon = New weapon!
+Died = YOU WERE TORN APART
+Respawn = A new body arrives in
+Combo1 = CARNAGE
+Combo2 = MASSACRE
+Combo3 = RAIN OF BLOOD
+
+[Weapon]
+Pulsar = Pulsar
+Saw = Butcher Saw
+Grinder = Grinder
+Shredder = Shredder
+Boomer = Boomer
+Forge = Forge
+Lance = Nebula Lance
+
+[Enemy]
+Larva = Larva
+Crawler = Crawler
+Leaper = Leaper
+Spitter = Spitter
+Bloater = Bloater
+Wasp = Stinger
+Brute = Brute
+Breeder = Matriarch
+Devourer = Devourer
+
 [Item]
 Coal Generator = Coal Generator
 Solar Panel = Solar Panel
