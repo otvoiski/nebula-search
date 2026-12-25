@@ -342,6 +342,20 @@ namespace Assets.Tests
             StringAssert.Contains("Cable 29", materials.text);
         }
 
+        [UnityTest]
+        public IEnumerator CameraShowsPixelArt()
+        {
+            yield return null;
+
+            var pixelArt = Camera.main.GetComponent<PixelArtService>();
+            Assert.IsTrue(pixelArt.isActiveAndEnabled);
+            Assert.IsTrue(pixelArt.Material.shader.isSupported);
+
+            Assert.AreEqual(4, PixelArtService.GetPixelSize(1080, 270));
+            Assert.AreEqual(3, PixelArtService.GetPixelSize(720, 270));
+            Assert.AreEqual(1, PixelArtService.GetPixelSize(100, 270));
+        }
+
         /// <summary>
         /// Open the build screen and select the item on the list
         /// </summary>
