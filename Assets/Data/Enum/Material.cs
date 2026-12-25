@@ -35,8 +35,38 @@
 
         EletronicParts,
         Cable,
-        Pipe
+        Pipe,
 
         #endregion Others
+
+        // The number is saved on the items of the game, so it never changes.
+        // 100 to 119: found on the world, 120 to 159: made by machines, 160 to 179: left by enemies
+
+        #region World
+
+        Titanium = 100,
+        Uranium = 101,
+        Sulfur = 102,
+        NebulaCrystal = 103,
+        Scrap = 104,
+        Biomass = 105,
+
+        #endregion World
+
+        #region Made by machines
+
+        Sand = 120,
+        Glass = 121,
+        Silicon = 122,
+        Circuit = 123,
+        Plastic = 124,
+        BatteryCell = 125,
+        Ammo = 126,
+        Concrete = 127,
+        Explosive = 128,
+        NuclearFuel = 129,
+        Rocket = 130
+
+        #endregion Made by machines
     }
 }
