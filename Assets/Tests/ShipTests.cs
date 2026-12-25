@@ -302,7 +302,7 @@ namespace Assets.Tests
             foreach (var x in new[] { -4, 4 })
             foreach (var z in new[] { -4, 4 })
                 Build(x < 0 ? "Gun Turret" : "Tesla Coil", _ship.Center + new Vector3(x, 0, z));
-            Build("Greenhouse", _ship.Center + new Vector3(-3, 0, -1));
+            Build("Greenhouse", _ship.Center + new Vector3(-2, 0, -4));
             Build("Furnace", _ship.Center + new Vector3(-3, 0, 1));
             Build("Warehouse", _ship.Center + new Vector3(0, 0, 3));
 

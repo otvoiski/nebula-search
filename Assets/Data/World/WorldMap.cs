@@ -459,11 +459,12 @@ namespace Assets.Data.World
         /// </summary>
         public void Clear(Rect area)
         {
+            const float ClearSpace = .8f;
             var center = new Vector3(area.center.x, FloorHeight, area.center.y);
-            foreach (var item in GetObjects(center, Mathf.Max(area.width, area.height) / 2).ToList())
+            foreach (var item in GetObjects(center, Mathf.Max(area.width, area.height) / 2 + ClearSpace).ToList())
             {
                 if (item.Kind != WorldObjectKind.Decor && item.Kind != WorldObjectKind.Resource || _pointObjects.Contains(item)) continue;
-                if (GetDistance(area, item.Position) <= item.Radius) _chunks[GetChunk(item.Position)].Remove(item);
+                if (GetDistance(area, item.Position) <= item.Radius + ClearSpace) _chunks[GetChunk(item.Position)].Remove(item);
             }
         }
 

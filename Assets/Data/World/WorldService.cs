@@ -21,6 +21,7 @@ namespace Assets.Data.World
         private const float WallHeight = 6;
 
         private readonly Dictionary<Vector2Int, WorldChunk> _chunks = new Dictionary<Vector2Int, WorldChunk>();
+        private Transform _ground;
         private readonly List<Vector2Int> _hidden = new List<Vector2Int>();
 
         public static WorldService Instance { get; private set; }
@@ -45,6 +46,15 @@ namespace Assets.Data.World
         /// The ship is in orbit, so there is no ground to draw
         /// </summary>
         public bool IsHidden { get; set; }
+
+        /// <summary>
+        /// How far the ground is below its place, while the ship goes up
+        /// </summary>
+        public float Depth
+        {
+            get => -_ground.localPosition.y;
+            set => _ground.localPosition = Vector3.down * value;
+        }
 
         /// <summary>
         /// Region where the player is
@@ -81,6 +91,8 @@ namespace Assets.Data.World
         private void Awake()
         {
             Instance = this;
+            _ground = new GameObject("Ground").transform;
+            _ground.SetParent(transform, false);
         }
 
         private void Start()
@@ -222,7 +234,7 @@ namespace Assets.Data.World
                 var chunk = new Vector2Int(x, y);
                 if (_chunks.ContainsKey(chunk) || GetDistance(chunk, center) > ShowDistance) continue;
                 if (limit-- <= 0) return;
-                _chunks[chunk] = WorldChunk.Create(Map, chunk, transform);
+                _chunks[chunk] = WorldChunk.Create(Map, chunk, _ground);
             }
         }
 

@@ -22,12 +22,18 @@ namespace Assets.Data.Combat
 
         public static bool IsFighting { get; set; }
 
+        /// <summary>
+        /// Shows even more, as when the ship flies. 1 is the normal size
+        /// </summary>
+        public static float Zoom { get; set; } = 1;
+
         private void Awake()
         {
             _instance = this;
             _camera = GetComponent<Camera>();
             _size = _camera.orthographicSize;
             IsFighting = false;
+            Zoom = 1;
         }
 
         /// <summary>
@@ -46,7 +52,7 @@ namespace Assets.Data.Combat
         {
             _shake = Mathf.MoveTowards(_shake, 0, Time.deltaTime * (.25f + _shake * 5));
 
-            var zoom = Mathf.MoveTowards(_zoom, IsFighting ? WaveZoom : 1, Time.deltaTime * .35f);
+            var zoom = Mathf.MoveTowards(_zoom, Mathf.Max(Zoom, IsFighting ? WaveZoom : 1), Time.deltaTime * .35f);
             if (Mathf.Approximately(zoom, _zoom)) return;
             _zoom = zoom;
             _camera.orthographicSize = _size * _zoom;

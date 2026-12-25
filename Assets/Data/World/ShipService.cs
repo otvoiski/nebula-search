@@ -48,13 +48,23 @@ namespace Assets.Data.World
         private const float MaxHull = 900;
         private const float RepairPart = .2f;
         private const int FlightXp = 60;
-        private const float RiseTime = 2.4f;
+        private const float RiseTime = 3.2f;
+        private const float RiseHeight = 9;
+        private const float BlastRadius = 14;
+        private const float BlastDamage = 400;
+        private const float FlightZoom = 1.8f;
+        private const float OrbitZoom = 1.7f;
         private const float FadeTime = .5f;
 
         // The whole ship, with the nose and the engines
         private const float NoseLength = 10.6f;
         private const float TailLength = 9.8f;
         private const float WingWidth = 7.4f;
+
+        private const float PlanetSize = 4.2f;
+        private const float PlanetDepth = 24;
+        private const float PlanetSpin = 4;
+        private static readonly Vector2 _planetPlace = new Vector2(-6.5f, 3.2f);
 
         private static readonly Vector3 _start = new Vector3(5, WorldMap.FloorHeight, 1);
 
@@ -86,6 +96,7 @@ namespace Assets.Data.World
 
         private WorldService _world;
         private Transform _body;
+        private Transform _planet;
         private GameObject _floor;
         private GameObject _walls;
         private Vector3 _spawnOffset;
@@ -182,6 +193,7 @@ namespace Assets.Data.World
             Console = new WorldObject { Id = -1, Kind = WorldObjectKind.ShipConsole, Model = "ShipConsole" };
 
             CreateFlightColliders();
+            CreatePlanet();
             Place(_start);
             Clean();
         }
@@ -211,6 +223,24 @@ namespace Assets.Data.World
                 AddCollider(_walls.transform, new Vector3(0, 2, side * (HalfWidth + 1)), new Vector3(HalfLength * 2 + 3, 4, 1));
             }
             _walls.SetActive(false);
+        }
+
+        /// <summary>
+        /// The world below, that is far on the direction of the camera
+        /// </summary>
+        private void CreatePlanet()
+        {
+            _planet = WorldModels.Create("Planet", _body).transform;
+            _planet.localScale = Vector3.one * PlanetSize;
+            _planet.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _planet.gameObject.SetActive(false);
+        }
+
+        private void MovePlanet()
+        {
+            var view = Camera.main.transform;
+            _planet.position = Center + view.forward * PlanetDepth + view.right * _planetPlace.x + view.up * _planetPlace.y;
+            _planet.Rotate(Vector3.up, PlanetSpin * Time.deltaTime, Space.Self);
         }
 
         private void Start()
@@ -317,6 +347,8 @@ namespace Assets.Data.World
         private void SetOrbit(bool isInOrbit)
         {
             IsInOrbit = isInOrbit;
+            _world.Depth = 0;
+            _planet.gameObject.SetActive(isInOrbit);
             _floor.SetActive(isInOrbit);
             _walls.SetActive(isInOrbit);
             if (isInOrbit) _world.Map.Ship = null;
@@ -417,6 +449,8 @@ namespace Assets.Data.World
 
         private void Update()
         {
+            CombatCamera.Zoom = State == ShipState.Flying ? FlightZoom : IsInOrbit ? OrbitZoom : 1;
+            if (IsInOrbit) MovePlanet();
             if (State != ShipState.Launching) return;
 
             Engine = Mathf.Min(1, Engine + Time.deltaTime / WarmTime);
@@ -441,6 +475,7 @@ namespace Assets.Data.World
                 EffectService.Fire(point, Vector3.right * Mathf.Lerp(1.5f, 7, power), Mathf.Lerp(.3f, .8f, power));
                 if (Random.value < .5f) EffectService.Smoke(point + Vector3.right * Random.Range(.5f, 2.5f), Mathf.Lerp(.25f, .6f, power));
             }
+            if (!IsInOrbit) RaiseDust(power > .4f ? 2 : 1);
             CombatCamera.Shake(_world.Player.position, .05f * power);
         }
 
@@ -461,21 +496,24 @@ namespace Assets.Data.World
         {
             State = ShipState.Flying;
             _walls.SetActive(true);
+            _floor.SetActive(true);
             WaveService.Instance.Stop();
             CombatCamera.IsFighting = true;
             Announce("TakeOff", "TakeOffText");
             CombatSound.Play("explosion", .8f);
+            CollectField();
+            Blast();
 
             for (var time = 0f; time < RiseTime; time += Time.deltaTime)
             {
                 Burn(1);
-                RaiseDust(2);
+                RaiseDust(1);
+                _world.Depth = RiseHeight * Mathf.Pow(time / RiseTime, 2.5f);
                 Fade = Mathf.InverseLerp(RiseTime - FadeTime, RiseTime, time);
                 yield return null;
             }
 
             Fade = 1;
-            CollectField();
             RemoveEnemies();
             Move(_orbit);
             Fuel -= FlightFuel;
@@ -498,6 +536,22 @@ namespace Assets.Data.World
             foreach (var machine in machines) machine.Dismantle();
             if (machines.Count > 0)
                 Toast.ShowToast(ToastType.Info, Locale.Translate["Ship"]["Title"], string.Format(Locale.Translate["Ship"]["Collected"], machines.Count));
+        }
+
+        /// <summary>
+        /// The fire of the engines takes who is still around the ship
+        /// </summary>
+        private void Blast()
+        {
+            foreach (var side in new[] { -1, 1 })
+                EffectService.Explosion(Center + new Vector3(TailLength + 1, .3f, side * 3.05f), 2.2f);
+
+            foreach (var enemy in EnemyService.All.ToList())
+            {
+                var way = enemy.transform.position - Center;
+                if (way.magnitude > BlastRadius || enemy.Health.IsDead) continue;
+                enemy.Health.Hit(new Damage(BlastDamage, DamageType.Explosion, TeamEnum.Player, enemy.transform.position, way.normalized));
+            }
         }
 
         private static void RemoveEnemies()

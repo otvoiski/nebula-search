@@ -8,13 +8,13 @@ namespace Assets.Data.World
     public class AirParticles : MonoBehaviour
     {
         private const int Amount = 46;
-        private const int StarAmount = 130;
+        private const int StarAmount = 240;
         private const float Side = 9;
         private const float Height = 4;
 
-        // The stars pass below the ship, so they need to be far on the direction of the camera
-        private const float StarSide = 13;
-        private const float StarDepth = 11;
+        // The stars pass below the ship and the planet, so they need to be far on the direction of the camera
+        private const float StarSide = 16;
+        private const float StarDepth = 45;
         private const float StarSpeed = 5;
 
         private readonly Transform[] _items = new Transform[StarAmount];
@@ -86,7 +86,7 @@ namespace Assets.Data.World
             for (var i = 0; i < StarAmount; i++)
             {
                 _items[i].GetComponent<MeshFilter>().sharedMesh = model;
-                _items[i].localScale = Vector3.one * (isInOrbit ? .6f + _phases[i] * .14f : 1);
+                _items[i].localScale = Vector3.one * (isInOrbit ? .9f + _phases[i] * .17f : 1);
                 _items[i].gameObject.SetActive(isInOrbit || i < Amount);
             }
         }

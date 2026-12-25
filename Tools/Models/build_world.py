@@ -763,7 +763,7 @@ def deck():
             item.box("yellow", (x, .015, z), (1.9, .04, .4), 0)
             for i in (-.6, 0, .6):
                 item.box("black", (x + i, .02, z), (.22, .045, .42), 0)
-            item.box("metal", (x, -.02, side * (DECK_Z + .75)), (1.9, .06, .9), 0, (side * 5, 0, 0))
+            item.box("metal", (x, -.02, side * (DECK_Z + .7)), (1.9, .08, 1.1), 0, (side * 3, 0, 0))
         for x in (-6.6, -2, 2, 6.6):
             item.box("metal", (x, .12, z), (.34, .32, .36), 0)
             item.box("green_light" if side > 0 else "red_light", (x, .31, z), (.18, .1, .18), 0)
@@ -804,7 +804,7 @@ def thrusters():
         item.cylinder("orange", (9.4, .35, z), .42, .04, SIDE, sides=8)
 
         # Fins
-        item.box("hull", (6.1, -.02, side * 6.0), (2.6, .14, 2.2), 0, (0, side * -14, 0))
+        item.box("hull", (6.1, -.07, side * 5.6), (2.6, .14, 3.0), 0, (0, side * -14, 0))
         item.box("stripe", (6.4, .07, side * 6.4), (.5, .05, 1.9), 0, (0, side * -14, 0))
         item.box("metal", (6.7, .1, side * 7.05), (2.2, .3, .3), 0)
         item.box("red_light", (7.7, .2, side * 7.05), (.16, .16, .16), 0)
@@ -951,6 +951,30 @@ def pieces():
         item = Model(name)
         item.box(color, (0, 0, 0), (size, size, size), 0)
         yield item
+
+
+@model
+def planet():
+    """World seen from the orbit, with a radius of 1"""
+    item = Model("Planet")
+    item.sphere("dust", (0, 0, 0), 1, sides=28)
+    random_ = dice("Planet")
+    for i in range(30):
+        height = random_.uniform(-.8, .8)
+        angle = random_.uniform(0, math.tau)
+        side = math.sqrt(1 - height * height)
+        radius = random_.uniform(.5, .85)
+        distance = 1.02 - radius
+        # Only the top of each sphere is out, as a flat stain
+        item.sphere(("dust_dark", "dust_light", "nebula_dark", "ash_light", "leaf_dark")[i % 5],
+                    (math.sin(angle) * side * distance, height * distance, math.cos(angle) * side * distance), radius, sides=24)
+    for side in (-1, 1):
+        item.sphere("snow", (0, side * .24, 0), .78, sides=24)
+    for i in range(48):
+        angle = i * 7.5
+        x, z = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        item.box("dust_light" if i % 3 else "rock_light", (x * 1.6, 0, z * 1.6), (.24, .02, .22), 0, (0, 0, angle))
+    return item
 
 
 # Files

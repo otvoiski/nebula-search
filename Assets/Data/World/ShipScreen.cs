@@ -153,7 +153,7 @@ namespace Assets.Data.World
 
             var hull = ship.Hull.IsDead ? 0 : ship.Hull.Current;
             _hull.Show(hull, ship.Hull.Max);
-            _hullText.text = $"{Mathf.CeilToInt(hull / ship.Hull.Max * 100)}%";
+            _hullText.text = $"{Mathf.FloorToInt(hull / ship.Hull.Max * 100)}%";
             _repair.interactable = hull < ship.Hull.Max && GameHandler.Inventory.Has(new[] { ship.RepairCost });
             _repairText.text = string.Format(locale["Repair"], InteractionService.GetText(new[] { ship.RepairCost }));
 
