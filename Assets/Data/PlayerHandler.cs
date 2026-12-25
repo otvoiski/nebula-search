@@ -12,6 +12,7 @@ namespace Assets.Data
         private Vector3 _cameraOffset;
 
         [SerializeField] private float _speed;
+        [SerializeField, Tooltip("Degrees per second")] private float _rotationSpeed = 720f;
         [SerializeField] private bool _cameraFollow;
         [SerializeField, Range(.01f, 1f)] private float _SmoothFactorCamera = .5f;
         [SerializeField] private bool _cameraLookAtPlayer;
@@ -41,8 +42,12 @@ namespace Assets.Data
 
         private void Update()
         {
-            PlayerMovement(_move);
-            PlayerRotate();
+            // The camera sees the map from the other side, so the axes are inverted
+            var direction = new Vector3(-_move.x, 0, -_move.y);
+
+            PlayerMovement(direction);
+            PlayerRotate(direction);
+            MoveMousePointer();
         }
 
         private void LateUpdate()
@@ -58,19 +63,35 @@ namespace Assets.Data
             }
         }
 
-        private void PlayerRotate()
+        /// <summary>
+        /// Turn to where the player walks, and keep the last direction when it stops
+        /// </summary>
+        private void PlayerRotate(Vector3 direction)
         {
-            var position = Utilities.GetMousePositionToVector3Grid(-0.5f, LayerMask.GetMask(Utilities.GRID_LAYER), true);
-            transform.LookAt(position);
+            if (direction != Vector3.zero)
+            {
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation,
+                    Quaternion.LookRotation(direction),
+                    _rotationSpeed * Time.deltaTime);
+            }
         }
 
-        private void PlayerMovement(Vector2 move)
+        private void PlayerMovement(Vector3 direction)
         {
-            if (move != Vector2.zero)
+            if (direction != Vector3.zero)
             {
                 var controller = GetComponent<CharacterController>();
-                controller.Move(new Vector3(x: -move.x, y: -0.5f, z: -move.y) * Time.deltaTime * _speed);
+                controller.Move((direction + Vector3.down * .5f) * Time.deltaTime * _speed);
             }
+        }
+
+        /// <summary>
+        /// The debug option moves the light that follows the mouse on the map
+        /// </summary>
+        private void MoveMousePointer()
+        {
+            Utilities.GetMousePositionToVector3(LayerMask.GetMask(Utilities.GRID_LAYER), true);
         }
 
         public void ToggleInventory(InputAction.CallbackContext obj)
