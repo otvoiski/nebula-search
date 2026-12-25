@@ -27,6 +27,7 @@ namespace Assets.Data.Combat
             var view = GameObject.Find(ViewHandler.NAME);
             if (player == null || view == null || Camera.main == null) return;
 
+            CombatArt.Preload();
             Root.gameObject.AddComponent<CombatSound>();
             Root.gameObject.AddComponent<GoreService>();
             Root.gameObject.AddComponent<EffectService>();

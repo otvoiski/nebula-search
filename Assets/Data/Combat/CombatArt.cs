@@ -100,6 +100,24 @@ namespace Assets.Data.Combat
             return material;
         }
 
+        /// <summary>
+        /// Read everything at once, or the first enemy of each kind would stop the game for a moment
+        /// </summary>
+        public static void Preload()
+        {
+            // The models have no name inside of the files, so the small pieces are only read here and found later
+            Resources.LoadAll<Mesh>(Folder);
+            foreach (var part in Art.Bodies.SelectMany(x => x.Parts)) GetMesh(part.Mesh);
+            foreach (var weapon in WeaponModel.All)
+            {
+                GetMesh(weapon.Id);
+                GetCube(weapon.Color);
+            }
+            _ = Flash;
+            _ = Burnt;
+            _ = Elite;
+        }
+
         public static BodyModel GetBody(string name)
         {
             return Art.Bodies.Single(x => x.Name == name);
