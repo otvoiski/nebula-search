@@ -7,6 +7,7 @@ using Assets.Data;
 using Assets.Data.Enum;
 using Assets.Data.Service;
 using Assets.Data.Util.Toast;
+using Assets.Data.World;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor.SceneManagement;
@@ -68,6 +69,28 @@ namespace Assets.Tests
 
             Toast.ShowToast(ToastType.Info, "Toast", "Message");
             yield return Check("HUD", size);
+
+            // The key of the resources and what was collected
+            var resource = WorldService.Instance.Map.GetAllObjects().First(x => x.Node?.Material == Data.Enum.Material.NebulaCrystal);
+            WorldService.Instance.MovePlayer(resource.Position + Vector3.right);
+            GameHandler.Progress.AddXp(ProgressModel.GetXp(12));
+            foreach (Data.Enum.Material material in System.Enum.GetValues(typeof(Data.Enum.Material)))
+                GameHandler.Inventory.Add(material, 1234);
+            yield return null;
+            InteractionService.Instance.Collect(resource);
+            yield return Check("HUD full", size);
+
+            foreach (var screen in _viewHandler.GetComponentsInChildren<WorldScreen>())
+            {
+                if (screen is LogScreen log) log.ShowLog(9);
+                else screen.Open();
+                yield return Check(screen.name, size);
+                screen.Close();
+            }
+
+            view.MainScreen.MenuScreen.gameObject.SetActive(true);
+            yield return Check("Pause", size);
+            view.MainScreen.MenuScreen.gameObject.SetActive(false);
 
             view.ToggleInventory();
             yield return Check("Inventory", size);

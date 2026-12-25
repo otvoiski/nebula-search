@@ -2,6 +2,8 @@ using Assets.Data.Combat;
 using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Util;
+using Assets.Data.World;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -12,7 +14,7 @@ namespace Assets.Data.Service
     /// <summary>
     /// Anything that the player builds. Each second it takes what it needs from the pipes around it and works.
     /// </summary>
-    public class MachineService : MonoBehaviour
+    public class MachineService : MonoBehaviour, ISaveable
     {
         private const int MIN_CHARGE = 32;
         private const int FLUID_PER_SECOND = 20;
@@ -20,6 +22,8 @@ namespace Assets.Data.Service
         private const int MAX_FUEL = 5;
         private const int CYCLES_STORED = 3;
         private const float EXPLOSION_DAMAGE = 150f;
+        private const float DEPOSIT_DISTANCE = 4f;
+        private const int DEPOSIT_SPEED = 4;
 
         public MachineModel Type;
 
@@ -85,6 +89,8 @@ namespace Assets.Data.Service
             Health = HealthService.Add(gameObject, Type.Health, TeamEnum.Base);
             Health.IsTarget = Type.IsTarget;
             Health.Died += _ => Explode();
+
+            if (Type.Mines) ChooseOre();
         }
 
         /// <summary>
@@ -202,7 +208,7 @@ namespace Assets.Data.Service
 
         private static float GetSunLight()
         {
-            return 1;
+            return DayService.Instance == null ? 1 : DayService.Instance.SunLight;
         }
 
         #endregion Generator
@@ -222,13 +228,38 @@ namespace Assets.Data.Service
             if (!IsWorking) return;
 
             Buffer -= Type.Power;
-            ProcessTime++;
+            var deposit = Type.Mines ? FindDeposit(recipe) : null;
+            ProcessTime += deposit == null ? 1 : DEPOSIT_SPEED;
             if (ProcessTime < recipe.Time) return;
 
             ProcessTime = 0;
             RemoveAll(recipe.Inputs);
             foreach (var item in recipe.Outputs)
+            {
                 SetStored(item.Material, GetStored(item.Material) + item.Amount);
+                deposit?.Extract(item.Amount);
+
+                ObjectiveService.Report("produce", $"{item.Material}", item.Amount);
+            }
+            GameHandler.Progress.AddXp(1);
+        }
+
+        private ResourceNode FindDeposit(RecipeModel recipe)
+        {
+            return ResourceNode.FindNearest(transform.position, DEPOSIT_DISTANCE, recipe.Outputs[0].Material);
+        }
+
+        /// <summary>
+        /// Start with the ore of the closest deposit
+        /// </summary>
+        private void ChooseOre()
+        {
+            var deposit = ResourceNode.FindNearest(transform.position, DEPOSIT_DISTANCE);
+            if (deposit == null) return;
+
+            var recipes = Type.GetRecipes();
+            for (var i = 0; i < recipes.Count; i++)
+                if (recipes[i].Outputs[0].Material == deposit.Material) RecipeIndex = i;
         }
 
         /// <summary>
@@ -442,5 +473,40 @@ namespace Assets.Data.Service
         }
 
         #endregion Materials
+
+        #region Save
+
+        public string SaveKey => "machine";
+
+        public string Save()
+        {
+            return JsonUtility.ToJson(new SaveData
+            {
+                Recipe = RecipeIndex,
+                Health = Health == null ? 1 : Health.Current / Health.Max,
+                Stored = _stored.Select(x => new MachineModel.ResourcesToBuildObject { Material = x.Key, Amount = x.Value }).ToList()
+            });
+        }
+
+        public void Load(string json)
+        {
+            var data = JsonUtility.FromJson<SaveData>(json);
+            RecipeIndex = data.Recipe;
+            Health.Restore(data.Health);
+
+            _stored.Clear();
+            foreach (var item in data.Stored)
+                SetStored(item.Material, item.Amount);
+        }
+
+        [Serializable]
+        private class SaveData
+        {
+            public int Recipe;
+            public float Health;
+            public List<MachineModel.ResourcesToBuildObject> Stored;
+        }
+
+        #endregion Save
     }
 }

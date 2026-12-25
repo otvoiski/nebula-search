@@ -6,6 +6,7 @@ using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
 using Assets.Data.Util;
+using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -217,6 +218,39 @@ namespace Assets.Tests
             Assert.IsNull(MachineGrid.Get(new Vector2Int(0, 20)));
             Assert.AreEqual(iron + 8, GameHandler.Inventory.GetAmount(Material.Iron));
             Assert.AreEqual(7, GameHandler.Inventory.GetAmount(Material.Gold));
+        }
+
+        [UnityTest]
+        public IEnumerator SavedMachineKeepsItsState()
+        {
+            var furnace = Build("Furnace", 0, 20);
+            var other = Build("Furnace", 2, 20);
+            yield return null;
+            furnace.SetRecipe(2);
+            furnace.SetStored(Material.Sand, 6);
+            furnace.Health.Hit(new Damage(50, DamageType.Melee, TeamEnum.Enemy, Vector3.zero, Vector3.up));
+
+            other.Load(furnace.Save());
+
+            Assert.AreEqual(2, other.RecipeIndex);
+            Assert.AreEqual(6, other.GetStored(Material.Sand));
+            Assert.AreEqual(furnace.Health.Current, other.Health.Current, .1f);
+        }
+
+        [UnityTest]
+        public IEnumerator DrillIsFasterOnADeposit()
+        {
+            var node = WorldService.Instance.Map.AddResource(-77, Material.Gold, new Vector3(1, -.5f, 21), 10).Node;
+            var drill = Build("Mining Drill", 0, 20);
+            GiveEnergy(drill);
+            yield return null;
+            var before = node.Amount;
+            Assert.AreEqual(Material.Gold, drill.Recipe.Outputs[0].Material);
+
+            yield return WaitUntil(() => drill.GetStored(Material.Gold) > 0, 12);
+
+            Assert.Greater(drill.GetStored(Material.Gold), 0);
+            Assert.Less(node.Amount, before);
         }
 
         [UnityTest]

@@ -2,6 +2,7 @@
 using Assets.Data.Model;
 using Assets.Data.Util;
 using Assets.Data.Util.Toast;
+using Assets.Data.World;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -418,6 +419,7 @@ namespace Assets.Data.Service
 
                 SetWorking(_itemToConstruct, true);
                 _itemToConstruct.transform.parent = _map;
+                ObjectiveService.Report("build", _machineToConstruct.Title, 1);
 
                 // Keep constructing the same item, like a line of wires, while there are resources
                 if (GameHandler.Inventory.Has(_machineToConstruct.ResourcesToBuild))
@@ -469,7 +471,7 @@ namespace Assets.Data.Service
         {
             return !Physics
                 .OverlapBox(_itemToConstruct.transform.position + Vector3.up * .5f, Vector3.one * .4f)
-                .Any(x => x.GetComponentInParent<MachineService>() != null);
+                .Any(x => x.GetComponentInParent<MachineService>() != null || x.GetComponentInParent<WorldObjectView>() != null);
         }
 
         private void CloseBuildScreen()
