@@ -17,7 +17,7 @@ MonoBehaviour:
   MaxProcessTime: 0
   Title: Wire
   Category: 2
-  Icon: {fileID: 21300000, guid: e9ca26817e1a4704f8339f118327b1c2, type: 3}
+  Icon: {fileID: 21300000, guid: deffaea421b7b80448c44d22bc0b15f3, type: 3}
   Prefab: {fileID: 1081364468383137165, guid: 2b822083670fd99478abb544db6e9b10, type: 3}
   ResourcesToBuild:
   - Material: 15
