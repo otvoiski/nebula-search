@@ -63,6 +63,9 @@ namespace Assets.Data
             // Menu Screen
             MainScreen.MenuScreen = mainScreen.Find($"{MainScreenEnum.MenuScreen}");
 
+            // HUD
+            mainScreen.Find("HUD").gameObject.AddComponent<HudService>();
+
             // Inventory
             InventoryScreenService = InventoryScreenService.Create(mainScreen);
 
