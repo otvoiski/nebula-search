@@ -28,7 +28,6 @@ PALETTE = {
     "copper": ((205, 120, 70), 0.3, 0.60, (0, 0, 0)),
     "blue": ((90, 160, 225), 0.0, 0.50, (0, 0, 0)),
     "water": ((70, 165, 235), 0.0, 0.80, (12, 45, 75)),
-    "bubble": ((225, 242, 255), 0.0, 0.80, (60, 75, 85)),
     "coal": ((20, 20, 23), 0.0, 0.55, (0, 0, 0)),
     "fire": ((255, 140, 30), 0.0, 0.20, (255, 105, 15)),
     "screen": ((60, 190, 230), 0.0, 0.80, (25, 130, 170)),
@@ -89,11 +88,6 @@ class Model:
         bpy.ops.mesh.primitive_cone_add(
             vertices=sides, radius1=radius, radius2=radius if top is None else top, depth=length)
         return self._add(color, position, AXIS[axis], bevel)
-
-    def ring(self, color, position, radius, thickness, axis=UP, sides=24):
-        bpy.ops.mesh.primitive_torus_add(
-            major_radius=radius, minor_radius=thickness, major_segments=sides, minor_segments=8)
-        return self._add(color, position, AXIS[axis], 0, angle=80)
 
     def sphere(self, color, position, radius, scale=(1, 1, 1), sides=20):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=sides, ring_count=sides // 2, radius=radius)
@@ -237,56 +231,27 @@ def coal_generator():
 def electrolyte():
     body, light, glass = Model("Electrolyte"), Model("ElectrolyteLight"), Model("ElectrolyteGlass")
     machine_base(body)
-    body.box("panel", (0, .20, 0), (.76, .18, .74), .035)
+    body.box("panel", (0, .20, 0), (.78, .18, .76), .035)
 
     # One tank for each gas, there is two times more hydrogen than oxygen
-    dice = random.Random(3)
-    for x, color, level in ((-.20, "orange", .19), (.20, "blue", .30)):
-        body.cylinder("dark", (x, .305, .10), .175, .05, bevel=.012)
-        body.cylinder("water", (x, .32 + level / 2, .10), .130, level, sides=24)
-        glass.cylinder("glass", (x, .53, .10), .150, .42, sides=24)
-        body.cylinder("steel", (x, .32 + .15, .10), .022, .30, sides=12)
-        for _ in range(9):
-            angle = dice.uniform(0, 2 * math.pi)
-            body.sphere("bubble", (x + .128 * math.cos(angle), .34 + dice.uniform(0, level - .04),
-                                   .10 + .128 * math.sin(angle)), dice.uniform(.009, .018), sides=8)
-        body.cylinder("dark", (x, .74, .10), .175, .045, bevel=.012)
-        body.cylinder(color, (x, .785, .10), .150, .06, bevel=.02, top=.115)
-        body.cylinder("steel", (x, .84, .10), .035, .07, bevel=.005, sides=14)
-        for i in range(3):
-            angle = math.radians(90 + i * 120)
-            body.cylinder("steel", (x + .165 * math.cos(angle), .53, .10 + .165 * math.sin(angle)), .010, .40, sides=8)
-
-        # Pipe from the tank to the tower
-        body.sphere("steel", (x, .87, .10), .037, sides=14)
-        body.cylinder("steel", (x, .87, -.08), .032, .36, FRONT, sides=14)
-        body.ring(color, (x, .87, -.04), .034, .012, FRONT, 16)
-        body.sphere("steel", (x, .87, -.26), .034, sides=14)
-        body.cylinder("steel", (x, .80, -.26), .032, .14, sides=14)
+    for x, color, level in ((-.195, "orange", .20), (.195, "blue", .32)):
+        body.cylinder("dark", (x, .32, .10), .185, .07, bevel=.012)
+        body.cylinder("water", (x, .34 + level / 2, .10), .145, level, sides=24)
+        glass.cylinder("glass", (x, .54, .10), .165, .40, sides=24)
+        body.cylinder("dark", (x, .74, .10), .185, .06, bevel=.012)
+        body.cylinder(color, (x, .80, .10), .165, .09, bevel=.03, top=.13)
+        body.cylinder("panel", (x, .855, .10), .06, .05, bevel=.01)
 
     # Power tower at the back
-    body.box("panel", (0, .53, -.25), (.70, .50, .20), .03)
-    body.box("dark", (0, .76, -.25), (.72, .04, .22), .01)
-    body.box("dark", (0, .40, -.25), (.72, .03, .22), .006)
-    for x in (-.075, 0, .075):
-        body.cylinder("copper", (x, .83, -.25), .026, .13, sides=12, bevel=.005)
-        body.cylinder("dark", (x, .80, -.25), .036, .025, sides=12)
-    for z in (-.30, -.25, -.20):
-        for x in (-1, 1):
-            body.box("dark", (x * .352, .57, z), (.012, .22, .022), .003)
+    body.box("panel", (0, .52, -.25), (.76, .48, .24), .04)
+    body.box("dark", (0, .78, -.25), (.80, .07, .28), .02)
+    for x in (-.22, 0, .22):
+        body.cylinder("copper", (x, .85, -.25), .075, .10, bevel=.02)
 
-    # Control panel on the front
-    body.box("dark", (0, .235, .40), (.30, .10, .08), .015, (-25, 0, 0))
-    body.box("screen", (-.05, .25, .44), (.14, .055, .012), .003, (-25, 0, 0))
-    body.cylinder("orange", (.09, .25, .442), .018, .03, FRONT, sides=12)
-
-    light.box("light", (-.25, .20, .374), (.16, .035, .02), .007)
-    light.box("light", (.25, .20, .374), (.16, .035, .02), .007)
-    light.box("light", (.384, .20, 0), (.02, .035, .50), .007)
-    light.box("light", (-.384, .20, 0), (.02, .035, .50), .007)
-    light.box("light", (0, .20, -.374), (.50, .035, .02), .007)
-    light.box("light", (0, .53, .10), (.035, .36, .035), .008)
-    body.box("dark", (0, .53, .075), (.06, .42, .04), .01)
+    for x, z in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        size = (.60, .06, .03) if z else (.03, .06, .60)
+        light.box("light", (x * .395, .20, z * .385), size, .01)
+    light.box("light", (0, .56, .12), (.05, .40, .08), .01)
     return [body, light, glass]
 
 
@@ -307,25 +272,17 @@ def wire():
 
 
 def gas():
-    height = .12
+    height = .13
     node, node_light = Model("GasNode"), Model("GasNodeLight")
-    node.box("dark", (0, .02, 0), (.26, .04, .26), .012)
-    node.sphere("panel", (0, height, 0), .125, sides=24)
-    node.cylinder("steel", (0, .245, 0), .022, .07, sides=10)
-    node.ring("orange", (0, .275, 0), .062, .013)
-    node.box("orange", (0, .275, 0), (.12, .014, .02), .004)
-    node.box("orange", (0, .275, 0), (.02, .014, .12), .004)
-    node_light.ring("light", (0, .218, 0), .062, .014)
+    node.box("dark", (0, .03, 0), (.30, .06, .30), .015)
+    node.sphere("panel", (0, height, 0), .155, sides=24)
+    node.cylinder("orange", (0, .305, 0), .10, .04, sides=16, bevel=.012)
+    node_light.cylinder("light", (0, .275, 0), .125, .035, sides=20, bevel=.006)
 
     arm, arm_light = Model("GasArm"), Model("GasArmLight")
-    arm.cylinder("panel", (0, height, .29), .078, .42, FRONT, sides=20)
-    arm.cylinder("blue", (0, height, .24), .083, .05, FRONT, .006)
-    arm.cylinder("steel", (0, height, .465), .108, .07, FRONT, .012)
-    for i in range(6):
-        angle = math.radians(30 + i * 60)
-        arm.cylinder("dark", (.092 * math.cos(angle), height + .092 * math.sin(angle), .428), .010, .016, FRONT, sides=6)
-    arm.box("dark", (0, .03, .34), (.10, .06, .05), .008)
-    arm_light.cylinder("light", (0, height, .345), .084, .035, FRONT, .006)
+    arm.cylinder("panel", (0, height, .28), .095, .42, FRONT, sides=20)
+    arm.cylinder("blue", (0, height, .455), .13, .09, FRONT, .015)
+    arm_light.cylinder("light", (0, height, .30), .105, .06, FRONT, .006)
     return [node, node_light, arm, arm_light]
 
 

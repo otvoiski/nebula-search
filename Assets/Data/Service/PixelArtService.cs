@@ -9,23 +9,37 @@ namespace Assets.Data.Service
     public class PixelArtService : MonoBehaviour
     {
         private static readonly int _pixelSizeId = Shader.PropertyToID("_PixelSize");
+        private static readonly int _depthRangeId = Shader.PropertyToID("_DepthRange");
 
         [SerializeField] private Material _material;
 
         [Tooltip("How many big pixels fit on the height of the screen")]
         [SerializeField, Min(1)] private int _rows = 270;
 
+        private Camera _camera;
+        private Material _runtimeMaterial;
+
         public Material Material => _material;
 
         private void OnEnable()
         {
-            GetComponent<Camera>().depthTextureMode |= DepthTextureMode.Depth | DepthTextureMode.DepthNormals;
+            _camera = GetComponent<Camera>();
+            _camera.depthTextureMode |= DepthTextureMode.Depth | DepthTextureMode.DepthNormals;
+
+            // A copy, because values set on the asset would be saved on the project
+            _runtimeMaterial = new Material(_material);
+        }
+
+        private void OnDisable()
+        {
+            Destroy(_runtimeMaterial);
         }
 
         private void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
-            _material.SetFloat(_pixelSizeId, GetPixelSize(source.height, _rows));
-            Graphics.Blit(source, destination, _material);
+            _runtimeMaterial.SetFloat(_pixelSizeId, GetPixelSize(source.height, _rows));
+            _runtimeMaterial.SetVector(_depthRangeId, new Vector4(_camera.nearClipPlane, _camera.farClipPlane, _camera.orthographic ? 1 : 0));
+            Graphics.Blit(source, destination, _runtimeMaterial);
         }
 
         /// <summary>

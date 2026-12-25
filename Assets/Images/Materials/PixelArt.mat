@@ -20,6 +20,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs: []
     m_Floats:
+    - _DarkLimit: 0.32
     - _EdgeNormal: 0.55
     - _EdgeShade: 0.55
     - _OutlineDepth: 0.07

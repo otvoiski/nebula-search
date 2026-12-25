@@ -9,6 +9,7 @@ Shader "Nebula Search/Pixel Art"
         _EdgeNormal ("Edge normal", Range(0, 1)) = 0.55
         _EdgeShade ("Edge shade", Range(0, 1)) = 0.55
         _Tones ("Tones", Float) = 10
+        _DarkLimit ("Dark limit", Range(0, 1)) = 0.32
         _Saturation ("Saturation", Float) = 1.25
         _Vignette ("Vignette", Range(0, 1)) = 0.45
     }
@@ -31,9 +32,10 @@ Shader "Nebula Search/Pixel Art"
 
             // Set by PixelArtService
             float _PixelSize;
+            float4 _DepthRange; // near, far, 1 when the camera is orthographic
 
             fixed4 _Outline;
-            float _OutlineDepth, _EdgeNormal, _EdgeShade, _Tones, _Saturation, _Vignette;
+            float _OutlineDepth, _EdgeNormal, _EdgeShade, _Tones, _DarkLimit, _Saturation, _Vignette;
 
             // Position on the image of one point inside of the big pixel
             float2 cell_uv(float2 cell)
@@ -51,7 +53,12 @@ Shader "Nebula Search/Pixel Art"
 
             float get_depth(float2 uv)
             {
-                return LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(depth_uv(uv), 0, 0)));
+                float raw = SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(depth_uv(uv), 0, 0));
+                float perspective = LinearEyeDepth(raw);
+                #if defined(UNITY_REVERSED_Z)
+                raw = 1 - raw;
+                #endif
+                return lerp(perspective, lerp(_DepthRange.x, _DepthRange.y, raw), _DepthRange.z);
             }
 
             float3 get_normal(float2 uv)
@@ -82,7 +89,8 @@ Shader "Nebula Search/Pixel Art"
 
                 float value = max(max(color.r, color.g), max(color.b, 0.001));
                 float tone = clamp(ceil(value * _Tones - 0.35), 0.5, _Tones) / _Tones;
-                color *= tone / value;
+                // The ground is dark, and its small differences would become noise
+                color *= lerp(1, tone / value, step(_DarkLimit, value));
                 color = saturate(lerp(Luminance(color).xxx, color, _Saturation));
 
                 color *= lerp(1, _EdgeShade, edge);
