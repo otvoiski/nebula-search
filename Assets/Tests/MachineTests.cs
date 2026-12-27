@@ -84,7 +84,8 @@ namespace Assets.Tests
             {
                 Material.Energy, Material.Stone, Material.Ice, Material.Wood, Material.Coal, Material.Copper, Material.Iron,
                 Material.Gold, Material.Diamond, Material.Titanium, Material.Uranium, Material.Sulfur, Material.NebulaCrystal,
-                Material.Scrap, Material.Biomass, Material.EletronicParts, Material.Steel, Material.Cable, Material.Pipe
+                Material.Scrap, Material.Biomass, Material.EletronicParts, Material.Steel, Material.Cable, Material.Pipe,
+                Material.AlienMeat
             }.ToHashSet();
             var items = GameHandler.Items.SelectMany(x => x.Value).ToList();
 

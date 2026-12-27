@@ -21,7 +21,7 @@ namespace Assets.Data.World
 
         private readonly List<(ShipSite Site, Image Image)> _buttons = new List<(ShipSite, Image)>();
         private PixelBar _hull, _fuel, _alert;
-        private Text _hullText, _fuelText, _alertText, _turrets, _info;
+        private Text _hullText, _fuelText, _alertText, _turrets, _food, _info;
         private Button _repair, _refuel, _launch, _land;
         private Text _repairText, _launchText;
         private RectTransform _ground, _orbit;
@@ -49,6 +49,7 @@ namespace Assets.Data.World
 
             (_alert, _alertText) = AddBar("Alert", locale["Alert"], "BarRed", 256);
             _turrets = AddText(Window, "Turrets", "", Color.white, Side, Top + 312, LeftWidth, 20);
+            _food = AddText(Window, "Food", "", Color.white, Side, Top + 336, LeftWidth, 20);
 
             CreateGround();
             CreateOrbit();
@@ -164,6 +165,7 @@ namespace Assets.Data.World
             _alert.Show(alert.Level, 1);
             _alertText.text = $"{Mathf.FloorToInt(alert.Level * 100)}%";
             _turrets.text = string.Format(locale["Turrets"], ship.Turrets, ShipService.MaxTurrets);
+            _food.text = string.Format(locale["Food"], FoodService.Instance.GetMinutesOnBoard());
 
             Subtitle.text = locale[ship.IsInOrbit ? "ChooseSite" : "Subtitle"];
             _ground.gameObject.SetActive(!ship.IsInOrbit);

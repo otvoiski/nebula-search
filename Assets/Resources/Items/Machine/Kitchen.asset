@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95f19ef47b4743409e5890d178e38be, type: 3}
+  m_Name: Kitchen
+  m_EditorClassIdentifier: 
+  MaxBuffer: 200
+  Power: 10
+  MaxProcessTime: 0
+  Title: Kitchen
+  Category: 1
+  Order: 40
+  Icon: {fileID: 21300000, guid: d2c879f34dbfc8cccc093387937c5216, type: 3}
+  Prefab: {fileID: 46273196142930785, guid: 86c289b176689e99990c2947d2be2641, type: 3}
+  Description: "Makes vegetable soup, or a stew with alien meat, that also heals."
+  ResourcesToBuild:
+  - Material: 11
+    Amount: 6
+  - Material: 10
+    Amount: 3
+  - Material: 15
+    Amount: 2
+  Inputs: []
+  Outputs: []
+  Recipes:
+  - Time: 8
+    Inputs:
+    - Material: 131
+      Amount: 3
+    Outputs:
+    - Material: 132
+      Amount: 1
+  - Time: 12
+    Inputs:
+    - Material: 160
+      Amount: 1
+    - Material: 131
+      Amount: 2
+    Outputs:
+    - Material: 133
+      Amount: 1
+  Capacity: 0
+  StoresSolids: 0
+  NeedsSun: 0
+  Mines: 0
+  ExplosionRadius: 0
+  Health: 100
+  IsTarget: 1

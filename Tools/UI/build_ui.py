@@ -111,7 +111,8 @@ def frames():
     box('Slot', SLATE_DARK, NAVY_DARK, NAVY_DARK)
     box('Key', '#aab3cc', WHITE, '#d5dbea', '#7a849f')
 
-    for name, light, color, dark in (('BarGreen', GREEN_LIGHT, GREEN, GREEN_DARK), ('BarBlue', '#a9c6ff', '#4a7dea', BLUE)):
+    for name, light, color, dark in (('BarGreen', GREEN_LIGHT, GREEN, GREEN_DARK), ('BarBlue', '#a9c6ff', '#4a7dea', BLUE),
+                                     ('BarYellow', '#fff0a8', YELLOW, '#a06c10')):
         image, draw = new(4, 6)
         draw.rectangle((0, 0, 2, 5), color)
         draw.line((0, 0, 2, 0), light)
@@ -345,6 +346,45 @@ def rocket(draw, dark, color, light):
     draw.line((7, 14, 8, 14), ORANGE)
 
 
+def carrot(draw, dark, color, light):
+    draw.polygon([(4, 6), (9, 4), (12, 8), (3, 14), (2, 13)], color)
+    draw.line((12, 8, 4, 13), dark)
+    draw.line((5, 7, 3, 12), light)
+    draw.point([(8, 8), (6, 10)], dark)
+    for leaf in ((10, 5, 9, 1), (11, 5, 13, 2), (11, 6, 14, 5)):
+        draw.line(leaf, GREEN)
+    draw.point([(9, 1), (13, 2), (14, 5)], GREEN_LIGHT)
+
+
+def bowl(draw, dark, color, light):
+    draw.ellipse((1, 5, 14, 9), color)
+    draw.polygon([(1, 8), (14, 8), (11, 13), (4, 13)], SLATE_LIGHT)
+    draw.line((4, 13, 11, 13), SLATE)
+    draw.line((2, 9, 5, 12), WHITE)
+    draw.point([(5, 6), (9, 7), (11, 6)], light)
+    draw.point([(7, 7), (4, 7), (12, 7)], dark)
+    draw.line((5, 3, 6, 1), WHITE)
+    draw.line((9, 3, 10, 1), WHITE)
+
+
+def steak(draw, dark, color, light):
+    draw.ellipse((1, 3, 13, 13), light)
+    draw.ellipse((2, 4, 12, 12), color)
+    draw.arc((2, 4, 12, 12), 20, 160, dark)
+    draw.rectangle((5, 6, 7, 8), WHITE)
+    draw.point([(9, 6), (10, 8), (8, 10), (4, 9)], light)
+
+
+def drumstick(draw, dark, color, light):
+    draw.line((9, 9, 13, 13), WHITE, 2)
+    draw.rectangle((12, 11, 14, 12), WHITE)
+    draw.rectangle((11, 13, 12, 14), WHITE)
+    draw.ellipse((1, 1, 10, 10), color)
+    draw.arc((1, 1, 10, 10), 0, 110, dark)
+    draw.line((3, 5, 5, 3), light)
+    draw.point((4, 6), light)
+
+
 def squares(draw, *_):
     for (x, y), color in zip(((2, 2), (9, 2), (2, 9), (9, 9)), (ORANGE, '#4a9bea', GREEN, YELLOW)):
         draw.rectangle((x, y, x + 4, y + 4), color)
@@ -425,7 +465,9 @@ def icons():
             ('Circuit', board, '#0f4a3a', '#1f8f6a', '#8df5ae'), ('Plastic', cube, '#a83c6e', '#ee6fa8', '#ffc0dc'),
             ('BatteryCell', cell, '#17633a', '#2fae5e', '#a8f7c2'), ('Ammo', bullets, '#8a5a08', YELLOW, '#fff0a8'),
             ('Concrete', blocks, '#5b6070', '#8d93a3', '#c5cad6'), ('Explosive', dynamite, '#7a1c1c', '#cf3d36', '#ff9c94'),
-            ('NuclearFuel', rod, '#3c8b12', '#8cf23a', '#e6ffb8'), ('Rocket', rocket, '#8a93ad', '#cf3d36', '#e4e9f5')):
+            ('NuclearFuel', rod, '#3c8b12', '#8cf23a', '#e6ffb8'), ('Rocket', rocket, '#8a93ad', '#cf3d36', '#e4e9f5'),
+            ('Vegetable', carrot, '#a83c12', ORANGE, '#ffb184'), ('Soup', bowl, '#1d7a43', '#7fd12e', '#fff0a8'),
+            ('Stew', bowl, '#7a1530', '#b8502a', '#ffb98c'), ('AlienMeat', steak, '#6a1fa0', '#c9304f', '#ff9fae')):
         icon(f'Materials/{name}', shape, *colors)
 
     for name, shape, *colors in (
@@ -435,6 +477,7 @@ def icons():
             ('Defense', shield, '#8f2320', '#cf3d36', '#ff9c94')):
         icon(f'Categories/{name}', shape, *colors)
 
+    icon('Food', drumstick, '#8a3f1c', '#cf6c35', '#ffb98c')
     icon('Time', clock, '#1c2030', '#4a7dea', WHITE)
     icon('Info', sign([(7, 4, 7, 5), (7, 7, 7, 11)]), BLUE_DARK, '#4a7dea', '#b5ccff')
     icon('Success', sign([(4, 7, 6, 10), (6, 10, 10, 5)]), GREEN_DARK, '#2aa858', GREEN_LIGHT)

@@ -29,7 +29,8 @@ namespace Assets.Data
             new MachineModel.ResourcesToBuildObject { Material = Material.Cable, Amount = 30 },
             new MachineModel.ResourcesToBuildObject { Material = Material.Iron, Amount = 20 },
             new MachineModel.ResourcesToBuildObject { Material = Material.Pipe, Amount = 10 },
-            new MachineModel.ResourcesToBuildObject { Material = Material.Stone, Amount = 10 }
+            new MachineModel.ResourcesToBuildObject { Material = Material.Stone, Amount = 10 },
+            new MachineModel.ResourcesToBuildObject { Material = Material.Soup, Amount = 3 }
         };
 
         private void Awake()

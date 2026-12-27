@@ -202,4 +202,18 @@ ITEMS = {
                        cost="Steel 3, Concrete 1", health=1400, target=0),
     "Land Mine": dict(category=DEFENSE, pt="Mina terrestre", pt_text="Explode quando um inimigo pisa. Só funciona uma vez.",
                       en_text="Explodes when an enemy steps on it. It only works once.", cost="Iron 1, Explosive 2", health=30, target=0, extra="mine"),
+
+    # Food
+    "Garden": dict(
+        category=MACHINE, pt="Horta",
+        pt_text="Planta verduras com água ou gelo, até no espaço. Com biomassa rende o dobro.",
+        en_text="Grows vegetables with water or ice, even in space. Biomass doubles it.",
+        cost="Iron 4, Pipe 2, Cable 2", buffer=150, power=6, capacity=40, health=80,
+        recipes=[(60, "Ice 1", "Vegetable 2"), (60, "Water 10", "Vegetable 2"), (60, "Water 10, Biomass 1", "Vegetable 4")]),
+    "Kitchen": dict(
+        category=MACHINE, pt="Cozinha",
+        pt_text="Faz sopa de verduras, ou ensopado com carne alienígena, que também cura.",
+        en_text="Makes vegetable soup, or a stew with alien meat, that also heals.",
+        cost="Iron 6, Copper 3, Cable 2", buffer=200, power=10, health=100,
+        recipes=[(8, "Vegetable 3", "Soup 1"), (12, "AlienMeat 1, Vegetable 2", "Stew 1")]),
 }

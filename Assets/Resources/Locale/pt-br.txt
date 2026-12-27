@@ -42,6 +42,7 @@ Defense = Defesa
 
 [Inventory]
 Subtitle = O que você está carregando
+SubtitleScroll = Use a roda do mouse para ver o resto
 Title = Inventário
 Empty = Inventário vazio
 MissingFuel = Falta combustível no inventário.
@@ -114,6 +115,7 @@ Refuel = Abastecer
 Fuels = Queima carvão, madeira, gelo, sucata, biomassa, enxofre, cristal ou urânio
 Alert = Alerta
 Turrets = Torres no convés: {0} de {1}
+Food = Comida a bordo: {0} min
 Danger = Perigo {0}
 Land = Pousar
 Launch = Ligar motores
@@ -294,6 +296,20 @@ Concrete = Concreto
 Explosive = Explosivo
 NuclearFuel = Combustível nuclear
 Rocket = Foguete
+Vegetable = Verdura
+Soup = Sopa
+Stew = Ensopado
+AlienMeat = Carne alienígena
+
+[Food]
+Title = Comida
+Hungry = Você está com fome
+HungryEat = Aperte F para comer e voltar a se curar.
+HungryNoFood = Faça uma horta na nave ou abra caixas.
+Weak = FRACO DE FOME
+WeakText = Você anda devagar e não se recupera até comer
+NoFood = Não há comida pronta no inventário.
+Full = Você não está com fome.
 
 [Combat]
 Destroyed = Construção destruída
@@ -377,6 +393,8 @@ Repair Station = Estação de reparo
 Concrete Wall = Muro de concreto
 Steel Wall = Muro de aço
 Land Mine = Mina terrestre
+Garden = Horta
+Kitchen = Cozinha
 
 [ItemDescription]
 Coal Generator = Queima carvão e faz energia. Simples e barato, bom para começar.
@@ -418,3 +436,5 @@ Repair Station = Conserta as construções em volta e cura você, usando energia
 Concrete Wall = Segura os inimigos enquanto as torres trabalham.
 Steel Wall = O muro mais forte.
 Land Mine = Explode quando um inimigo pisa. Só funciona uma vez.
+Garden = Planta verduras com água ou gelo, até no espaço. Com biomassa rende o dobro.
+Kitchen = Faz sopa de verduras, ou ensopado com carne alienígena, que também cura.

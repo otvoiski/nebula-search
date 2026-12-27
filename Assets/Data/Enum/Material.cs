@@ -65,8 +65,17 @@
         Concrete = 127,
         Explosive = 128,
         NuclearFuel = 129,
-        Rocket = 130
+        Rocket = 130,
+        Vegetable = 131,
+        Soup = 132,
+        Stew = 133,
 
         #endregion Made by machines
+
+        #region Left by enemies
+
+        AlienMeat = 160
+
+        #endregion Left by enemies
     }
 }
