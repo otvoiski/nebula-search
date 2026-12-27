@@ -1,3 +1,4 @@
+using Assets.Data.World;
 using UnityEngine;
 
 namespace Assets.Data.Combat
@@ -34,6 +35,7 @@ namespace Assets.Data.Combat
             Camera.main.gameObject.AddComponent<CombatCamera>();
 
             var combat = player.AddComponent<PlayerCombatService>();
+            player.AddComponent<FoodService>();
             var hud = CombatHudService.Create(view.transform.Find("MainScreen/HUD"), combat);
 
             // Lives with the interface, because the messages need it

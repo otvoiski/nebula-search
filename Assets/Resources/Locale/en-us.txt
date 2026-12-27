@@ -114,6 +114,7 @@ Refuel = Refuel
 Fuels = Burns coal, wood, ice, scrap, biomass, sulfur, crystal or uranium
 Alert = Alert
 Turrets = Turrets on the deck: {0} of {1}
+Food = Food on board: {0} min
 Danger = Danger {0}
 Land = Land
 Launch = Start engines
@@ -294,6 +295,20 @@ Concrete = Concrete
 Explosive = Explosive
 NuclearFuel = Nuclear fuel
 Rocket = Rocket
+Vegetable = Vegetable
+Soup = Soup
+Stew = Stew
+AlienMeat = Alien meat
+
+[Food]
+Title = Food
+Hungry = You are hungry
+HungryEat = Press F to eat. With hunger the health doesn't come back.
+HungryNoFood = Build a garden and a kitchen on the ship, or look for crates.
+Weak = WEAK FROM HUNGER
+WeakText = You walk slowly and don't heal until you eat
+NoFood = There is nothing ready to eat on the inventory.
+Full = You aren't hungry.
 
 [Combat]
 Destroyed = Building destroyed
@@ -377,6 +392,8 @@ Repair Station = Repair Station
 Concrete Wall = Concrete Wall
 Steel Wall = Steel Wall
 Land Mine = Land Mine
+Garden = Garden
+Kitchen = Kitchen
 
 [ItemDescription]
 Coal Generator = Burns coal to make energy. Simple and cheap, good to start with.
@@ -418,3 +435,5 @@ Repair Station = Repairs the buildings around it and heals you, using energy.
 Concrete Wall = Holds the enemies while the towers work.
 Steel Wall = The strongest wall.
 Land Mine = Explodes when an enemy steps on it. It only works once.
+Garden = Grows vegetables with water or ice, even in space. Biomass doubles it.
+Kitchen = Makes vegetable soup, or a stew with alien meat, that also heals.

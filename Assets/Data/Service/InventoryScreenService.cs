@@ -12,12 +12,18 @@ namespace Assets.Data.Service
     {
         private const int Columns = 3;
         private const int MinLines = 5;
+
+        /// <summary>
+        /// The biggest window that fits on a small screen, and the others scroll
+        /// </summary>
+        private const int MaxLines = 12;
         private const float SlotWidth = 218f;
         private const float SlotHeight = 34f;
         private const float Space = 2f;
         private const float Top = 70f;
         private const float Side = 16f;
 
+        private ScrollRect _scroll;
         private RectTransform _list;
         private Text _title;
         private Text _subtitle;
@@ -33,7 +39,21 @@ namespace Assets.Data.Service
             var service = screen.gameObject.AddComponent<InventoryScreenService>();
             service._title = title;
             service._subtitle = subtitle;
-            service._list = PixelUi.Create(screen, "List");
+
+            var viewport = PixelUi.Create(screen, "List");
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            // Something that receives the wheel between the slots
+            var back = viewport.gameObject.AddComponent<Image>();
+            back.color = Color.clear;
+
+            service._list = PixelUi.Create(viewport, "Items");
+            service._scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            service._scroll.viewport = viewport;
+            service._scroll.content = service._list;
+            service._scroll.horizontal = false;
+            service._scroll.movementType = ScrollRect.MovementType.Clamped;
+            service._scroll.scrollSensitivity = SlotHeight + Space;
 
             return service;
         }
@@ -50,8 +70,10 @@ namespace Assets.Data.Service
             // The window grows with the materials, and the empty slots are also shown
             var lines = Mathf.Max(MinLines, Mathf.CeilToInt((float)inventory.Count / Columns));
             var size = new Vector2(Columns * (SlotWidth + Space) - Space, lines * (SlotHeight + Space) - Space);
-            PixelUi.Anchor(this, Vector2.one / 2, Vector2.zero, size + new Vector2(Side * 2 + 4, Top + Side + 4));
-            PixelUi.Place(_list, Side, Top, size.x, size.y);
+            var height = Mathf.Min(size.y, MaxLines * (SlotHeight + Space) - Space);
+            PixelUi.Anchor(this, Vector2.one / 2, Vector2.zero, new Vector2(size.x + Side * 2 + 4, height + Top + Side + 4));
+            PixelUi.Place(_scroll, Side, Top, size.x, height);
+            PixelUi.Place(_list, 0, 0, size.x, size.y);
 
             for (var i = 0; i < Columns * lines; i++)
             {

@@ -13,6 +13,11 @@ namespace Assets.Data
         private Vector2 _move;
         private Vector3 _cameraOffset;
 
+        /// <summary>
+        /// Multiplies the speed, that is lower with hunger
+        /// </summary>
+        public float SpeedPart { get; set; } = 1;
+
         [SerializeField] private float _speed;
         [SerializeField, Tooltip("Degrees per second")] private float _rotationSpeed = 720f;
         [SerializeField] private bool _cameraFollow;
@@ -89,7 +94,7 @@ namespace Assets.Data
             if (move != Vector2.zero)
             {
                 var controller = GetComponent<CharacterController>();
-                controller.Move(new Vector3(x: -move.x, y: -0.5f, z: -move.y) * Time.deltaTime * _speed);
+                controller.Move(new Vector3(x: -move.x, y: -0.5f, z: -move.y) * Time.deltaTime * _speed * SpeedPart);
             }
         }
 

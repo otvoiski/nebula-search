@@ -378,6 +378,46 @@ def greenhouse():
     return [body, light, glass]
 
 
+def garden():
+    """Open beds under a purple light, to not look like the greenhouse"""
+    body, light = start("Garden", "wood", .18)
+    dice = random.Random(9)
+    for x in (-.22, .22):
+        body.box("soil", (x, .33, .02), (.32, .06, .66), .01)
+        for i, z in enumerate((-.22, .02, .26)):
+            body.sphere("leaf", (x, .40, z), dice.uniform(.10, .13), (1, .7, 1), 8)
+            body.sphere("green", (x + .04, .46, z - .02), .07, (1, .8, 1), 8)
+            if i % 2 == 0:
+                body.sphere("red" if x < 0 else "orange", (x - .07, .43, z + .07), .05, sides=8)
+    for x in (-.36, .36):
+        body.box("panel", (x, .60, -.32), (.06, .66, .06), .01)
+    body.box("panel", (0, .92, -.16), (.80, .06, .40), .015)
+    body.box("crystal", (0, .885, -.14), (.66, .02, .26), 0)
+    body.cylinder("blue", (0, .42, .36), .04, .74, SIDE)
+    return [body, light]
+
+
+def kitchen():
+    body, light = start("Kitchen", "panel", .34)
+    body.box("dark", (0, .48, 0), (.82, .04, .80), .01)
+    body.box("black", (-.14, .30, .385), (.36, .22, .02), .01)
+    body.box("fire", (-.14, .27, .40), (.26, .10, .02), 0)
+    body.box("steel", (-.14, .43, .41), (.34, .03, .04), .01)
+    body.cylinder("fire", (-.16, .505, .08), .20, .02)
+    body.cylinder("red", (-.16, .62, .08), .20, .22, sides=20, bevel=.015)
+    body.cylinder("sand", (-.16, .725, .08), .17, .02, sides=20)
+    for x, z, color in ((-.22, .04, "orange"), (-.09, .12, "leaf"), (-.18, .16, "flesh")):
+        body.sphere(color, (x, .735, z), .045, sides=8)
+    body.box("wood", (.25, .52, .14), (.22, .04, .36), .01)
+    body.sphere("leaf", (.25, .57, .06), .07, sides=8)
+    body.sphere("flesh", (.25, .56, .22), .07, (1, .6, 1.2), 8)
+    body.box("steel", (0, .86, -.28), (.62, .16, .24), .02)
+    body.box("dark", (0, .68, -.36), (.74, .40, .06), .01)
+    spoon = Model("KitchenMove", (-.16, .72, .08), (0, 120, 0))
+    spoon.cylinder("wood", (-.07, .82, .08), .025, .22)
+    return [body, light, spoon]
+
+
 def concrete_mixer():
     body, light = start("ConcreteMixer", "stone", .20)
     for x in (-1, 1):
@@ -623,6 +663,8 @@ MODELS = {
     "Steel Wall": wall("SteelWall", "steel", "orange"),
     "Land Mine": land_mine,
     "Repair Station": repair_station,
+    "Garden": garden,
+    "Kitchen": kitchen,
 }
 
 

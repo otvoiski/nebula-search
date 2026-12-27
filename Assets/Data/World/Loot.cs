@@ -10,8 +10,8 @@ namespace Assets.Data.World
     {
         private static readonly (Material Material, int Min, int Max)[][] _tables =
         {
-            new[] { (Material.Cable, 6, 12), (Material.Copper, 5, 10), (Material.Coal, 6, 12), (Material.EletronicParts, 2, 4), (Material.Iron, 4, 9), (Material.Pipe, 3, 6) },
-            new[] { (Material.Steel, 4, 8), (Material.EletronicParts, 3, 6), (Material.Titanium, 3, 6), (Material.Sulfur, 4, 8), (Material.Ammo, 15, 30), (Material.Cable, 8, 16) },
+            new[] { (Material.Cable, 6, 12), (Material.Copper, 5, 10), (Material.Coal, 6, 12), (Material.EletronicParts, 2, 4), (Material.Iron, 4, 9), (Material.Pipe, 3, 6), (Material.Soup, 1, 2) },
+            new[] { (Material.Steel, 4, 8), (Material.EletronicParts, 3, 6), (Material.Titanium, 3, 6), (Material.Sulfur, 4, 8), (Material.Ammo, 15, 30), (Material.Cable, 8, 16), (Material.Stew, 1, 2) },
             new[] { (Material.Gold, 3, 7), (Material.Titanium, 5, 9), (Material.EletronicParts, 5, 9), (Material.Uranium, 2, 5), (Material.Ammo, 25, 50), (Material.Diamond, 1, 3) },
             new[] { (Material.NebulaCrystal, 2, 5), (Material.Diamond, 2, 5), (Material.Uranium, 4, 8), (Material.Gold, 6, 12), (Material.Ammo, 40, 80), (Material.Titanium, 8, 14) }
         };

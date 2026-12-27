@@ -33,6 +33,8 @@ namespace Assets.Data.Combat
         private RectTransform _screen;
         private PixelBar _healthBar;
         private Text _healthText;
+        private PixelBar _foodBar;
+        private Text _foodText;
         private Text _weaponText;
         private Text _ammoText;
         private Text _waveText;
@@ -101,9 +103,18 @@ namespace Assets.Data.Combat
             PixelUi.Anchor(panel, Vector2.zero, new Vector2(8, 26), new Vector2(width, 116));
 
             PixelUi.Place(PixelUi.CreateIcon(panel.transform, "HealthIcon", PixelUi.GetSprite("Weapons/Health")), 10, 8, PixelUi.IconSize, PixelUi.IconSize);
-            _healthBar = PixelUi.Place(PixelBar.Create(panel.transform, "HealthBar", "BarRed"), 46, 14, 208, PixelBar.Height);
+            _healthBar = PixelUi.Place(PixelBar.Create(panel.transform, "HealthBar", "BarRed"), 44, 14, 88, PixelBar.Height);
             _healthText = PixelUi.CreateText(panel.transform, "Health", alignment: TextAnchor.MiddleRight);
-            PixelUi.Place(_healthText, 256, 14, width - 256 - 16, PixelBar.Height);
+            PixelUi.Place(_healthText, 132, 14, 28, PixelBar.Height);
+
+            PixelUi.Place(PixelUi.CreateIcon(panel.transform, "FoodIcon", PixelUi.GetSprite("Food")), 168, 8, PixelUi.IconSize, PixelUi.IconSize);
+            var foodKey = PixelUi.AddShadow(PixelUi.CreateText(panel.transform, "FoodKey"));
+            foodKey.text = "F";
+            foodKey.color = PixelUi.MutedColor;
+            PixelUi.Place(foodKey, 166, 4, 12, 16);
+            _foodBar = PixelUi.Place(PixelBar.Create(panel.transform, "FoodBar", "BarYellow"), 202, 14, 88, PixelBar.Height);
+            _foodText = PixelUi.CreateText(panel.transform, "Food", alignment: TextAnchor.MiddleRight);
+            PixelUi.Place(_foodText, 290, 14, 28, PixelBar.Height);
 
             for (var i = 0; i < count; i++)
             {
@@ -225,6 +236,11 @@ namespace Assets.Data.Combat
 
             _healthBar.Show(_player.Health.Current, _player.Health.Max);
             _healthText.text = $"{Mathf.CeilToInt(_player.Health.Current)}";
+
+            var food = FoodService.Instance;
+            _foodBar.Show(food.Current, FoodService.Max);
+            _foodText.text = $"{Mathf.CeilToInt(food.Current)}";
+            _foodText.color = food.IsHungry ? PixelUi.BadColor : Color.white;
 
             _hurtTimer = Mathf.MoveTowards(_hurtTimer, 0, Time.deltaTime * 1.5f);
             _hurt.color = new Color(.7f, 0, .05f, _hurtTimer * .45f);

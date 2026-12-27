@@ -48,6 +48,7 @@ namespace Assets.Data.World
         private const float MaxHull = 900;
         private const float RepairPart = .2f;
         private const int FlightXp = 60;
+        private const float FlightFood = 10;
         private const float RiseTime = 3.2f;
         private const float RiseHeight = 9;
         private const float BlastRadius = 14;
@@ -530,6 +531,7 @@ namespace Assets.Data.World
             RemoveEnemies();
             Move(_orbit);
             Fuel -= FlightFuel;
+            FoodService.Instance.Spend(FlightFood);
             Trips++;
             GameHandler.Progress.AddXp(FlightXp);
             ObjectiveService.Report("flight", "", 1);

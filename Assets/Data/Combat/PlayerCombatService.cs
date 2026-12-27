@@ -92,7 +92,7 @@ namespace Assets.Data.Combat
             else if (_dodgeTimer <= 0) _walk = Vector3.zero;
 
             _safe += Time.deltaTime;
-            if (_safe > SafeTime) Health.Heal(HealBySecond * Time.deltaTime);
+            if (_safe > SafeTime) Health.Heal(HealBySecond * FoodService.Instance.Healing * Time.deltaTime);
 
             UpdateDodge();
             if (!ViewHandler.IsOpen) ReadInput();

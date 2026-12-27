@@ -23,6 +23,26 @@ O painel da nave fica na frente do convés e abre com a tecla E.
 
 Depois de uma horda o alerta volta para 30%, e a próxima é mais forte. Em outro lugar ele começa do zero.
 
+## Comida
+
+A fome fica ao lado da vida e vai de 100 a 0 em 15 minutos. Cada decolagem gasta mais 10. A fome nunca mata.
+
+| Fome | O que muda |
+| --- | --- |
+| 70 ou mais | A vida se recupera duas vezes mais rápido |
+| 25 ou menos | A vida não se recupera sozinha |
+| 0 | O jogador também anda 25% mais devagar |
+
+A tecla F come o melhor prato do inventário que não seja desperdiçado.
+
+| Comida | Mata a fome | Como conseguir |
+| --- | --- | --- |
+| Verdura | 10 | Horta: água ou gelo. Com biomassa rende o dobro |
+| Sopa | 40 | Cozinha: 3 verduras. Também há em caixas |
+| Ensopado | 60, e cura 30 | Cozinha: 2 verduras e 1 carne alienígena. Também há em caixas |
+
+A carne alienígena cai dos inimigos. A horta e a cozinha só ficam no convés e funcionam em órbita. O painel da nave mostra para quantos minutos há comida.
+
 ## Limites
 
 - O convés tem 13 x 9 espaços, e até 4 torres.
@@ -33,5 +53,6 @@ Depois de uma horda o alerta volta para 30%, e a próxima é mais forte. Em outr
 
 - `ShipService` cuida da nave, do voo e do jogo salvo. `ShipScreen` é o painel.
 - `AlertService` decide quando a horda vem, e `WaveService` cria os inimigos.
+- `FoodService` cuida da fome e do que pode ser comido.
 - `WorldMap.FindLanding` acha um lugar plano em cada região.
 - Os modelos saem de `Tools/Models/build_world.py`: `Deck`, `Cockpit`, `Thrusters`, `Reactor` e `ShipConsole`.
