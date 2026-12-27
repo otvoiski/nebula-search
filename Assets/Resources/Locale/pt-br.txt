@@ -42,6 +42,7 @@ Defense = Defesa
 
 [Inventory]
 Subtitle = O que você está carregando
+SubtitleScroll = Use a roda do mouse para ver o resto
 Title = Inventário
 Empty = Inventário vazio
 MissingFuel = Falta combustível no inventário.
@@ -303,11 +304,11 @@ AlienMeat = Carne alienígena
 [Food]
 Title = Comida
 Hungry = Você está com fome
-HungryEat = Aperte F para comer. Com fome a vida não se recupera.
-HungryNoFood = Faça uma horta e uma cozinha na nave, ou procure caixas.
+HungryEat = Aperte F para comer e voltar a se curar.
+HungryNoFood = Faça uma horta na nave ou abra caixas.
 Weak = FRACO DE FOME
 WeakText = Você anda devagar e não se recupera até comer
-NoFood = Não há nada pronto para comer no inventário.
+NoFood = Não há comida pronta no inventário.
 Full = Você não está com fome.
 
 [Combat]

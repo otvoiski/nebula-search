@@ -7,12 +7,15 @@ using Assets.Data.Combat;
 using Assets.Data.Enum;
 using Assets.Data.Model;
 using Assets.Data.Service;
+using Assets.Data.Util;
+using Assets.Data.Util.Toast;
 using Assets.Data.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Material = Assets.Data.Enum.Material;
 using Object = UnityEngine.Object;
 
@@ -164,6 +167,22 @@ namespace Assets.Tests
             Assert.AreEqual(1, kitchen.GetStored(Material.Stew));
             SetFood(FoodService.Max);
             Assert.Greater(_food.GetMinutesOnBoard(), before);
+        }
+
+        [UnityTest]
+        public IEnumerator MessagesFit([Values] Language language)
+        {
+            Locale.LoadLocate(language);
+            var place = Object.FindFirstObjectByType<ToastPlace>().transform;
+            foreach (var key in new[] { "HungryEat", "HungryNoFood", "NoFood", "Full" })
+            {
+                Toast.ShowToast(ToastType.Info, Locale.Translate["Food"]["Title"], Locale.Translate["Food"][key]);
+                yield return null;
+                yield return null;
+                foreach (var text in place.GetChild(place.childCount - 1).GetComponentsInChildren<Text>())
+                    Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1, text.text);
+            }
+            Locale.LoadLocate(Language.BR);
         }
 
         [UnityTest]

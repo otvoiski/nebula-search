@@ -42,6 +42,7 @@ Defense = Defense
 
 [Inventory]
 Subtitle = What you are carrying
+SubtitleScroll = Use the mouse wheel to see the rest
 Title = Inventory
 Empty = Inventory is empty
 MissingFuel = Missing fuel in the inventory.
@@ -303,11 +304,11 @@ AlienMeat = Alien meat
 [Food]
 Title = Food
 Hungry = You are hungry
-HungryEat = Press F to eat. With hunger the health doesn't come back.
-HungryNoFood = Build a garden and a kitchen on the ship, or look for crates.
+HungryEat = Press F to eat and heal again.
+HungryNoFood = Build a garden or open some crates.
 Weak = WEAK FROM HUNGER
 WeakText = You walk slowly and don't heal until you eat
-NoFood = There is nothing ready to eat on the inventory.
+NoFood = There is no food ready to eat.
 Full = You aren't hungry.
 
 [Combat]

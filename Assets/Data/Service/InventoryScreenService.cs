@@ -69,6 +69,7 @@ namespace Assets.Data.Service
 
             // The window grows with the materials, and the empty slots are also shown
             var lines = Mathf.Max(MinLines, Mathf.CeilToInt((float)inventory.Count / Columns));
+            if (lines > MaxLines) _subtitle.text = locale["SubtitleScroll"];
             var size = new Vector2(Columns * (SlotWidth + Space) - Space, lines * (SlotHeight + Space) - Space);
             var height = Mathf.Min(size.y, MaxLines * (SlotHeight + Space) - Space);
             PixelUi.Anchor(this, Vector2.one / 2, Vector2.zero, new Vector2(size.x + Side * 2 + 4, height + Top + Side + 4));
